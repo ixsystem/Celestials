@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>CELESTIALS </title>
-    <link rel="manifest" href="./manifest.json" />
+    <link rel="manifest" href="./manifest.json?v=2" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20192%20192%27%3E%3Crect%20width%3D%27192%27%20height%3D%27192%27%20fill%3D%27%230a0b08%27/%3E%3Cg%20transform%3D%27translate%2896%2096%29%20scale%28.66%29%20translate%28-96%20-96%29%27%20fill%3D%27none%27%20stroke%3D%27%23dce5b8%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2796%27%20cy%3D%2796%27%20r%3D%2774%27%20stroke-width%3D%278%27/%3E%3Cpath%20stroke-width%3D%277%27%20d%3D%27M96%20164L137%2040%2032%20114h128L55%2040z%27/%3E%3C/g%3E%3C/svg%3E" />
   <meta name="theme-color" content="#050805" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,15 +17,16 @@
       --bg-panel-alt: #0d160f;
       --bg-input: #030603;
 
-      --green-bright: #52ff73;
-      --green-main: #45f76a;
-      --green-dim: #34d957;
-      --green-sage: #5a7860;
-      --green-border: #2a4731;
-      --green-glow: rgba(69, 247, 106, 0.25);
+      --green-bright: #b5d6b2;
+      --green-main: #93ba94;
+      --green-dim: #7ea381;
+      --green-sage: #566b59;
+      --green-border: #2c3b2f;
+      --rgb: 163, 173, 111;
+      --green-glow: rgba(var(--rgb), 0.25);
 
-      --text-main: #d8f8de;
-      --text-muted: #7aa382;
+      --text-main: #dde6dc;
+      --text-muted: #8b9d8d;
       --text-ink: #000000;
 
       --font-mono: 'Space Mono', 'Courier New', Courier, monospace;
@@ -62,7 +64,7 @@
         rgba(0, 0, 0, 0.22) 3px,
         rgba(0, 0, 0, 0.22) 4px
       );
-      opacity: 0.55;
+      opacity: 0.3;
     }
 
     .hidden { display: none !important; }
@@ -106,7 +108,7 @@
     }
 
     .crt-reveal { animation: crtEnter 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .crt-glow { text-shadow: 0 0 8px rgba(69, 247, 106, 0.55); }
+    .crt-glow { text-shadow: 0 0 8px rgba(var(--rgb), 0.55); }
     .loader-icon { display: inline-block; animation: floatSoft 1.4s ease-in-out infinite; }
     .loader-dot { display: inline-block; animation: blinkDots 1.2s infinite; }
     .loader-dot:nth-child(2) { animation-delay: 0.2s; }
@@ -142,7 +144,7 @@
     .field-label .req { color: var(--green-bright); margin-left: 2px; }
     .field-hint { font-size: 10px; color: var(--text-muted); }
 
-    input[type="text"], input[type="password"], input[type="number"], input[type="url"], select, textarea {
+    input[type="text"], input[type="password"], input[type="number"], input[type="url"], input[type="email"], select, textarea {
       width: 100%;
       background: var(--bg-input);
       border: 1px solid var(--green-sage);
@@ -173,7 +175,7 @@
     .status-tag.solid { background: var(--green-main); color: var(--text-ink); border-color: var(--green-bright); }
 
     .alert-error {
-      border: 1px solid var(--green-bright); background: rgba(69, 247, 106, 0.12);
+      border: 1px solid var(--green-bright); background: rgba(var(--rgb), 0.12);
       color: var(--green-bright); padding: 8px 10px; font-size: 11px; font-weight: 700;
     }
 
@@ -242,9 +244,10 @@
     .bottom-nav {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
       width: 100%; max-width: 480px; background: var(--bg-void); border-top: 2px solid var(--green-main);
-      padding: 6px 8px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; z-index: 40;
+      padding: 6px 8px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; z-index: 40;
     }
     .nav-btn {
+      min-width: 0; letter-spacing: 0 !important;
       font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
       text-transform: uppercase; padding: 10px 6px; border: 1px solid var(--green-border);
       background: var(--bg-panel); color: var(--text-muted); cursor: pointer;
@@ -263,7 +266,7 @@
     }
     .deck-photo-area img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
     .photo-bars { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; gap: 6px; z-index: 5; pointer-events: none; }
-    .photo-bar { flex: 1; height: 3px; background: rgba(90, 120, 96, 0.5); border: 1px solid var(--bg-void); }
+    .photo-bar { flex: 1; height: 3px; background: rgba(var(--rgb), 0.5); border: 1px solid var(--bg-void); }
     .photo-bar.active { background: var(--green-bright); }
     .tap-zone { position: absolute; top: 0; bottom: 0; width: 40%; z-index: 4; cursor: pointer; }
     .tap-zone.left { left: 0; }
@@ -339,6 +342,15 @@
       border: 1px solid var(--green-bright); background: var(--bg-panel); color: var(--green-bright);
       padding: 8px 14px; font-size: 11px; font-weight: 700; text-transform: uppercase;
     }
+    .chat-bubble.me{background:color-mix(in srgb,var(--green-main) 42%,#0b0d0b);color:#f4f6f2;border-color:var(--green-dim)}
+    .chat-bubble.peer{background:color-mix(in srgb,var(--green-main) 10%,#0b0d0b);border-color:var(--green-border)}
+    .theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .theme-dot{width:12px;height:12px;display:inline-block;border:1px solid #000}
+    .visto{margin-left:4px;font-size:11px;color:#f1dc9a}
+    .digitando{padding:4px 14px;font-size:11px;color:var(--text-muted)}
+    .digitando i{animation:blinkDots 1.2s infinite;font-style:normal}
+    .digitando i:nth-child(2){animation-delay:.2s}
+    .digitando i:nth-child(3){animation-delay:.4s}
   </style>
 </head>
 <body>
@@ -376,19 +388,15 @@
         <form id="loginForm" class="login-form" novalidate>
           <div class="field-group">
             <label for="loginEmail" class="field-label">E-mail do sistema</label>
-            <input id="loginEmail" type="text" inputmode="email" autocapitalize="off" />
-          </div>
-            </select>
+            <input id="loginEmail" type="email" inputmode="email" autocapitalize="off" />
           </div>
           <div class="field-group">
-            <label for="loginPinInput" class="field-label">Senha / PIN</label>
-            <input id="loginPinInput" type="password" placeholder="Digite o PIN do sistema" required />
+            <label for="loginPinInput" class="field-label">Senha</label>
+            <input id="loginPinInput" type="password" placeholder="Digite a senha" required />
           </div>
           <div id="loginError" class="alert-error hidden"></div>
           <button type="submit" class="btn btn-primary" style="width:100%; padding:13px;">ENTRAR</button>
         </form>
-        
-        </div>
       </div>
     </div>
   </section>
@@ -442,8 +450,15 @@
           <button id="openCreateAlterBtn" type="button" class="btn btn-primary btn-sm">+ NOVO PERFIL</button>
         </div>
         <div id="libraryList" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </section>
+
+      <section id="tab-settings" class="tab-panel hidden">
+        <div class="section-head"><h2 class="section-title">AJUSTES</h2></div>
         <div class="pin-box">
-                  <div id="celestialsBackupBar" class="pin-box">
+          <div class="field-label">COR DA INTERFACE (SÓ NESTE APARELHO)</div>
+          <div id="themeList" class="theme-grid"></div>
+        </div>
+        <div id="celestialsBackupBar" class="pin-box">
           <div class="field-label">BACKUP DO SISTEMA (JSON)</div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <button type="button" id="btnExportJson" class="btn btn-sm">EXPORTAR JSON</button>
@@ -452,9 +467,16 @@
           </div>
           <span id="backupStatus" class="field-hint"></span>
         </div>
-          <div class="field-label" <span id="pinSystemLabel"></span></div>
-          </div>
+        <div class="pin-box">
+          <div class="field-label">CONTA</div>
+          <span id="contaEmail" class="field-hint"></span>
+          <input id="senhaAtual" type="password" placeholder="Senha atual (obrigatória)" autocomplete="current-password" />
+          <input id="novoEmail" type="email" placeholder="Novo e-mail" />
+          <button type="button" id="btnEmail" class="btn btn-sm">TROCAR E-MAIL</button>
+          <input id="novaSenha" type="password" placeholder="Nova senha (mín. 6)" autocomplete="new-password" />
+          <button type="button" id="btnSenha" class="btn btn-sm">TROCAR SENHA</button>
         </div>
+        <button type="button" id="btnAntigo" class="btn btn-sm">BAIXAR DADOS ANTIGOS DESTE APARELHO</button>
       </section>
     </main>
 
@@ -464,6 +486,7 @@
         &#9829; MATCHES <span id="matchesBadge" class="nav-badge hidden">0</span>
       </button>
       <button type="button" data-tab="library" class="nav-btn">&#9638; BIBLIOTECA</button>
+      <button type="button" data-tab="settings" class="nav-btn">&#9881;&#65038; AJUSTES</button>
     </nav>
   </div>
 
@@ -569,7 +592,7 @@
         <div id="fpane-favs" class="form-pane hidden">
           <div class="form-section-box">
             <h4 class="form-section-title">COR &amp; PET</h4>
-            <div class="field-group"><label for="fFavColor" class="field-label">Cor favorita</label><div class="color-row"><input id="fFavColor" type="color" value="#45f76a" /><span id="fFavColorHex">#45f76a</span></div></div>
+            <div class="field-group"><label for="fFavColor" class="field-label">Cor favorita</label><div class="color-row"><input id="fFavColor" type="color" value="#93ba94" /><span id="fFavColorHex">#93ba94</span></div></div>
             <div class="field-group"><label for="fPet" class="field-label">Pet favorito</label><select id="fPet"><option value="Gato">Gato</option><option value="Cão">Cão</option><option value="Aves">Aves</option><option value="Plantas">Plantas</option><option value="Outros">Outros</option></select></div>
           </div>
           <div class="form-section-box">
@@ -678,7 +701,148 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="./nuvem.js"></script>
+  <script>
+// Login, sincronização e proteção por idade do Celestials
+(function () {
+  const UIDS = {
+    'xlkhQYLvqWUzG8HfSD1G5Hk3blC2': 'IX / Nihility',
+    'NXdS8hK9ATMaZu2nefYjjxS5i4J2': 'Corvideus',
+    'cLJvvhSfqlMFXSe5euKV2XYwaeB2': 'Le Ciel'
+  };
+  const PRIV = ['peaceCoffin', 'position', 'vanillaBdsm', 'bdsmRole', 'aftercare'];
+  const menor = (a) => !!a && Number(a.age) < 18;
+  window.ehMenor = menor;
+
+  function limpar(a) {
+    if (!menor(a)) return a;
+    const ok = (a.interests || []).filter((i) => i === 'Amizade' || i === 'Família');
+    const c = { ...a, interests: ok.length ? ok : ['Amizade'], monoType: '', openType: '', aboRole: '', aboHeat: '', privatePublic: false };
+    PRIV.forEach((k) => delete c[k]);
+    return c;
+  }
+  const estavel = (v) => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x)
+    ? Object.fromEntries(Object.keys(x).sort().map((n) => [n, x[n]])) : x);
+
+  let db, uid, data, avisar, erro, subs = [], fila = Promise.resolve();
+  let alters = {}, privados = {}, swipes = {}, chats = {}, msgs = {}, subPriv = {}, subMsg = {};
+
+  function montar() {
+    data.alters = Object.values(alters).map((a) => ({ ...a, ...(privados[a.id] || {}) }));
+    data.swipes = {};
+    Object.values(swipes).forEach((s) => { (data.swipes[s.de] = data.swipes[s.de] || {})[s.para] = s.acao; });
+    data.chats = {};
+    Object.keys(msgs).forEach((k) => { data.chats[k] = [...msgs[k]]; });
+    avisar();
+  }
+
+  function ouvirPrivado(a) {
+    const pode = !menor(a) && (a.ownerUid === uid || a.privatePublic);
+    if (pode && !subPriv[a.id]) {
+      subPriv[a.id] = db.doc(`alters/${a.id}/private/data`).onSnapshot((d) => {
+        if (d.exists) privados[a.id] = d.data(); else delete privados[a.id];
+        montar();
+      }, () => { delete subPriv[a.id]; });
+    } else if (!pode && subPriv[a.id]) {
+      subPriv[a.id](); delete subPriv[a.id]; delete privados[a.id];
+    }
+  }
+
+  function ouvir() {
+    subs.push(db.collection('alters').onSnapshot((q) => {
+      alters = {};
+      q.forEach((d) => { alters[d.id] = d.data(); ouvirPrivado(d.data()); });
+      montar();
+    }, erro));
+    ['fromUid', 'toUid'].forEach((campo) => {
+      subs.push(db.collection('swipes').where(campo, '==', uid).onSnapshot((q) => {
+        q.docChanges().forEach((c) => {
+          if (c.type === 'removed') delete swipes[c.doc.id]; else swipes[c.doc.id] = c.doc.data();
+        });
+        montar();
+      }, erro));
+    });
+    subs.push(db.collection('chats').where('uids', 'array-contains', uid).onSnapshot((q) => {
+      q.forEach((d) => {
+        chats[d.id] = d.data();
+        if (subMsg[d.id]) return;
+        subMsg[d.id] = d.ref.collection('messages').orderBy('ts').onSnapshot((m) => {
+          msgs[d.id] = m.docs.map((x) => x.data());
+          montar();
+        }, erro);
+      });
+    }, erro));
+  }
+
+  async function gravar(snap) {
+    const meus = snap.alters.filter((a) => a.system === UIDS[uid]);
+    for (const original of meus) {
+      const a = limpar(original);
+      const pub = { ...a, ownerUid: uid, age: Number(a.age) };
+      const priv = {};
+      PRIV.forEach((k) => { if (k in pub) { priv[k] = pub[k]; delete pub[k]; } });
+      if (estavel(pub) !== estavel(alters[a.id])) {
+        await db.doc('alters/' + a.id).set(pub);
+        alters[a.id] = pub;
+      }
+      const ref = db.doc(`alters/${a.id}/private/data`);
+      if (menor(a)) { await ref.delete(); delete privados[a.id]; }
+      else if (Object.keys(priv).length && estavel(priv) !== estavel(privados[a.id])) {
+        await ref.set(priv); privados[a.id] = priv;
+      }
+    }
+    for (const id of Object.keys(alters)) {
+      if (alters[id].ownerUid !== uid || meus.some((a) => a.id === id)) continue;
+      await db.doc(`alters/${id}/private/data`).delete();
+      await db.doc('alters/' + id).delete();
+      delete alters[id];
+    }
+    const tentar = async (p) => { try { await p(); return true; } catch (e) { console.warn(e); return false; } };
+    for (const [de, alvos] of Object.entries(snap.swipes)) {
+      if (alters[de]?.ownerUid !== uid) continue;
+      for (const [para, acao] of Object.entries(alvos)) {
+        const id = de + '__' + para;
+        if (!alters[para] || swipes[id]?.acao === acao) continue;
+        await tentar(() => db.doc('swipes/' + id).set({ de, para, acao, fromUid: uid, toUid: alters[para].ownerUid }));
+      }
+    }
+    for (const [k, lista] of Object.entries(snap.chats)) {
+      const [alterA, alterB] = k.split('__');
+      const A = alters[alterA], B = alters[alterB];
+      if (!A || !B) continue;
+      const novas = lista.filter((m) => alters[m.senderId]?.ownerUid === uid &&
+        !(msgs[k] || []).some((x) => x.ts === m.ts && x.senderId === m.senderId));
+      if (!novas.length) continue;
+      const ref = db.doc('chats/' + k);
+      if (!chats[k]) await tentar(() => ref.set({ alterA, alterB, uids: [A.ownerUid, B.ownerUid] }));
+      for (const m of novas) {
+        await tentar(() => ref.collection('messages').doc(m.ts + '_' + m.senderId).set({ senderId: m.senderId, text: m.text, ts: m.ts }));
+      }
+    }
+  }
+
+  window.Nuvem = {
+    iniciar(config, dados, aoMudar, aoErrar) {
+      if (!firebase.apps.length) firebase.initializeApp(config);
+      db = firebase.firestore();
+      data = dados; avisar = aoMudar; erro = (e) => { console.warn(e); aoErrar(e); };
+    },
+    async entrar(email, senha) {
+      await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.NONE);
+      const r = await firebase.auth().signInWithEmailAndPassword(email, senha);
+      uid = r.user.uid;
+      if (!UIDS[uid]) throw new Error('Usuário sem sistema');
+      ouvir();
+      return UIDS[uid];
+    },
+    salvar(dados) {
+      const snap = JSON.parse(JSON.stringify(dados));
+      fila = fila.then(() => gravar(snap)).catch(erro);
+      return fila;
+    }
+  };
+})();
+
+  </script>
 
   <script>
     (function () {
@@ -694,7 +858,6 @@
         measurementId: "G-DBDDQB9TL1"
       };
 
-      const STORAGE_KEY = 'celestials_crt_v2';
       const SYSTEMS = ['IX / Nihility', 'Corvideus', 'Le Ciel'];
       const GENDERS = ['Homem', 'Mulher', 'Não Binário'];
       const INTERESTS = ['Amizade', 'Família', 'Namoro', 'Casual / Só sexo', 'Qualquer um'];
@@ -709,104 +872,11 @@
       const BDSM_ROLE_OPTS = ['Dom', 'Sub', 'Switch', 'Nenhum'];
       const LOADER_ICONS = ['🪽', '🕯️', '<(￣︶￣)>', '⛧'];
 
-      const DEFAULT_DATA = {
-        updatedAt: 0,
-        pins: { 'IX / Nihility': '1111', 'Corvideus': '2222', 'Le Ciel': '3333' },
-        alters: [
-          { id: 'ix-1', system: 'IX / Nihility', name: 'Noctis', age: 24, gender: 'Homem', pronouns: 'ele/dele', sexuality: 'Bissexual', systemRole: 'Protector', symptomHolder: 'Insônia ocasional', hasFamily: 'Sim', familyNames: 'Irmão de Lyra', bio: 'Noites silenciosas, terminal aberto e café preto.', appearance: 'Cabelo preto bagunçado.', favColor: '#45f76a', pet: 'Gato', song: '', comfort: '', petPeeve: '', commPref: 'Texto', loveLang: 'Tempo de qualidade', hasInsys: 'Não', insysDesc: '', monoType: 'Mono', openType: 'Fechadas', interests: ['Namoro', 'Amizade'], boundaries: '', aboRole: 'Alfa', aboHeat: 'Não', privatePublic: false, peaceCoffin: ['❌'], position: 'Top', vanillaBdsm: 'Vanilla', bdsmRole: 'Nenhum', aftercare: '', photos: [] },
-          { id: 'cor-1', system: 'Corvideus', name: 'Kai', age: 22, gender: 'Não Binário', pronouns: 'elu/delu', sexuality: 'Queer', systemRole: 'Gatekeeper', symptomHolder: '', hasFamily: 'Não', familyNames: '', bio: 'Direto ao ponto.', appearance: 'Cabelo curto platinado.', favColor: '#34d957', pet: 'Aves', song: '', comfort: '', petPeeve: '', commPref: 'Depende do dia', loveLang: 'Atos de serviço', hasInsys: 'Não', insysDesc: '', monoType: 'N-mono', openType: 'Flexível', interests: ['Amizade', 'Casual / Só sexo'], boundaries: '', aboRole: 'Beta', aboHeat: 'Não', privatePublic: true, peaceCoffin: ['🍕', '💀'], position: 'Flex', vanillaBdsm: 'BDSM', bdsmRole: 'Switch', aftercare: '', photos: [] },
-          { id: 'cie-1', system: 'Le Ciel', name: 'Sol', age: 23, gender: 'Não Binário', pronouns: 'elu/delu • ele/dele', sexuality: 'Bissexual', systemRole: 'Social', symptomHolder: '', hasFamily: 'Sim', familyNames: 'Primo de Céu', bio: 'Vindo do Rio.', appearance: 'Cabelo ondulado.', favColor: '#52ff73', pet: 'Cão', song: '', comfort: '', petPeeve: '', commPref: 'Áudio', loveLang: 'Afeto verbal', hasInsys: 'Não', insysDesc: '', monoType: 'N-mono', openType: 'Abertas', interests: ['Amizade', 'Namoro', 'Qualquer um'], boundaries: '', aboRole: 'Ômega', aboHeat: 'Sim, mas tomo bloqueadores', privatePublic: true, peaceCoffin: ['Estou aberto'], position: 'Bottom', vanillaBdsm: 'BDSM', bdsmRole: 'Sub', aftercare: '', photos: [] }
-        ],
-        swipes: { 'cor-1': { 'ix-1': 'like' }, 'cie-1': { 'ix-1': 'like' } },
-        chats: { 'cie-1__ix-1': [{ senderId: 'cie-1', text: 'Oi! Tudo tranquilo por aí? ⛧', ts: Date.now() - 180000 }] }
-      };
-
       const $ = (id) => document.getElementById(id);
       const escapeHtml = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       const chatKey = (a, b) => [a, b].sort().join('__');
 
-      let db = null;
-      let isApplyingRemote = false;
-
-      const Cloud = {
-        init() {
-          if (!window.firebase || !firebaseConfig || !firebaseConfig.projectId) return;
-          try {
-            if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-            db = firebase.firestore();
-            $('syncStatusText').textContent = 'FIRESTORE';
-            this.listen();
-          } catch (e) {
-            console.warn('Firebase offline:', e);
-            $('syncStatusText').textContent = 'LOCAL';
-          }
-        },
-        listen() {
-          if (!db) return;
-          db.collection('celestials_state').doc('main').onSnapshot((doc) => {
-            if (!doc.exists) return;
-            const remote = doc.data();
-            if (!remote || !Array.isArray(remote.alters)) return;
-            if ((remote.updatedAt || 0) <= (data.updatedAt || 0)) return;
-
-            isApplyingRemote = true;
-            data.updatedAt = remote.updatedAt || Date.now();
-            data.pins = remote.pins || data.pins;
-            data.alters = remote.alters;
-            data.swipes = remote.swipes || {};
-            data.chats = remote.chats || {};
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-            isApplyingRemote = false;
-
-            if (state.loggedSystem) {
-              renderAll();
-              if (! $('chatModal').classList.contains('hidden')) renderChatMessages();
-            }
-          }, (err) => {
-            console.warn('Snapshot erro:', err);
-            $('syncStatusText').textContent = 'ERRO_SYNC';
-          });
-        },
-        async push(payload) {
-          if (!db || isApplyingRemote) return;
-          try {
-            await db.collection('celestials_state').doc('main').set(payload);
-            $('syncStatusText').textContent = 'SYNC_OK';
-          } catch (e) {
-            console.warn('Falha ao salvar no Firestore (talvez documento > 1 MiB):', e);
-            $('syncStatusText').textContent = 'LIMITE_DOC';
-            UI.toast('Firestore cheio/grande: use fotos menores ou URL.');
-          }
-        }
-      };
-
-      const Storage = {
-        load() {
-          try {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
-            const p = JSON.parse(raw);
-            return {
-              updatedAt: p.updatedAt || 0,
-              pins: p.pins || DEFAULT_DATA.pins,
-              alters: Array.isArray(p.alters) ? p.alters : DEFAULT_DATA.alters,
-              swipes: p.swipes || {},
-              chats: p.chats || {}
-            };
-          } catch (_) {
-            return JSON.parse(JSON.stringify(DEFAULT_DATA));
-          }
-        },
-        save(payload) {
-  const MAX_CHAT_MESSAGES = 100;
-
-  function trimChats(chatsObj) {
-    if (!chatsObj || typeof chatsObj !== 'object') return {};
-    for (const key of Object.keys(chatsObj)) {
-      const list = chatsObj[key];
-      if (Array.isArray(list) && list.length > MAX_CHAT_MESSAGES) {
-        chatsObj[key] = list.slice(-MAX_CHAT_MESSAGES);
-const data = { pins: {}, alters: [], swipes: {}, chats: {} };
+      const data = { pins: {}, alters: [], swipes: {}, chats: {} };
 const Storage = { save: (d) => Nuvem.salvar(d) };
       const state = {
         loggedSystem: null, frontingId: null, activeTab: 'discover', photoIdx: 0,
@@ -816,6 +886,8 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         draftFilters: { minAge: 0, maxAge: 100, gender: 'Todos', interest: 'Todos' },
         form: { photos: [], monoType: '', openType: '', interests: ['Amizade'], aboRole: 'Beta', aboHeat: 'Não', peaceCoffin: [], position: 'Flex', vanillaBdsm: 'Vanilla', bdsmRole: 'Nenhum' }
       };
+
+      window.CEL = { state, data };
 
       const getMyAlters = () => data.alters.filter((a) => a.system === state.loggedSystem);
       const getAlter = (id) => data.alters.find((a) => a.id === id) || null;
@@ -870,6 +942,8 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
           try {
             const sys = await Nuvem.entrar($('loginEmail').value.trim(), $('loginPinInput').value);
             state.loggedSystem = sys;
+            aplicarTema(lerTema());
+            $('syncStatusText').textContent = 'FIRESTORE';
             $('loginError').classList.add('hidden');
             $('loginScreen').classList.add('hidden');
             $('appShell').classList.remove('hidden');
@@ -887,9 +961,38 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         document.querySelectorAll('.nav-btn').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
       }
 
+      const TEMAS = {
+        oliva: ['Verde oliva', '#a3ad6f', '#c5ce96'], neon: ['Verde neon', '#45f76a', '#52ff73'],
+        claro: ['Verde claro', '#93ba94', '#b5d6b2'], amarelo: ['Amarelo', '#e3d58a', '#f3e8ac'],
+        azul: ['Azul claro', '#8fc3e3', '#b6dcf3'], lilas: ['Lilás', '#b9a3e3', '#d4c4f2'],
+        vermelho: ['Vermelho claro', '#ee8b86', '#f7aca8'], rosa: ['Rosa claro', '#eba6c4', '#f6c5da']
+      };
+      const temaKey = () => 'celestials_tema_' + (state.loggedSystem || 'ultimo');
+      const lerTema = () => { try { return localStorage.getItem(temaKey()) || 'oliva'; } catch (_) { return 'oliva'; } };
+      function aplicarTema(id) {
+        const [, main, bright] = TEMAS[id] || TEMAS.oliva;
+        const mix = (p, base = '#000') => `color-mix(in srgb, ${main} ${p}%, ${base})`;
+        const vars = {
+          '--green-main': main, '--green-bright': bright, '--green-dim': mix(85), '--green-sage': mix(55),
+          '--green-border': mix(28), '--rgb': [1, 3, 5].map((i) => parseInt(main.slice(i, i + 2), 16)).join(', '),
+          '--green-glow': `rgba(var(--rgb), 0.18)`, '--text-main': mix(18, '#e8e8e8'), '--text-muted': mix(40, '#888'),
+          '--bg-void': mix(3, '#060606'), '--bg-panel': mix(5, '#0a0a0a'), '--bg-panel-alt': mix(7, '#0d0d0d'), '--bg-input': mix(2, '#040404')
+        };
+        Object.entries(vars).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
+      }
+      function renderThemes() {
+        $('themeList').innerHTML = Object.entries(TEMAS).map(([id, t]) => `<button type="button" class="btn btn-sm ${lerTema() === id ? 'btn-primary' : ''}" data-tema="${id}"><span class="theme-dot" style="background:${t[1]}"></span>${t[0]}</button>`).join('');
+        $('themeList').querySelectorAll('button').forEach((b) => b.onclick = () => {
+          try { localStorage.setItem(temaKey(), b.dataset.tema); localStorage.setItem('celestials_tema_ultimo', b.dataset.tema); } catch (_) {}
+          aplicarTema(b.dataset.tema); renderThemes();
+        });
+      }
+      aplicarTema(lerTema());
+
       function switchTab(tab) {
         state.activeTab = tab;
-        ['discover', 'matches', 'library'].forEach((t) => $(`tab-${t}`).classList.toggle('hidden', t !== tab));
+        if (tab === 'settings') { $('contaEmail').textContent = firebase.auth().currentUser?.email || ''; renderThemes(); }
+        ['discover', 'matches', 'library', 'settings'].forEach((t) => $(`tab-${t}`).classList.toggle('hidden', t !== tab));
         document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
         renderAll();
       }
@@ -910,6 +1013,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         if (!state.loggedSystem || !state.frontingId) return [];
         const mySwipes = data.swipes[state.frontingId] || {};
         return data.alters.filter((a) => {
+          if (ehMenor(a) !== ehMenor(getAlter(state.frontingId))) return false;
           if (a.system === state.loggedSystem || mySwipes[a.id]) return false;
           const age = Number(a.age) || 0;
           if (age < state.filters.minAge) return false;
@@ -983,7 +1087,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
       const getMatchesForCurrent = () => {
         if (!state.frontingId) return [];
         const my = data.swipes[state.frontingId] || {};
-        return data.alters.filter((a) => a.id !== state.frontingId && my[a.id] === 'like' && data.swipes[a.id]?.[state.frontingId] === 'like');
+        return data.alters.filter((a) => a.id !== state.frontingId && ehMenor(a) === ehMenor(getAlter(state.frontingId)) && my[a.id] === 'like' && data.swipes[a.id]?.[state.frontingId] === 'like');
       };
       const updateMatchesBadge = () => { const n = getMatchesForCurrent().length; $('matchesBadge').textContent = n; $('matchesBadge').classList.toggle('hidden', n === 0); };
 
@@ -1046,16 +1150,17 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         const isOwner = a.system === state.loggedSystem, canSeePrivate = isOwner || !!a.privatePublic;
         const tabs = [{ id: 'sobre', label: '1. SOBRE' }, { id: 'favs', label: '2. FAVS' }, { id: 'relacoes', label: '3. RELAÇÕES' }, { id: 'abo', label: '4. ABO' }];
         if (canSeePrivate) tabs.push({ id: 'privado', label: '5. PRIVADO/+18' });
+        if (ehMenor(a)) tabs.splice(3);
         $('infoSubtabs').innerHTML = tabs.map((t) => `<button type="button" class="subtab-btn ${state.activeInfoTab === t.id ? 'active' : ''}" data-it="${t.id}">${t.label}</button>`).join('');
         $('infoSubtabs').querySelectorAll('.subtab-btn').forEach((b) => b.onclick = () => { state.activeInfoTab = b.dataset.it; renderInfoModal(); });
         const body = $('infoModalBody');
         if (state.activeInfoTab === 'sobre') {
           const photos = (a.photos || []).filter(Boolean).slice(0, 2);
-          body.innerHTML = `${photos.length ? `<div class="photos-grid">${photos.map((p) => `<div class="photo-preview-item"><img src="${escapeHtml(p)}" /></div>`).join('')}</div>` : ''}<div class="grid-2">${infoBlock('Nome', a.name)}${infoBlock('Idade', a.age)}${infoBlock('Gênero', a.gender)}${infoBlock('Pronomes', a.pronouns)}</div>${infoBlock('Bio', a.bio)}${infoBlock('Aparência', a.appearance)}`;
+          body.innerHTML = `${photos.length ? `<div class="photos-grid">${photos.map((p) => `<div class="photo-preview-item"><img src="${escapeHtml(p)}" /></div>`).join('')}</div>` : ''}<div class="grid-2">${infoBlock('Nome', a.name)}${infoBlock('Idade', a.age)}${infoBlock('Gênero', a.gender)}${infoBlock('Pronomes', a.pronouns)}</div>${infoBlock('Sexualidade', a.sexuality)}${infoBlock('Role no sistema', a.systemRole)}${infoBlock('Symptom holder', a.symptomHolder)}${infoBlock('Família', a.familyNames || a.hasFamily)}${infoBlock('Bio', a.bio)}${infoBlock('Aparência', a.appearance)}`;
         } else if (state.activeInfoTab === 'favs') {
-          body.innerHTML = `${infoBlock('Cor', a.favColor)}${infoBlock('Pet', a.pet)}${infoBlock('Música', a.song)}${infoBlock('Conforto', a.comfort)}`;
+          body.innerHTML = `${infoBlock('Cor', a.favColor)}${infoBlock('Pet', a.pet)}${infoBlock('Música', a.song)}${infoBlock('Conforto', a.comfort)}${infoBlock('Não suporta', a.petPeeve)}`;
         } else if (state.activeInfoTab === 'relacoes') {
-          body.innerHTML = `${infoBlock('Interesses', (a.interests || []).join(', '))}${infoBlock('Mono/N-mono', a.monoType)}${infoBlock('Limites', a.boundaries)}`;
+          body.innerHTML = `${infoBlock('Interesses', (a.interests || []).join(', '))}${infoBlock('Mono/N-mono', a.monoType)}${infoBlock('Limites', a.boundaries)}${infoBlock('Conversa', a.commPref)}${infoBlock('Afeto', a.loveLang)}${infoBlock('Relações insys', a.insysDesc || a.hasInsys)}${infoBlock('Formato', a.openType)}`;
         } else if (state.activeInfoTab === 'abo') {
           body.innerHTML = `${infoBlock('Role', a.aboRole)}${infoBlock('Cio', a.aboHeat)}`;
         } else if (state.activeInfoTab === 'privado' && canSeePrivate) {
@@ -1110,8 +1215,8 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
           $('fName').value = a.name || ''; $('fAge').value = a.age ?? 0; $('fGender').value = a.gender || '';
           $('fPronouns').value = a.pronouns || ''; $('fSexuality').value = a.sexuality || ''; $('fSystemRole').value = a.systemRole || '';
           $('fSymptomHolder').value = a.symptomHolder || ''; $('fHasFamily').value = a.hasFamily || 'Não'; $('fFamilyNames').value = a.familyNames || '';
-          $('fBio').value = a.bio || ''; $('fAppearance').value = a.appearance || ''; $('fFavColor').value = a.favColor || '#45f76a';
-          $('fFavColorHex').textContent = a.favColor || '#45f76a'; $('fPet').value = a.pet || 'Gato'; $('fSong').value = a.song || '';
+          $('fBio').value = a.bio || ''; $('fAppearance').value = a.appearance || ''; $('fFavColor').value = a.favColor || '#93ba94';
+          $('fFavColorHex').textContent = a.favColor || '#93ba94'; $('fPet').value = a.pet || 'Gato'; $('fSong').value = a.song || '';
           $('fComfort').value = a.comfort || ''; $('fPetPeeve').value = a.petPeeve || ''; $('fCommPref').value = a.commPref || 'Texto';
           $('fLoveLang').value = a.loveLang || 'Tempo de qualidade'; $('fHasInsys').value = a.hasInsys || 'Não'; $('fInsysDesc').value = a.insysDesc || '';
           $('fBoundaries').value = a.boundaries || ''; $('fPrivatePublic').checked = !!a.privatePublic; $('fAftercare').value = a.aftercare || '';
@@ -1156,6 +1261,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
 
       function deleteAlter(id) {
         if (getMyAlters().length <= 1) { UI.toast('Mantenha ao menos 1 perfil.'); return; }
+        if (!confirm('Apagar este perfil?')) return;
         data.alters = data.alters.filter((a) => a.id !== id);
         Storage.save(data); renderAll(); UI.toast('REMOVIDO');
       }
@@ -1175,12 +1281,31 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
           }
           e.target.value = ''; renderFormPhotosPreview();
         };
+      }
 
       Nuvem.iniciar(firebaseConfig, data, () => {
   if (!state.loggedSystem) return;
   renderAll();
   if (!$('chatModal').classList.contains('hidden')) renderChatMessages();
 }, () => UI.toast('Erro ao sincronizar'));
+      async function mudarConta(acao, ok) {
+        try {
+          const user = firebase.auth().currentUser;
+          await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email, $('senhaAtual').value));
+          await acao(user);
+          $('senhaAtual').value = ''; UI.toast(ok);
+        } catch (e) { console.warn(e); UI.toast('Falhou. Confira a senha atual e os campos.'); }
+      }
+      $('btnSenha').onclick = () => mudarConta(async (u) => { await u.updatePassword($('novaSenha').value); $('novaSenha').value = ''; }, 'SENHA ALTERADA');
+      $('btnEmail').onclick = () => mudarConta((u) => u.verifyBeforeUpdateEmail($('novoEmail').value.trim()), 'CONFIRME PELO LINK NO NOVO E-MAIL');
+      $('btnAntigo').onclick = () => {
+        const raw = localStorage.getItem('celestials_crt_v2');
+        if (!raw) { UI.toast('Nada salvo neste aparelho.'); return; }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
+        a.download = 'celestials-dados-antigos.json';
+        a.click();
+      };
       initAuth();
       initFilters();
       initChatAndMatches();
@@ -1248,6 +1373,65 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         };
       }
     })();
+  </script>
+  <script>
+  (function () {
+  const $ = (id) => document.getElementById(id);
+  const aviso = document.createElement('div');
+  aviso.className = 'digitando hidden';
+  aviso.innerHTML = 'digitando<i>.</i><i>.</i><i>.</i>';
+  $('chatForm').before(aviso);
+
+  let chave = null, parar = null, outroLido = 0, digitouEm = 0, ultimoSinal = null, meuEnvio = 0, meuLido = 0;
+  const eu = () => firebase.apps.length && firebase.auth().currentUser?.uid;
+  const gravar = (dados) => {
+    if (chave && eu()) firebase.firestore().doc(`chats/${chave}/status/${eu()}`)
+      .set(dados, { merge: true }).catch(() => {});
+  };
+  const mensagens = () => window.CEL?.data.chats[chave] || [];
+
+  function estrelas() {
+    const lista = mensagens();
+    $('chatMessagesContainer').querySelectorAll('.chat-bubble').forEach((b, i) => {
+      if (!b.classList.contains('me') || !lista[i] || lista[i].ts > outroLido || b.querySelector('.visto')) return;
+      b.querySelector('.chat-time').insertAdjacentHTML('beforeend', '<span class="visto" title="Visto">★</span>');
+    });
+  }
+  new MutationObserver(estrelas).observe($('chatMessagesContainer'), { childList: true });
+
+  setInterval(() => {
+    const s = window.CEL?.state;
+    const aberto = s && !$('chatModal').classList.contains('hidden') && s.activeChatPeerId;
+    const nova = aberto ? [s.frontingId, s.activeChatPeerId].sort().join('__') : null;
+    if (nova !== chave) {
+      if (parar) parar();
+      chave = nova; parar = null; outroLido = 0; digitouEm = 0; ultimoSinal = null; meuLido = 0;
+    }
+    if (chave && !parar && eu() && mensagens().length) {
+      parar = firebase.firestore().collection(`chats/${chave}/status`).onSnapshot((q) => {
+        q.forEach((d) => {
+          if (d.id === eu()) return;
+          const v = d.data();
+          outroLido = v.lido || 0;
+          if (ultimoSinal !== null && v.digitando !== ultimoSinal) digitouEm = v.digitando ? Date.now() : 0;
+          ultimoSinal = v.digitando || 0;
+        });
+        estrelas();
+      }, () => { parar = null; });
+    }
+    aviso.classList.toggle('hidden', !chave || Date.now() - digitouEm > 4000);
+    if (chave && !document.hidden) {
+      const ultima = mensagens().filter((m) => m.senderId !== s.frontingId).pop();
+      if (ultima && ultima.ts > meuLido) { meuLido = ultima.ts; gravar({ lido: ultima.ts }); }
+    }
+  }, 1000);
+
+  $('chatMessageInput').addEventListener('input', () => {
+    if (Date.now() - meuEnvio < 2000) return;
+    meuEnvio = Date.now(); gravar({ digitando: meuEnvio });
+  });
+  $('chatForm').addEventListener('submit', () => { meuEnvio = 0; gravar({ digitando: 0 }); });
+})();
   </script>
 </body>
 </html>
