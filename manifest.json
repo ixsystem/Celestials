@@ -1,0 +1,23 @@
+{
+  "name": "CELESTIALS",
+  "short_name": "Celestials",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050805",
+  "theme_color": "#050805",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%23050805'/%3E%3Ccircle cx='96' cy='96' r='74' fill='none' stroke='%2345f76a' stroke-width='8'/%3E%3Cpath fill='none' stroke='%2352ff73' stroke-width='7' stroke-linejoin='round' d='M96 164L137 40 32 114h128L55 40z'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23050805'/%3E%3Ccircle cx='256' cy='256' r='198' fill='none' stroke='%2345f76a' stroke-width='20'/%3E%3Cpath fill='none' stroke='%2352ff73' stroke-width='18' stroke-linejoin='round' d='M256 438L365 106 86 304h340L147 106z'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
