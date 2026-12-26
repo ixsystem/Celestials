@@ -375,26 +375,19 @@
 
         <form id="loginForm" class="login-form" novalidate>
           <div class="field-group">
-            <label for="loginSystemSelect" class="field-label">Sistema / Username</label>
-            <select id="loginSystemSelect" required>
-              <option value="IX / Nihility">IX / Nihility</option>
-              <option value="Corvideus">Corvideus</option>
-              <option value="Le Ciel">Le Ciel</option>
+            <label for="loginEmail" class="field-label">E-mail do sistema</label>
+            <input id="loginEmail" type="text" inputmode="email" autocapitalize="off" />
+          </div>
             </select>
           </div>
           <div class="field-group">
             <label for="loginPinInput" class="field-label">Senha / PIN</label>
-            <input id="loginPinInput" type="password" inputmode="numeric" placeholder="Digite o PIN do sistema" required />
+            <input id="loginPinInput" type="password" placeholder="Digite o PIN do sistema" required />
           </div>
           <div id="loginError" class="alert-error hidden"></div>
           <button type="submit" class="btn btn-primary" style="width:100%; padding:13px;">ENTRAR</button>
         </form>
-
-        <div class="login-footer">
-          PINs iniciais (alteráveis na Biblioteca):<br />
-          <strong>IX / Nihility:</strong> 1111 &nbsp;|&nbsp;
-          <strong>Corvideus:</strong> 2222 &nbsp;|&nbsp;
-          <strong>Le Ciel:</strong> 3333
+        
         </div>
       </div>
     </div>
