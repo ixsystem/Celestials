@@ -1185,7 +1185,11 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         };
       }
 
-      Cloud.init();
+      Nuvem.iniciar(firebaseConfig, data, () => {
+  if (!state.loggedSystem) return;
+  renderAll();
+  if (!$('chatModal').classList.contains('hidden')) renderChatMessages();
+}, () => UI.toast('Erro ao sincronizar'));
       initAuth();
       initFilters();
       initChatAndMatches();
