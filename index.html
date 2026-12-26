@@ -64,7 +64,7 @@
         rgba(0, 0, 0, 0.22) 3px,
         rgba(0, 0, 0, 0.22) 4px
       );
-      opacity: 0.3;
+      opacity: 0.2;
     }
 
     .hidden { display: none !important; }
@@ -357,6 +357,26 @@
     .nav-btn{flex-direction:column;gap:2px;font-size:9px!important;padding:8px 1px!important}
     .post{border:1px solid var(--green-sage);background:var(--bg-panel);padding:12px;display:flex;flex-direction:column;gap:8px}
     .post p{margin:0;white-space:pre-wrap;word-break:break-word}
+    .nav-btn{font-size:21px!important;flex-direction:row}
+    .aba-topo{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;margin-bottom:10px}
+    .ficha-topo{display:flex;gap:10px;align-items:flex-start}
+    .ficha-fotos{width:42%;flex-shrink:0;display:flex;flex-direction:column;gap:8px}
+    .ficha-fotos img{width:100%;aspect-ratio:3/4;object-fit:cover}
+    .ficha-dados{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+    .glitch{animation:glitch .35s steps(2,end)}
+    .nav-btn.active{animation:glitch .35s steps(2,end)}
+    @keyframes glitch{0%{filter:hue-rotate(90deg) contrast(1.6);clip-path:inset(10% 0 60% 0);translate:-6px 0}30%{clip-path:inset(55% 0 5% 0);translate:6px 0}60%{clip-path:inset(20% 0 30% 0);translate:-3px 0;filter:invert(.15)}100%{clip-path:inset(0);translate:0;filter:none}}
+    @media (prefers-reduced-motion:reduce){.glitch,.nav-btn.active{animation:none}}
+    html{background:var(--bg-void)}
+    body,.app-shell,.login-screen{background:transparent!important}
+    .tab8{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin-top:8px}
+    .tab8 button{aspect-ratio:1;min-width:0;padding:0;font-size:18px;background:var(--bg-panel-alt);border:1px solid var(--green-border);color:var(--green-bright)}
+    .tab8 button.aberta{background:var(--green-border)}
+    .tab8 button.sel,.carta.sel{outline:2px solid var(--green-bright)}
+    .cartas{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;align-items:start}
+    .cartas>div{display:flex;flex-direction:column;min-width:0}
+    .carta{min-width:0;height:36px;padding:0;font:700 12px var(--font-mono);background:var(--bg-panel);border:1px solid var(--green-sage);color:#fff}
+    .carta.vermelha{color:#ff8a9a}
   </style>
 </head>
 <body>
@@ -427,6 +447,8 @@
     </header>
 
     <main class="main-content">
+      <div class="aba-topo"><button type="button" id="btnAbaInfo" class="btn btn-sm" aria-label="O que é esta aba">ⓘ</button><h2 id="abaTitulo" class="section-title"></h2><span></span></div>
+      <div id="abaAjuda" class="empty-box hidden"></div>
       <section id="tab-discover" class="tab-panel crt-reveal">
         <div id="deckContainer"></div>
         <div id="actionButtons" class="deck-actions">
@@ -439,7 +461,7 @@
       <section id="tab-matches" class="tab-panel hidden">
         <div class="section-head">
           <div>
-            <h2 class="section-title">MATCHES</h2>
+            
             <p class="section-sub">Conexões mútuas de <strong id="matchesOwnerName">...</strong></p>
           </div>
           <span class="status-tag">STATUS: SYNC</span>
@@ -450,7 +472,7 @@
       <section id="tab-library" class="tab-panel hidden">
         <div class="section-head">
           <div>
-            <h2 class="section-title">BIBLIOTECA</h2>
+            
             <p class="section-sub">Somente alters de <strong id="librarySystemName">...</strong></p>
           </div>
           <button id="openCreateAlterBtn" type="button" class="btn btn-primary btn-sm">+ NOVO PERFIL</button>
@@ -459,19 +481,26 @@
       </section>
 
       <section id="tab-mural" class="tab-panel hidden">
-        <div class="section-head"><h2 class="section-title">🕊️ POMBAL</h2></div>
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px"><button type="button" class="btn btn-sm btn-primary" data-sec="posts">POSTS</button><button type="button" class="btn btn-sm" data-sec="jogo">QUIZ</button><button type="button" class="btn btn-sm" data-sec="arcade">JOGOS</button><button type="button" class="btn btn-sm" data-sec="ranking">RANKING</button></div>
+        <div id="sec-posts" style="display:flex;flex-direction:column;gap:10px">
         <form id="postForm" class="pin-box">
           <textarea id="postText" maxlength="280" placeholder="No que você está pensando?"></textarea>
           <button type="submit" class="btn btn-primary btn-sm">PUBLICAR</button>
         </form>
         <div id="feed" style="display:flex;flex-direction:column;gap:10px"></div>
+        </div>
+        <div id="sec-jogo" class="hidden" style="display:flex;flex-direction:column;gap:10px"></div>
+        <div id="sec-arcade" class="hidden" style="display:flex;flex-direction:column;gap:10px"></div>
+        <div id="sec-ranking" class="hidden" style="display:flex;flex-direction:column;gap:10px"></div>
       </section>
 
       <section id="tab-settings" class="tab-panel hidden">
-        <div class="section-head"><h2 class="section-title">AJUSTES</h2></div>
+        <div class="section-head"><span class="status-tag">VERSÃO 6</span></div>
         <div class="pin-box">
           <div class="field-label">COR DA INTERFACE (SÓ NESTE APARELHO)</div>
           <div id="themeList" class="theme-grid"></div>
+          <div class="field-label">FUNDO ANIMADO</div>
+          <select id="fundoSel"></select>
         </div>
         <div id="celestialsBackupBar" class="pin-box">
           <div class="field-label">BACKUP DO SISTEMA (JSON)</div>
@@ -498,13 +527,11 @@
     </main>
 
     <nav class="bottom-nav" aria-label="Navegação principal">
-      <button type="button" data-tab="discover" class="nav-btn active">⛧ DESCOBRIR</button>
-      <button type="button" data-tab="matches" class="nav-btn">
-        &#9829; MATCHES <span id="matchesBadge" class="nav-badge hidden">0</span>
-      </button>
-      <button type="button" data-tab="mural" class="nav-btn">🕊️ POMBAL</button>
-      <button type="button" data-tab="library" class="nav-btn">&#9638; BIBLIOTECA</button>
-      <button type="button" data-tab="settings" class="nav-btn">&#9881;&#65038; AJUSTES</button>
+      <button type="button" data-tab="discover" class="nav-btn active" aria-label="Descobrir">⛧</button>
+      <button type="button" data-tab="matches" class="nav-btn" aria-label="Matches">💞 <span id="matchesBadge" class="nav-badge hidden">0</span></button>
+      <button type="button" data-tab="mural" class="nav-btn" aria-label="Pombal">🕊️</button>
+      <button type="button" data-tab="library" class="nav-btn" aria-label="Biblioteca">📚</button>
+      <button type="button" data-tab="settings" class="nav-btn" aria-label="Ajustes">⚙️</button>
     </nav>
   </div>
 
@@ -525,6 +552,8 @@
           <div class="field-group"><label for="filterMaxAge" class="field-label">Idade Máxima (100 = 100+)</label><input id="filterMaxAge" type="range" min="0" max="100" value="100" /></div>
         </div>
         <div class="form-section-box"><div class="form-section-title">GÊNERO</div><div id="filterGenderChips" class="chip-row"></div></div>
+        <div class="form-section-box"><div class="form-section-title">SEXUALIDADE</div><div id="filtroSex" class="chip-row"></div></div>
+        <div class="form-section-box"><div class="form-section-title">GOSTOS</div><div id="filtroGosto" class="chip-row"></div></div>
         <div class="form-section-box"><div class="form-section-title">INTERESSE</div><div id="filterInterestChips" class="chip-row"></div></div>
       </div>
       <div class="modal-footer">
@@ -589,8 +618,17 @@
             </div>
             <div class="grid-2">
               <div class="field-group"><label for="fPronouns" class="field-label">Pronomes</label><input id="fPronouns" type="text" /></div>
-              <div class="field-group"><label for="fSexuality" class="field-label">Sexualidade</label><input id="fSexuality" type="text" /></div>
+              <div class="field-group"><label for="fSexTipo" class="field-label">Sexualidade <span class="req">*</span></label><select id="fSexTipo"><option value="">Selecione...</option><option>Multi</option><option>Homossexual</option><option>Hetero</option><option>Outro</option></select><input id="fSexuality" type="text" class="hidden" placeholder="Descreva" /></div>
             </div>
+            <div class="grid-2"><div class="field-group"><label for="fAltura" class="field-label">Altura</label><input id="fAltura" type="text" maxlength="12" placeholder="1,70 m" /></div><div class="field-group"><label for="fEspTipo" class="field-label">Espécie</label><select id="fEspTipo"><option value="">Selecione...</option><option>Humano</option><option>Não humano</option></select><input id="fEspecie" type="text" maxlength="30" class="hidden" placeholder="Elfo, anjo..." /></div></div>
+          <div class="field-group"><span class="field-label">Línguas</span><div id="fLinguas" class="chip-row"></div><input id="fLinguaOutra" type="text" maxlength="60" class="hidden" placeholder="Quais outras?" /></div>
+          <div class="field-group"><span class="field-label">Gostos</span><div id="fGostos" class="chip-row"></div></div>
+          <div class="field-group"><label for="fXeno" class="field-label">Xeno?</label><select id="fXeno"><option>Não</option><option>Sim</option></select><input id="fXenoDesc" type="text" class="hidden" placeholder="Descreva" /></div>
+          </div>
+          <div class="form-section-box">
+            <h4 class="form-section-title">BIO E APARÊNCIA</h4>
+            <div class="field-group"><label for="fBio" class="field-label">Bio</label><textarea id="fBio"></textarea></div>
+            <div class="field-group"><label for="fAppearance" class="field-label">Descrição física</label><textarea id="fAppearance"></textarea></div>
           </div>
           <div class="form-section-box">
             <h4 class="form-section-title">FUNÇÃO E FAMÍLIA NO SISTEMA</h4>
@@ -600,11 +638,6 @@
               <div class="field-group"><label for="fHasFamily" class="field-label">Tem família?</label><select id="fHasFamily"><option value="Não">Não</option><option value="Sim">Sim</option></select></div>
               <div class="field-group"><label for="fFamilyNames" class="field-label">Nome da família</label><input id="fFamilyNames" type="text" /></div>
             </div>
-          </div>
-          <div class="form-section-box">
-            <h4 class="form-section-title">BIO E APARÊNCIA</h4>
-            <div class="field-group"><label for="fBio" class="field-label">Bio</label><textarea id="fBio"></textarea></div>
-            <div class="field-group"><label for="fAppearance" class="field-label">Descrição física</label><textarea id="fAppearance"></textarea></div>
           </div>
         </div>
 
@@ -618,8 +651,9 @@
             <h4 class="form-section-title">PREFERÊNCIAS &amp; CONFORTO</h4>
             <div class="field-group"><label for="fSong" class="field-label">Música que te define</label><input id="fSong" type="text" /></div>
             <div class="field-group"><label for="fSongUrl" class="field-label">Link do Spotify (opcional)</label><input id="fSongUrl" type="url" placeholder="https://open.spotify.com/track/..." /></div>
-            <div class="field-group"><label for="fComfort" class="field-label">Conforto imediato</label><textarea id="fComfort"></textarea></div>
+            <div class="field-group"><label for="fComfort" class="field-label">Coisas que me regulam em crises</label><textarea id="fComfort"></textarea></div>
             <div class="field-group"><label for="fPetPeeve" class="field-label">Algo que não suportas</label><textarea id="fPetPeeve"></textarea></div>
+            <div class="field-group"><label for="fBoundaries" class="field-label">Limites</label><textarea id="fBoundaries"></textarea></div>
           </div>
         </div>
 
@@ -627,7 +661,7 @@
           <div class="form-section-box">
             <h4 class="form-section-title">COMUNICAÇÃO E AFETO</h4>
             <div class="field-group"><label for="fCommPref" class="field-label">Preferência de conversa</label><select id="fCommPref"><option value="Texto">Texto</option><option value="Áudio">Áudio</option><option value="Chamada">Chamada</option><option value="Depende do dia">Depende do dia</option></select></div>
-            <div class="field-group"><label for="fLoveLang" class="field-label">Linguagem de afeto</label><select id="fLoveLang"><option value="Tempo de qualidade">Tempo de qualidade</option><option value="Afeto físico">Afeto físico</option><option value="Afeto verbal">Afeto verbal</option><option value="Atos de serviço">Atos de serviço</option></select></div>
+            <div class="field-group"><label for="fLoveLang" class="field-label">Linguagem de afeto</label><select id="fLoveLang"><option>Tempo de qualidade</option><option>Toque físico</option><option>Presentes</option><option>Atos de serviço</option><option>Palavras de afirmação</option></select></div>
           </div>
           <div class="form-section-box">
             <h4 class="form-section-title">RELAÇÕES INSYS</h4>
@@ -640,9 +674,8 @@
             <div class="field-group"><span class="field-label">Preferência de formato</span><div id="fOpenChips" class="chip-row"></div></div>
           </div>
           <div class="form-section-box">
-            <h4 class="form-section-title">INTERESSES <span class="req">*</span> &amp; LIMITES</h4>
+            <h4 class="form-section-title">INTERESSES <span class="req">*</span></h4>
             <div id="fInterestChips" class="chip-row"></div>
-            <div class="field-group"><label for="fBoundaries" class="field-label">Limites</label><textarea id="fBoundaries"></textarea></div>
           </div>
         </div>
 
@@ -710,6 +743,7 @@
       </div>
       <div class="humor-bar"><span id="humorOutro"></span><label>Meu humor <select id="meuHumor"><option value="">—</option><option>ESTÁVEL</option><option>CANSADO</option><option>AFK</option><option>MODO NOTURNO</option></select></label></div>
       <div class="humor-bar"><input id="meuRecado" type="text" maxlength="80" placeholder="Meu recado de saída (ex.: troquei de front)" /></div>
+      <div class="humor-bar"><span>Mensagens somem em 48h</span><button type="button" id="btnLimpar" class="btn btn-danger btn-sm">APAGAR MENSAGENS</button></div>
       <div id="recadoOutro" class="digitando hidden"></div>
       <div id="chatMessagesContainer" class="chat-messages"></div>
       <form id="chatForm" class="chat-form">
@@ -722,6 +756,24 @@
   <div id="toast" class="toast hidden"></div>
 
   <!-- Firebase Compat SDK (Firestore no plano Spark gratuito) -->
+  <script>
+    (function () {
+      let ctx = null;
+      const NOTAS = { aba: [660], novo: [523, 784], passar: [220], curtir: [880], msg: [880, 1175], match: [523, 659, 784, 1047, 784, 1047], derrota: [392, 330, 262, 196] };
+      window.som = (tipo) => {
+        try {
+          if (localStorage.getItem('celestials_som') !== '1') return;
+          ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+          ctx.resume();
+          NOTAS[tipo].forEach((f, i) => {
+            const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + i * 0.11;
+            o.type = 'square'; o.frequency.value = f; g.gain.value = 0.04;
+            o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + (tipo === 'match' && i === 5 ? 0.35 : 0.09));
+          });
+        } catch (_) {}
+      };
+    })();
+  </script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -749,6 +801,17 @@
 
   let db, uid, data, avisar, erro, subs = [], fila = Promise.resolve();
   let alters = {}, privados = {}, swipes = {}, chats = {}, msgs = {}, subPriv = {}, subMsg = {};
+
+  const VALIDADE = 48 * 3600 * 1000;
+  setInterval(() => {
+    let mudou = false;
+    Object.keys(msgs).forEach((k) => {
+      const vivas = msgs[k].filter((m) => m.ts >= Date.now() - VALIDADE);
+      if (vivas.length === msgs[k].length) return;
+      msgs[k] = vivas; mudou = true;
+    });
+    if (mudou) montar();
+  }, 60000);
 
   function montar() {
     data.alters = Object.values(alters).map((a) => ({ ...a, ...(privados[a.id] || {}) }));
@@ -790,7 +853,8 @@
         chats[d.id] = d.data();
         if (subMsg[d.id]) return;
         subMsg[d.id] = d.ref.collection('messages').orderBy('ts').onSnapshot((m) => {
-          msgs[d.id] = m.docs.map((x) => x.data());
+          m.docs.filter((x) => x.data().ts < Date.now() - VALIDADE).forEach((x) => x.ref.delete().catch(() => {}));
+          msgs[d.id] = m.docs.map((x) => x.data()).filter((x) => x.ts >= Date.now() - VALIDADE);
           montar();
         }, erro);
       });
@@ -833,7 +897,7 @@
       const [alterA, alterB] = k.split('__');
       const A = alters[alterA], B = alters[alterB];
       if (!A || !B) continue;
-      const novas = lista.filter((m) => alters[m.senderId]?.ownerUid === uid &&
+      const novas = lista.filter((m) => m.ts >= Date.now() - VALIDADE && alters[m.senderId]?.ownerUid === uid &&
         !(msgs[k] || []).some((x) => x.ts === m.ts && x.senderId === m.senderId));
       if (!novas.length) continue;
       const ref = db.doc('chats/' + k);
@@ -845,6 +909,10 @@
   }
 
   window.Nuvem = {
+    async limparChat(k) {
+      const q = await db.collection(`chats/${k}/messages`).get();
+      await Promise.all(q.docs.map((d) => d.ref.delete()));
+    },
     iniciar(config, dados, aoMudar, aoErrar) {
       if (!firebase.apps.length) firebase.initializeApp(config);
       db = firebase.firestore();
@@ -886,11 +954,11 @@
       const GENDERS = ['Homem', 'Mulher', 'Não Binário'];
       const INTERESTS = ['Amizade', 'Família', 'Namoro', 'Casual / Só sexo', 'Qualquer um'];
       const MONO_OPTS = ['Mono', 'N-mono'];
-      const OPEN_OPTS = ['Fechadas', 'Abertas', 'Flexível'];
+      const OPEN_OPTS = ['Fechadas', 'Abertas', 'Flexível', 'Marmita', 'Couple x Couple'];
       const ABO_ROLES = ['Alfa', 'Beta', 'Ômega', 'Outros'];
       const ABO_HEATS = ['Sim', 'Sim, mas tomo bloqueadores', 'Não'];
-      const PEACE_COFFIN_MULTI = ['🍕', '🐾', '💀'];
-      const PEACE_COFFIN_EXCLUSIVE = ['❌', 'Estou aberto'];
+      const PEACE_COFFIN_MULTI = ['🍕', '🐾', '💀', 'Estou aberto'];
+      const PEACE_COFFIN_EXCLUSIVE = ['❌'];
       const POSITION_OPTS = ['Top', 'Bottom', 'Flex'];
       const VANILLA_OPTS = ['Vanilla', 'BDSM'];
       const BDSM_ROLE_OPTS = ['Dom', 'Sub', 'Switch', 'Nenhum'];
@@ -960,12 +1028,20 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         }
       };
 
+      $('btnAbaInfo').addEventListener('click', () => $('abaAjuda').classList.toggle('hidden'));
+      document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => som('aba')));
+      $('openCreateAlterBtn').addEventListener('click', () => som('novo'));
+      $('btnPass').addEventListener('click', () => som('passar'));
+      ['btnLike', 'btnSuper'].forEach((i) => $(i).addEventListener('click', () => som('curtir')));
+      new MutationObserver(() => { if (!$('matchModal').classList.contains('hidden')) som('match'); }).observe($('matchModal'), { attributes: true });
+
       function initAuth() {
         $('loginForm').addEventListener('submit', async (e) => {
           e.preventDefault();
           try {
             const sys = await Nuvem.entrar($('loginEmail').value.trim(), $('loginPinInput').value);
             state.loggedSystem = sys;
+            firebase.firestore().doc('limites/' + firebase.auth().currentUser.uid).get().then((d) => { superes = d.data()?.supers || []; }).catch(() => {});
             aplicarTema(lerTema());
             $('syncStatusText').textContent = 'FIRESTORE';
             $('loginError').classList.add('hidden');
@@ -989,7 +1065,9 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         oliva: ['Verde oliva', '#a3ad6f', '#c5ce96'], neon: ['Verde neon', '#45f76a', '#52ff73'],
         claro: ['Verde claro', '#93ba94', '#b5d6b2'], amarelo: ['Amarelo', '#e3d58a', '#f3e8ac'],
         azul: ['Azul claro', '#8fc3e3', '#b6dcf3'], lilas: ['Lilás', '#b9a3e3', '#d4c4f2'],
-        vermelho: ['Vermelho claro', '#ee8b86', '#f7aca8'], rosa: ['Rosa claro', '#eba6c4', '#f6c5da']
+        vermelho: ['Vermelho claro', '#ee8b86', '#f7aca8'], rosa: ['Rosa claro', '#eba6c4', '#f6c5da'],
+        laranja: ['Laranja', '#eda66b', '#f7c49a'], turquesa: ['Turquesa', '#76cfc4', '#a6e6de'],
+        prata: ['Prata', '#c3c8d1', '#e2e5ea'], magenta: ['Magenta', '#d67fd0', '#eaaae5']
       };
       const temaKey = () => 'celestials_tema_' + (state.loggedSystem || 'ultimo');
       const lerTema = () => { try { return localStorage.getItem(temaKey()) || 'oliva'; } catch (_) { return 'oliva'; } };
@@ -1000,12 +1078,12 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
           '--green-main': main, '--green-bright': bright, '--green-dim': mix(85), '--green-sage': mix(55),
           '--green-border': mix(28), '--rgb': [1, 3, 5].map((i) => parseInt(main.slice(i, i + 2), 16)).join(', '),
           '--green-glow': `rgba(var(--rgb), 0.18)`, '--text-main': mix(18, '#e8e8e8'), '--text-muted': mix(40, '#888'),
-          '--bg-void': mix(3, '#060606'), '--bg-panel': mix(5, '#0a0a0a'), '--bg-panel-alt': mix(7, '#0d0d0d'), '--bg-input': mix(2, '#040404')
+          '--bg-void': '#000', '--bg-panel': mix(3, '#050505'), '--bg-panel-alt': mix(6, '#090909'), '--bg-input': '#000'
         };
         Object.entries(vars).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
       }
       function renderThemes() {
-        $('themeList').innerHTML = Object.entries(TEMAS).map(([id, t]) => `<button type="button" class="btn btn-sm ${lerTema() === id ? 'btn-primary' : ''}" data-tema="${id}"><span class="theme-dot" style="background:${t[1]}"></span>${t[0]}</button>`).join('');
+        $('themeList').innerHTML = Object.entries(TEMAS).map(([id, t]) => `<button type="button" class="btn btn-sm ${lerTema() === id ? 'btn-primary' : ''}" data-tema="${id}"><span style="color:${t[1]};font-size:17px;line-height:1">♥</span>${t[0]}</button>`).join('');
         $('themeList').querySelectorAll('button').forEach((b) => b.onclick = () => {
           try { localStorage.setItem(temaKey(), b.dataset.tema); localStorage.setItem('celestials_tema_ultimo', b.dataset.tema); } catch (_) {}
           aplicarTema(b.dataset.tema); renderThemes();
@@ -1018,8 +1096,21 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         return a && String(a.niver || '').slice(5) === hoje ? ' 🎂' : '';
       };
 
+      const cor = (a) => /^#[0-9a-f]{6}$/i.test(a?.favColor || '') ? a.favColor : 'var(--green-main)';
+      const moldura = (a) => `border:3px solid ${cor(a)};box-shadow:0 0 8px ${cor(a)}`;
+
       function switchTab(tab) {
         state.activeTab = tab;
+        const ABAS = {
+          discover: ['⛧ DESCOBRIR', 'Conheça perfis de outros sistemas e escolha passar ou curtir.'],
+          matches: ['💞 MATCHES', 'Quem curtiu e foi curtido por quem está na frente. Aqui ficam os chats.'],
+          mural: ['🕊️ POMBAL', 'Pensamentos curtos para quem deu match. Cada post some em 12 horas.'],
+          library: ['📚 BIBLIOTECA', 'Os perfis do seu sistema: crie, edite ou apague.'],
+          settings: ['⚙️ AJUSTES', 'Cores, som, backup e conta.']
+        };
+        $('abaTitulo').textContent = ABAS[tab][0]; $('abaAjuda').textContent = ABAS[tab][1]; $('abaAjuda').classList.add('hidden');
+        const area = document.querySelector('.main-content');
+        area.classList.remove('glitch'); void area.offsetWidth; area.classList.add('glitch');
         if (tab === 'settings') { $('contaEmail').textContent = firebase.auth().currentUser?.email || ''; renderThemes(); }
         ['discover', 'matches', 'mural', 'library', 'settings'].forEach((t) => $(`tab-${t}`).classList.toggle('hidden', t !== tab));
         document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
@@ -1049,6 +1140,9 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
           if (state.filters.maxAge < 100 && age > state.filters.maxAge) return false;
           if (state.filters.gender !== 'Todos' && a.gender !== state.filters.gender) return false;
           if (state.filters.interest !== 'Todos' && !(a.interests || []).includes(state.filters.interest)) return false;
+          const sx = a.sexuality || '', grupo = ['Multi', 'Homossexual', 'Hetero'].includes(sx) ? sx : sx ? 'Outro' : '';
+          if (extra.sex !== 'Todas' && grupo !== extra.sex) return false;
+          if (extra.gosto !== 'Todos' && !(a.gostos || []).includes(extra.gosto)) return false;
           return true;
         });
       }
@@ -1071,10 +1165,23 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         $('cardVerInfoBtn').onclick = () => openInfoModal(a.id);
       }
 
+      let superes = [];
+
       function doSwipe(action) {
         const q = getDeckQueue();
         if (!q.length || !state.frontingId) return;
         const target = q[0];
+        if (action === 'super') {
+          const chave = 'celestials_super_' + state.loggedSystem;
+          const usados = superes.filter((t) => t > Date.now() - 48 * 3600000);
+          if (usados.length >= 2) { UI.toast('Só 2 super likes a cada 2 dias.'); return; }
+          superes = [...usados, Date.now()];
+          firebase.firestore().doc('limites/' + firebase.auth().currentUser.uid).set({ supers: superes }).catch(() => {});
+          UI.toast('SUPER LIKE! Resta ' + (2 - superes.length));
+        }
+        if (action !== 'pass') {
+          firebase.firestore().doc('fama/' + target.id).set({ [action === 'super' ? 'supers' : 'likes']: firebase.firestore.FieldValue.increment(1) }, { merge: true }).catch(() => {});
+        }
         if (!data.swipes[state.frontingId]) data.swipes[state.frontingId] = {};
         data.swipes[state.frontingId][target.id] = action === 'pass' ? 'pass' : 'like';
         Storage.save(data);
@@ -1088,6 +1195,8 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         }
       }
 
+      let extra = { sex: 'Todas', gosto: 'Todos' }, rasc = { ...extra };
+
       function initFilters() {
         const sync = () => {
           let minV = +$('filterMinAge').value, maxV = +$('filterMaxAge').value;
@@ -1095,19 +1204,23 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
           $('filterAgeLabel').textContent = `${minV} — ${maxV >= 100 ? '100+' : maxV}`;
         };
         const renderChips = () => {
+          UI.renderChips('filtroSex', ['Todas', 'Multi', 'Homossexual', 'Hetero', 'Outro'], rasc.sex, (v) => { rasc.sex = v; renderChips(); });
+          UI.renderChips('filtroGosto', ['Todos', ...GOSTOS], rasc.gosto, (v) => { rasc.gosto = v; renderChips(); });
           UI.renderChips('filterGenderChips', ['Todos', ...GENDERS], state.draftFilters.gender, (v) => { state.draftFilters.gender = v; renderChips(); });
           UI.renderChips('filterInterestChips', ['Todos', ...INTERESTS], state.draftFilters.interest, (v) => { state.draftFilters.interest = v; renderChips(); });
         };
         $('filterMinAge').oninput = sync; $('filterMaxAge').oninput = sync;
-        $('openFilterBtn').onclick = () => { state.draftFilters = { ...state.filters }; $('filterMinAge').value = state.draftFilters.minAge; $('filterMaxAge').value = state.draftFilters.maxAge; sync(); renderChips(); $('filterModal').classList.remove('hidden'); };
+        $('openFilterBtn').onclick = () => { state.draftFilters = { ...state.filters }; rasc = { ...extra }; $('filterMinAge').value = state.draftFilters.minAge; $('filterMaxAge').value = state.draftFilters.maxAge; sync(); renderChips(); $('filterModal').classList.remove('hidden'); };
         $('closeFilterModalBtn').onclick = () => $('filterModal').classList.add('hidden');
         $('applyFiltersBtn').onclick = () => {
+          extra = { ...rasc };
           state.filters = { minAge: +$('filterMinAge').value, maxAge: +$('filterMaxAge').value, gender: state.draftFilters.gender, interest: state.draftFilters.interest };
-          const active = state.filters.minAge > 0 || state.filters.maxAge < 100 || state.filters.gender !== 'Todos' || state.filters.interest !== 'Todos';
+          const active = state.filters.minAge > 0 || state.filters.maxAge < 100 || state.filters.gender !== 'Todos' || state.filters.interest !== 'Todos' || extra.sex !== 'Todas' || extra.gosto !== 'Todos';
           $('filterActiveDot').classList.toggle('hidden', !active);
           $('filterModal').classList.add('hidden'); state.photoIdx = 0; renderDiscover();
         };
         $('clearFiltersBtn').onclick = () => {
+          extra = { sex: 'Todas', gosto: 'Todos' };
           state.filters = { minAge: 0, maxAge: 100, gender: 'Todos', interest: 'Todos' };
           $('filterActiveDot').classList.add('hidden'); $('filterModal').classList.add('hidden'); state.photoIdx = 0; renderDiscover();
         };
@@ -1127,7 +1240,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
           const msgs = data.chats[chatKey(state.frontingId, m.id)] || [];
           const last = msgs.length ? msgs[msgs.length - 1].text : 'Toque em CHAT';
           const thumb = m.photos?.[0] ? `<img src="${escapeHtml(m.photos[0])}" />` : escapeHtml(m.name.charAt(0).toUpperCase());
-          return `<div class="item-card"><div class="item-avatar">${thumb}</div><div class="item-info"><div class="item-name">${escapeHtml(m.name)}, ${escapeHtml(m.age)}${niver(m)}</div><div class="item-meta">SYS: ${escapeHtml(m.system)}</div><div class="item-last">${escapeHtml(last)}</div></div><div class="item-actions"><button type="button" class="btn btn-primary btn-sm open-chat-btn" data-id="${escapeHtml(m.id)}">CHAT</button><button type="button" class="btn btn-sm open-info-btn" data-id="${escapeHtml(m.id)}">INFO</button></div></div>`;
+          return `<div class="item-card"><div class="item-avatar" style="${moldura(m)}">${thumb}</div><div class="item-info"><div class="item-name">${escapeHtml(m.name)}, ${escapeHtml(m.age)}${niver(m)}</div><div class="item-meta">SYS: ${escapeHtml(m.system)}</div><div class="item-last">${escapeHtml(last)}</div></div><div class="item-actions"><button type="button" class="btn btn-primary btn-sm open-chat-btn" data-id="${escapeHtml(m.id)}">CHAT</button><button type="button" class="btn btn-sm open-info-btn" data-id="${escapeHtml(m.id)}">INFO</button></div></div>`;
         }).join('');
         list.querySelectorAll('.open-chat-btn').forEach((b) => b.onclick = () => openChatModal(b.dataset.id));
         list.querySelectorAll('.open-info-btn').forEach((b) => b.onclick = () => openInfoModal(b.dataset.id));
@@ -1137,6 +1250,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         const peer = getAlter(peerId); if (!peer || !state.frontingId) return;
         state.activeChatPeerId = peerId;
         $('chatHeaderName').textContent = peer.name + niver(peer); $('chatHeaderSystem').textContent = 'SYS: ' + peer.system;
+        $('chatHeaderAvatar').style.border = '3px solid ' + cor(peer);
         $('chatHeaderAvatar').innerHTML = peer.photos?.[0] ? `<img src="${escapeHtml(peer.photos[0])}" />` : escapeHtml(peer.name.charAt(0).toUpperCase());
         renderChatMessages(); $('chatModal').classList.remove('hidden'); $('chatMessageInput').focus();
       }
@@ -1163,6 +1277,11 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
           $('chatModal').classList.add('hidden'); state.activeChatPeerId = null;
           renderAll(); UI.toast('MATCH DESFEITO');
         };
+        $('btnLimpar').onclick = async () => {
+          if (!confirm('Apagar todas as mensagens deste chat, para os dois lados?')) return;
+          try { await Nuvem.limparChat(chatKey(state.frontingId, state.activeChatPeerId)); UI.toast('MENSAGENS APAGADAS'); }
+          catch (e) { console.warn(e); UI.toast('Não foi possível apagar.'); }
+        };
         $('chatForm').onsubmit = (e) => {
           e.preventDefault();
           const text = $('chatMessageInput').value.trim();
@@ -1173,7 +1292,11 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         };
       }
 
-      const infoBlock = (l, v, raw = false) => `<div class="info-block"><div class="info-key">${escapeHtml(l)}</div><div class="info-val">${raw ? v : escapeHtml(v || 'Não informado')}</div></div>`;
+      const amor = (v) => ({ 'Afeto físico': 'Toque físico', 'Afeto verbal': 'Palavras de afirmação' }[v] || v);
+      const infoBlock = (l, v, raw = false) => {
+        if (!v && getAlter(state.activeInfoId)?.system !== state.loggedSystem) return '';
+        return `<div class="info-block"><div class="info-key">${escapeHtml(l)}</div><div class="info-val">${raw ? v : escapeHtml(v || 'Não informado')}</div></div>`;
+      };
 
       function openInfoModal(id) {
         const a = getAlter(id); if (!a) return;
@@ -1193,17 +1316,17 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         const body = $('infoModalBody');
         if (state.activeInfoTab === 'sobre') {
           const photos = (a.photos || []).filter(Boolean).slice(0, 2);
-          body.innerHTML = `${photos.length ? `<div class="photos-grid">${photos.map((p) => `<div class="photo-preview-item"><img src="${escapeHtml(p)}" /></div>`).join('')}</div>` : ''}<div class="grid-2">${infoBlock('Nome', a.name)}${infoBlock('Idade', a.age)}${infoBlock('Gênero', a.gender)}${infoBlock('Pronomes', a.pronouns)}${infoBlock('Aniversário', a.niver ? a.niver.slice(5).split('-').reverse().join('/') : '')}</div>${infoBlock('Sexualidade', a.sexuality)}${infoBlock('Role no sistema', a.systemRole)}${infoBlock('Symptom holder', a.symptomHolder)}${infoBlock('Família', a.familyNames || a.hasFamily)}${infoBlock('Bio', a.bio)}${infoBlock('Aparência', a.appearance)}`;
+          body.innerHTML = `<div class="ficha-topo">${photos.length ? `<div class="ficha-fotos">${photos.map((p) => `<img src="${escapeHtml(p)}" style="${moldura(a)}" />`).join('')}</div>` : ''}<div class="ficha-dados">${infoBlock('Nome', a.name)}${infoBlock('Idade', a.age)}${infoBlock('Gênero', a.gender)}${infoBlock('Pronomes', a.pronouns)}${infoBlock('Sexualidade', a.sexuality)}</div></div>${infoBlock('Altura', a.altura)}${infoBlock('Espécie', a.especie)}${infoBlock('Línguas', (a.linguas || []).map((l) => l === 'Outros' && a.linguaOutra ? a.linguaOutra : l).join(', '))}${infoBlock('Gostos', (a.gostos || []).join(', '))}${infoBlock('Bio', a.bio)}${infoBlock('Aparência', a.appearance)}${infoBlock('Xeno', a.xeno === 'Sim' ? a.xenoDesc || 'Sim' : '')}${infoBlock('Aniversário', a.niver ? a.niver.slice(5).split('-').reverse().join('/') : '')}${infoBlock('Role no sistema', a.systemRole)}${infoBlock('Symptom holder', a.symptomHolder)}${infoBlock('Família', a.hasFamily === 'Sim' ? a.familyNames || 'Sim' : '')}`;
         } else if (state.activeInfoTab === 'favs') {
-          body.innerHTML = `${infoBlock('Cor', a.favColor)}${infoBlock('Pet', a.pet)}${infoBlock('Música', a.song)}${infoBlock('Conforto', a.comfort)}${infoBlock('Não suporta', a.petPeeve)}`;
+          body.innerHTML = `${infoBlock('Cor', a.favColor ? `<span style="font-size:42px;line-height:1;color:${cor(a)}">★</span>` : '', true)}${infoBlock('Pet', a.pet)}${infoBlock('Música', a.song)}${infoBlock('Me regula em crises', a.comfort)}${infoBlock('Não suporta', a.petPeeve)}${infoBlock('Limites', a.boundaries)}`;
           const sp = String(a.songUrl || '').match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist)\/([A-Za-z0-9]+)/);
-          if (sp) body.insertAdjacentHTML('afterbegin', `<iframe src="https://open.spotify.com/embed/${sp[1]}/${sp[2]}" width="100%" height="152" style="border:0;flex-shrink:0" allow="encrypted-media" loading="lazy" title="Spotify"></iframe>`);
+          if (sp) body.insertAdjacentHTML('afterbegin', `<iframe src="https://open.spotify.com/embed/${sp[1]}/${sp[2]}" width="100%" height="152" style="${moldura(a)};flex-shrink:0;border-radius:12px!important" allow="encrypted-media" loading="lazy" title="Spotify"></iframe>`);
         } else if (state.activeInfoTab === 'relacoes') {
-          body.innerHTML = `${infoBlock('Interesses', (a.interests || []).join(', '))}${infoBlock('Mono/N-mono', a.monoType)}${infoBlock('Limites', a.boundaries)}${infoBlock('Conversa', a.commPref)}${infoBlock('Afeto', a.loveLang)}${infoBlock('Relações insys', a.insysDesc || a.hasInsys)}${infoBlock('Formato', a.openType)}`;
+          body.innerHTML = `${infoBlock('Interesses', (a.interests || []).join(', '))}${infoBlock('Mono/N-mono', a.monoType)}${infoBlock('Conversa', a.commPref)}${infoBlock('Afeto', amor(a.loveLang))}${infoBlock('Relações insys', a.hasInsys === 'Sim' ? a.insysDesc || 'Sim' : '')}${infoBlock('Formato', a.monoType === 'N-mono' ? a.openType : '')}`;
         } else if (state.activeInfoTab === 'abo') {
           body.innerHTML = `${infoBlock('Role', a.aboRole)}${infoBlock('Cio', a.aboHeat)}`;
         } else if (state.activeInfoTab === 'privado' && canSeePrivate) {
-          body.innerHTML = `${infoBlock('🕊️⚰️', (a.peaceCoffin || []).join(' '))}${infoBlock('Posição', a.position)}${infoBlock('Estilo', a.vanillaBdsm)}${infoBlock('Aftercare', a.aftercare)}`;
+          body.innerHTML = `${infoBlock('🕊️⚰️', (a.peaceCoffin || []).join(' '))}${infoBlock('Posição', a.position)}${infoBlock('Estilo', a.vanillaBdsm)}${infoBlock('Aftercare', a.vanillaBdsm === 'BDSM' ? a.aftercare : '')}`;
         }
       }
 
@@ -1239,12 +1362,30 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
           renderFormDynamicChips();
         });
         $('bdsmSubGroup').classList.toggle('hidden', state.form.vanillaBdsm !== 'BDSM');
+        $('fAftercare').parentElement.classList.toggle('hidden', state.form.vanillaBdsm !== 'BDSM');
+        $('fOpenChips').parentElement.classList.toggle('hidden', state.form.monoType !== 'N-mono');
       }
 
       function renderFormPhotosPreview() {
         $('formPhotosPreview').innerHTML = state.form.photos.map((src, i) => `<div class="photo-preview-item"><img src="${escapeHtml(src)}" /><button type="button" class="photo-rm-btn" data-idx="${i}">X</button></div>`).join('');
         $('formPhotosPreview').querySelectorAll('.photo-rm-btn').forEach((b) => b.onclick = () => { state.form.photos.splice(+b.dataset.idx, 1); renderFormPhotosPreview(); });
       }
+
+      function condicionais() {
+        $('fSexuality').classList.toggle('hidden', $('fSexTipo').value !== 'Outro');
+        $('fXenoDesc').classList.toggle('hidden', $('fXeno').value !== 'Sim');
+        $('fFamilyNames').parentElement.classList.toggle('hidden', $('fHasFamily').value !== 'Sim');
+        $('fInsysDesc').parentElement.classList.toggle('hidden', $('fHasInsys').value !== 'Sim');
+      }
+      ['fSexTipo', 'fXeno', 'fHasFamily', 'fHasInsys'].forEach((i) => $(i).addEventListener('change', condicionais));
+
+      const GOSTOS = ['Jogos de tabuleiro', 'Videogames', 'Filmes', 'Séries', 'Música', 'Redes sociais', 'Atualidades', 'Livros', 'Animes', 'Arte', 'Religiosidade', 'Bruxaria'];
+      let linguas = [];
+      const desenharLinguas = () => { UI.renderChips('fLinguas', ['PT-BR', 'Inglês', 'Outros'], linguas, (v) => { linguas = linguas.includes(v) ? linguas.filter((x) => x !== v) : [...linguas, v]; desenharLinguas(); }, true); $('fLinguaOutra').classList.toggle('hidden', !linguas.includes('Outros')); };
+      let gostos = [];
+      const desenharGostos = () => UI.renderChips('fGostos', GOSTOS, gostos, (v) => { gostos = gostos.includes(v) ? gostos.filter((x) => x !== v) : [...gostos, v]; desenharGostos(); }, true);
+
+      $('fEspTipo').addEventListener('change', () => $('fEspecie').classList.toggle('hidden', $('fEspTipo').value !== 'Não humano'));
 
       function openAlterForm(editId) {
         $('alterForm').reset(); $('alterFormError').classList.add('hidden'); state.form.photos = [];
@@ -1257,7 +1398,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
           $('fBio').value = a.bio || ''; $('fAppearance').value = a.appearance || ''; $('fFavColor').value = a.favColor || '#93ba94';
           $('fFavColorHex').textContent = a.favColor || '#93ba94'; $('fPet').value = a.pet || 'Gato'; $('fSong').value = a.song || ''; $('fSongUrl').value = a.songUrl || ''; $('fNiver').value = a.niver || '';
           $('fComfort').value = a.comfort || ''; $('fPetPeeve').value = a.petPeeve || ''; $('fCommPref').value = a.commPref || 'Texto';
-          $('fLoveLang').value = a.loveLang || 'Tempo de qualidade'; $('fHasInsys').value = a.hasInsys || 'Não'; $('fInsysDesc').value = a.insysDesc || '';
+          $('fLoveLang').value = amor(a.loveLang) || 'Tempo de qualidade'; $('fHasInsys').value = a.hasInsys || 'Não'; $('fInsysDesc').value = a.insysDesc || '';
           $('fBoundaries').value = a.boundaries || ''; $('fPrivatePublic').checked = !!a.privatePublic; $('fAftercare').value = a.aftercare || '';
           state.form.photos = (a.photos || []).filter(Boolean).slice(0, 2);
           $('fPhotoUrl1').value = state.form.photos[0] || '';
@@ -1269,28 +1410,42 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
           $('alterFormTitle').textContent = 'NOVO PERFIL'; $('editAlterId').value = '';
           state.form = { photos: [], monoType: '', openType: '', interests: ['Amizade'], aboRole: 'Beta', aboHeat: 'Não', peaceCoffin: [], position: 'Flex', vanillaBdsm: 'Vanilla', bdsmRole: 'Nenhum' };
         }
+        const atual = editId ? getAlter(editId) : null, sx = atual?.sexuality || '';
+        const fixa = ['Multi', 'Homossexual', 'Hetero'].includes(sx);
+        $('fSexTipo').value = !sx ? '' : fixa ? sx : 'Outro';
+        $('fSexuality').value = fixa ? '' : sx;
+        $('fXeno').value = atual?.xeno || 'Não'; $('fXenoDesc').value = atual?.xenoDesc || '';
+        condicionais();
+        $('fAltura').value = atual?.altura || '';
+        const esp = atual?.especie || '', humano = esp.toLowerCase() === 'humano';
+        $('fEspTipo').value = !esp ? '' : humano ? 'Humano' : 'Não humano';
+        $('fEspecie').value = humano || esp === 'Não humano' ? '' : esp;
+        $('fEspecie').classList.toggle('hidden', $('fEspTipo').value !== 'Não humano');
+        linguas = [...(atual?.linguas || [])]; $('fLinguaOutra').value = atual?.linguaOutra || ''; desenharLinguas();
+        gostos = [...(atual?.gostos || [])]; desenharGostos();
         renderFormDynamicChips(); renderFormPhotosPreview(); switchFormTab('sobre'); $('alterFormModal').classList.remove('hidden');
       }
 
       function saveAlterForm() {
         const name = $('fName').value.trim(), ageRaw = $('fAge').value.trim(), gender = $('fGender').value;
-        if (!name || ageRaw === '' || !gender || !state.form.interests.length) {
-          $('alterFormError').textContent = 'Preencha Nome, Idade, Gênero e ao menos 1 Interesse.';
+        const sexualidade = $('fSexTipo').value === 'Outro' ? $('fSexuality').value.trim() : $('fSexTipo').value;
+        if (!name || ageRaw === '' || !gender || !sexualidade || !state.form.interests.length) {
+          $('alterFormError').textContent = 'Preencha Nome, Idade, Gênero, Sexualidade e ao menos 1 Interesse.';
           $('alterFormError').classList.remove('hidden'); return;
         }
         const urls = [$('fPhotoUrl1').value.trim(), $('fPhotoUrl2').value.trim()].filter(Boolean);
         const editId = $('editAlterId').value;
         const payload = {
           id: editId || ('alt-' + Date.now()), system: state.loggedSystem, name, age: +ageRaw, gender,
-          pronouns: $('fPronouns').value.trim(), sexuality: $('fSexuality').value.trim(), systemRole: $('fSystemRole').value.trim(),
-          symptomHolder: $('fSymptomHolder').value.trim(), hasFamily: $('fHasFamily').value, familyNames: $('fFamilyNames').value.trim(),
+          pronouns: $('fPronouns').value.trim(), sexuality: sexualidade, altura: $('fAltura').value.trim(), especie: $('fEspTipo').value === 'Não humano' ? $('fEspecie').value.trim() || 'Não humano' : $('fEspTipo').value, linguas: [...linguas], linguaOutra: linguas.includes('Outros') ? $('fLinguaOutra').value.trim() : '', gostos: [...gostos], xeno: $('fXeno').value, xenoDesc: $('fXeno').value === 'Sim' ? $('fXenoDesc').value.trim() : '', systemRole: $('fSystemRole').value.trim(),
+          symptomHolder: $('fSymptomHolder').value.trim(), hasFamily: $('fHasFamily').value, familyNames: $('fHasFamily').value === 'Sim' ? $('fFamilyNames').value.trim() : '',
           bio: $('fBio').value.trim(), appearance: $('fAppearance').value.trim(), favColor: $('fFavColor').value, pet: $('fPet').value,
           song: $('fSong').value.trim(), songUrl: $('fSongUrl').value.trim(), niver: $('fNiver').value, comfort: $('fComfort').value.trim(), petPeeve: $('fPetPeeve').value.trim(),
-          commPref: $('fCommPref').value, loveLang: $('fLoveLang').value, hasInsys: $('fHasInsys').value, insysDesc: $('fInsysDesc').value.trim(),
-          monoType: state.form.monoType, openType: state.form.openType, interests: [...state.form.interests], boundaries: $('fBoundaries').value.trim(),
+          commPref: $('fCommPref').value, loveLang: $('fLoveLang').value, hasInsys: $('fHasInsys').value, insysDesc: $('fHasInsys').value === 'Sim' ? $('fInsysDesc').value.trim() : '',
+          monoType: state.form.monoType, openType: state.form.monoType === 'N-mono' ? state.form.openType : '', interests: [...state.form.interests], boundaries: $('fBoundaries').value.trim(),
           aboRole: state.form.aboRole, aboHeat: state.form.aboHeat, privatePublic: $('fPrivatePublic').checked,
           peaceCoffin: [...state.form.peaceCoffin], position: state.form.position, vanillaBdsm: state.form.vanillaBdsm,
-          bdsmRole: state.form.vanillaBdsm === 'BDSM' ? state.form.bdsmRole : 'Nenhum', aftercare: $('fAftercare').value.trim(),
+          bdsmRole: state.form.vanillaBdsm === 'BDSM' ? state.form.bdsmRole : 'Nenhum', aftercare: state.form.vanillaBdsm === 'BDSM' ? $('fAftercare').value.trim() : '',
           photos: urls
         };
         if (editId) { const i = data.alters.findIndex((a) => a.id === editId); if (i !== -1) data.alters[i] = payload; }
@@ -1353,275 +1508,4 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
       const btnExportJson = $('btnExportJson');
       const btnImportJson = $('btnImportJson');
       const inputImportJson = $('inputImportJson');
-      const setBackupStatus = (msg) => { if ($('backupStatus')) $('backupStatus').textContent = msg; };
-
-      if (btnExportJson && btnImportJson && inputImportJson) {
-        btnExportJson.onclick = () => {
-          const snap = {
-            updatedAt: Date.now(),
-            pins: data.pins || {},
-            alters: data.alters || [],
-            swipes: data.swipes || {},
-            chats: data.chats || {}
-          };
-          const date = new Date().toISOString().slice(0, 10);
-          const blob = new Blob([JSON.stringify(snap, null, 2)], { type: 'application/json' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `celestials-backup-${date}.json`;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          URL.revokeObjectURL(url);
-          setBackupStatus(`Backup exportado (${date}).`);
-          UI.toast('BACKUP EXPORTADO');
-        };
-
-        btnImportJson.onclick = () => inputImportJson.click();
-
-        inputImportJson.onchange = async (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          const ok = confirm('Importar este JSON vai sobrescrever alters, matches, chats e PINs atuais. Continuar?');
-          if (!ok) { inputImportJson.value = ''; return; }
-
-          try {
-            const parsed = JSON.parse(await file.text());
-            if (!parsed || !Array.isArray(parsed.alters)) {
-              throw new Error('JSON inválido: falta "alters".');
-            }
-            data.pins = parsed.pins && typeof parsed.pins === 'object' ? parsed.pins : data.pins;
-            data.alters = parsed.alters;
-            data.swipes = parsed.swipes && typeof parsed.swipes === 'object' ? parsed.swipes : {};
-            data.chats = parsed.chats && typeof parsed.chats === 'object' ? parsed.chats : {};
-
-            const mine = getMyAlters();
-            state.frontingId = mine.length ? mine[0].id : null;
-
-            Storage.save(data);
-            renderAll();
-            setBackupStatus('Backup importado e sincronizado.');
-            UI.toast('BACKUP IMPORTADO');
-          } catch (err) {
-            setBackupStatus(`Erro: ${err.message}`);
-            UI.toast('JSON INVÁLIDO');
-          } finally {
-            inputImportJson.value = '';
-          }
-        };
-      }
-    })();
-  </script>
-  <script>
-  (function () {
-  const $ = (id) => document.getElementById(id);
-  const aviso = document.createElement('div');
-  aviso.className = 'digitando hidden';
-  aviso.innerHTML = 'digitando<i>.</i><i>.</i><i>.</i>';
-  $('chatForm').before(aviso);
-
-  let chave = null, parar = null, outroLido = 0, digitouEm = 0, ultimoSinal = null, meuEnvio = 0, meuLido = 0;
-  const eu = () => firebase.apps.length && firebase.auth().currentUser?.uid;
-  const gravar = (dados) => {
-    if (chave && eu()) firebase.firestore().doc(`chats/${chave}/status/${eu()}`)
-      .set(dados, { merge: true }).catch(() => {});
-  };
-  const mensagens = () => window.CEL?.data.chats[chave] || [];
-
-  function estrelas() {
-    const lista = mensagens();
-    $('chatMessagesContainer').querySelectorAll('.chat-bubble').forEach((b, i) => {
-      if (!b.classList.contains('me') || !lista[i] || lista[i].ts > outroLido || b.querySelector('.visto')) return;
-      b.querySelector('.chat-time').insertAdjacentHTML('beforeend', '<span class="visto" title="Visto">★</span>');
-    });
-  }
-  new MutationObserver(estrelas).observe($('chatMessagesContainer'), { childList: true });
-
-  const v0 = (d) => d.data();
-  function criarChat() {
-    const [alterA, alterB] = chave.split('__');
-    const dono = (id) => window.CEL.data.alters.find((a) => a.id === id)?.ownerUid;
-    firebase.firestore().doc('chats/' + chave).set({ alterA, alterB, uids: [dono(alterA), dono(alterB)] }).catch(() => {});
-  }
-  const paraChats = (dados) => {
-    const { state, data } = window.CEL;
-    const chats = new Set(Object.keys(data.chats).filter((k) => k.split('__').includes(state.frontingId)));
-    if (chave) chats.add(chave);
-    chats.forEach((k) => firebase.firestore().doc(`chats/${k}/status/${eu()}`).set(dados, { merge: true }).catch(() => {}));
-  };
-  $('meuRecado').addEventListener('change', (e) => paraChats({ recado: e.target.value.trim() }));
-  $('meuHumor').addEventListener('change', (e) => paraChats({ humor: e.target.value }));
-
-  // não lidas e som
-  const lidos = {}, ouvindo = {}, vistas = new Set(), inicio = Date.now();
-  let audio = null;
-  const somLigado = () => { try { return localStorage.getItem('celestials_som') === '1'; } catch (_) { return false; } };
-  function bip() {
-    if (!somLigado()) return;
-    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-    audio.resume();
-    const o = audio.createOscillator(), g = audio.createGain();
-    o.type = 'square'; o.frequency.value = 880; g.gain.value = 0.04;
-    o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.12);
-  }
-  const rotulo = () => { $('btnSom').textContent = 'SOM: ' + (somLigado() ? 'LIGADO' : 'DESLIGADO'); };
-  $('btnSom').addEventListener('click', () => {
-    try { localStorage.setItem('celestials_som', somLigado() ? '0' : '1'); } catch (_) {}
-    rotulo(); bip();
-  });
-  rotulo();
-  document.addEventListener('click', () => { if (somLigado()) audio?.resume(); });
-
-  setInterval(() => {
-    if (!eu()) return;
-    const { state, data } = window.CEL;
-    const meus = data.alters.filter((a) => a.system === state.loggedSystem).map((a) => a.id);
-    let tocar = false;
-    Object.entries(data.chats).forEach(([k, lista]) => {
-      if (!ouvindo[k]) ouvindo[k] = firebase.firestore().doc(`chats/${k}/status/${eu()}`)
-        .onSnapshot((d) => { lidos[k] = d.data()?.lido || 0; }, () => { delete ouvindo[k]; });
-      lista.forEach((m) => {
-        const id = k + m.ts + m.senderId;
-        if (vistas.has(id)) return;
-        vistas.add(id);
-        if (m.ts > inicio && !meus.includes(m.senderId)) tocar = true;
-      });
-    });
-    if (tocar) bip();
-    let algum = false;
-    $('matchesList').querySelectorAll('.open-chat-btn').forEach((b) => {
-      const k = [state.frontingId, b.dataset.id].sort().join('__');
-      const ultima = (data.chats[k] || []).filter((m) => m.senderId === b.dataset.id).pop();
-      const nova = !!ultima && lidos[k] !== undefined && ultima.ts > lidos[k];
-      algum = algum || nova;
-      const nome = b.closest('.item-card').querySelector('.item-name');
-      const ponto = nome.querySelector('.nao-lida');
-      if (nova && !ponto) nome.insertAdjacentHTML('beforeend', '<span class="nao-lida" title="Não lida"></span>');
-      if (!nova && ponto) ponto.remove();
-    });
-    const aba = document.querySelector('.nav-btn[data-tab="matches"]');
-    const marca = aba.querySelector('.nao-lida');
-    if (algum && !marca) aba.insertAdjacentHTML('beforeend', '<span class="nao-lida"></span>');
-    if (!algum && marca) marca.remove();
-  }, 1000);
-
-  setInterval(() => {
-    const s = window.CEL?.state;
-    const aberto = s && !$('chatModal').classList.contains('hidden') && s.activeChatPeerId;
-    const nova = aberto ? [s.frontingId, s.activeChatPeerId].sort().join('__') : null;
-    if (nova !== chave) {
-      if (parar) parar();
-      chave = nova; parar = null; outroLido = 0; digitouEm = 0; ultimoSinal = null; meuLido = 0;
-      $('humorOutro').textContent = ''; $('meuHumor').value = ''; $('meuRecado').value = '';
-      $('recadoOutro').textContent = ''; $('recadoOutro').classList.add('hidden');
-      if (chave && !mensagens().length) criarChat();
-    }
-    if (chave && !parar && eu()) {
-      parar = firebase.firestore().collection(`chats/${chave}/status`).onSnapshot((q) => {
-        q.forEach((d) => {
-          if (d.id === eu()) {
-            $('meuHumor').value = v0(d).humor || '';
-            if (document.activeElement !== $('meuRecado')) $('meuRecado').value = v0(d).recado || '';
-            return;
-          }
-          const v = d.data();
-          $('recadoOutro').textContent = v.recado ? 'RECADO: ' + v.recado : '';
-          $('recadoOutro').classList.toggle('hidden', !v.recado);
-          $('humorOutro').textContent = v.humor ? 'HUMOR: ' + v.humor : '';
-          outroLido = v.lido || 0;
-          if (ultimoSinal !== null && v.digitando !== ultimoSinal) digitouEm = v.digitando ? Date.now() : 0;
-          ultimoSinal = v.digitando || 0;
-        });
-        estrelas();
-      }, () => { parar = null; });
-    }
-    aviso.classList.toggle('hidden', !chave || Date.now() - digitouEm > 4000);
-    if (chave && !document.hidden) {
-      const ultima = mensagens().filter((m) => m.senderId !== s.frontingId).pop();
-      if (ultima && ultima.ts > meuLido) { meuLido = ultima.ts; gravar({ lido: ultima.ts }); }
-    }
-  }, 1000);
-
-  $('chatMessageInput').addEventListener('input', () => {
-    if (Date.now() - meuEnvio < 2000) return;
-    meuEnvio = Date.now(); gravar({ digitando: meuEnvio });
-  });
-  $('chatForm').addEventListener('submit', () => { meuEnvio = 0; gravar({ digitando: 0 }); });
-})();
-  </script>
-  <script>
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
-  </script>
-  <script>
-  (function () {
-    const $ = (id) => document.getElementById(id);
-    const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
-    let parar = null, posts = [], marca = '';
-    const eu = () => firebase.apps.length && firebase.auth().currentUser?.uid;
-    const col = () => firebase.firestore().collection('posts');
-    const alter = (id) => window.CEL.data.alters.find((a) => a.id === id);
-    const matches = (id) => {
-      const sw = window.CEL.data.swipes;
-      return window.CEL.data.alters.filter((a) => sw[id]?.[a.id] === 'like' && sw[a.id]?.[id] === 'like' && ehMenor(a) === ehMenor(alter(id)));
-    };
-    const publico = (id) => [...new Set([eu(), ...matches(id).map((a) => a.ownerUid)])].sort();
-
-    function desenhar() {
-      const meu = window.CEL.state.frontingId;
-      const ids = [meu, ...matches(meu).map((a) => a.id)];
-      const lista = posts.filter((p) => ids.includes(p.alter) && alter(p.alter));
-      $('feed').innerHTML = lista.map((p) => `<article class="post" data-id="${esc(p.id)}">
-        <div class="item-meta">${esc(alter(p.alter).name)} // ${esc(alter(p.alter).system)} • ${new Date(p.ts).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</div>
-        <p>${esc(p.text)}</p>
-        <div style="display:flex;gap:8px">
-          <button type="button" class="btn btn-sm ${p.likes.includes(meu) ? 'btn-primary' : ''}" data-acao="like">&#9829; ${p.likes.length}</button>
-          ${p.ownerUid === eu() ? '<button type="button" class="btn btn-danger btn-sm" data-acao="apagar">APAGAR</button>' : ''}
-        </div></article>`).join('') || '<div class="empty-box">Nada por aqui ainda.</div>';
-    }
-
-    $('feed').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-acao]');
-      if (!b) return;
-      const p = posts.find((x) => x.id === b.closest('.post').dataset.id);
-      const meu = window.CEL.state.frontingId;
-      if (b.dataset.acao === 'apagar') {
-        if (confirm('Apagar este post?')) col().doc(p.id).delete();
-      } else {
-        const F = firebase.firestore.FieldValue;
-        col().doc(p.id).update({ likes: p.likes.includes(meu) ? F.arrayRemove(meu) : F.arrayUnion(meu) });
-      }
-    });
-
-    $('postForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const text = $('postText').value.trim(), meu = window.CEL.state.frontingId;
-      if (!text || !meu || !eu()) return;
-      const ts = Date.now();
-      // id invertido: os mais novos vêm primeiro, sem precisar criar índice
-      col().doc((1e13 - ts) + '_' + meu).set({ alter: meu, ownerUid: eu(), text, ts, uids: publico(meu), likes: [] })
-        .catch((err) => { console.warn(err); alert('Não foi possível publicar.'); $('postText').value = text; });
-      $('postText').value = '';
-    });
-
-    setInterval(() => {
-      if (!eu() || $('tab-mural').classList.contains('hidden')) return;
-      if (!parar) parar = col().where('uids', 'array-contains', eu()).limit(50).onSnapshot((q) => {
-        posts = q.docs.map((d) => ({ id: d.id, ...d.data() }));
-        marca = '';
-      }, (err) => { console.warn(err); parar = null; });
-      const meu = window.CEL.state.frontingId;
-      const nova = JSON.stringify([meu, posts, matches(meu).map((a) => a.id)]);
-      if (nova === marca) return;
-      marca = nova;
-      desenhar();
-      // quem deu match depois passa a ver os posts antigos
-      posts.filter((p) => p.ownerUid === eu() && alter(p.alter)).forEach((p) => {
-        const uids = publico(p.alter);
-        if (JSON.stringify(uids) !== JSON.stringify(p.uids)) col().doc(p.id).update({ uids }).catch(() => {});
-      });
-    }, 1000);
-  })();
-  </script>
-</body>
-</html>
+      const setBackupStatus = (msg) => { if ($('backupStatus')) $('backupSta
