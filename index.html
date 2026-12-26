@@ -248,7 +248,7 @@
     }
     .nav-btn {
       min-width: 0; letter-spacing: 0 !important;
-      font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+      font-family: var(--font-mono); font-size: 10px; font-weight: 700;
       text-transform: uppercase; padding: 10px 6px; border: 1px solid var(--green-border);
       background: var(--bg-panel); color: var(--text-muted); cursor: pointer;
       display: flex; align-items: center; justify-content: center; gap: 5px;
@@ -461,7 +461,6 @@
       <section id="tab-matches" class="tab-panel hidden">
         <div class="section-head">
           <div>
-            
             <p class="section-sub">Conexões mútuas de <strong id="matchesOwnerName">...</strong></p>
           </div>
           <span class="status-tag">STATUS: SYNC</span>
@@ -472,7 +471,6 @@
       <section id="tab-library" class="tab-panel hidden">
         <div class="section-head">
           <div>
-            
             <p class="section-sub">Somente alters de <strong id="librarySystemName">...</strong></p>
           </div>
           <button id="openCreateAlterBtn" type="button" class="btn btn-primary btn-sm">+ NOVO PERFIL</button>
@@ -481,13 +479,18 @@
       </section>
 
       <section id="tab-mural" class="tab-panel hidden">
-                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px"><button type="button" class="btn btn-sm btn-primary" data-sec="posts">POSTS</button><button type="button" class="btn btn-sm" data-sec="jogo">QUIZ</button><button type="button" class="btn btn-sm" data-sec="arcade">JOGOS</button><button type="button" class="btn btn-sm" data-sec="ranking">RANKING</button></div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px">
+          <button type="button" class="btn btn-sm btn-primary" data-sec="posts">POSTS</button>
+          <button type="button" class="btn btn-sm" data-sec="jogo">QUIZ</button>
+          <button type="button" class="btn btn-sm" data-sec="arcade">JOGOS</button>
+          <button type="button" class="btn btn-sm" data-sec="ranking">RANKING</button>
+        </div>
         <div id="sec-posts" style="display:flex;flex-direction:column;gap:10px">
-        <form id="postForm" class="pin-box">
-          <textarea id="postText" maxlength="280" placeholder="No que você está pensando?"></textarea>
-          <button type="submit" class="btn btn-primary btn-sm">PUBLICAR</button>
-        </form>
-        <div id="feed" style="display:flex;flex-direction:column;gap:10px"></div>
+          <form id="postForm" class="pin-box">
+            <textarea id="postText" maxlength="280" placeholder="No que você está pensando?"></textarea>
+            <button type="submit" class="btn btn-primary btn-sm">PUBLICAR</button>
+          </form>
+          <div id="feed" style="display:flex;flex-direction:column;gap:10px"></div>
         </div>
         <div id="sec-jogo" class="hidden" style="display:flex;flex-direction:column;gap:10px"></div>
         <div id="sec-arcade" class="hidden" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -600,7 +603,6 @@
               <label for="fGalleryInput" class="btn btn-sm">+ GALERIA</label>
               <input id="fGalleryInput" type="file" accept="image/*" multiple class="hidden" />
             </div>
-            
             <div id="formPhotosPreview" class="photos-grid hidden"></div>
             <div class="field-group"><label for="fPhotoUrl1" class="field-label">URL da foto 1 (opcional)</label><input id="fPhotoUrl1" type="url" placeholder="https://..." /></div>
             <div class="field-group"><label for="fPhotoUrl2" class="field-label">URL da foto 2 (opcional)</label><input id="fPhotoUrl2" type="url" placeholder="https://..." /></div>
@@ -621,9 +623,9 @@
               <div class="field-group"><label for="fSexTipo" class="field-label">Sexualidade <span class="req">*</span></label><select id="fSexTipo"><option value="">Selecione...</option><option>Multi</option><option>Homossexual</option><option>Hetero</option><option>Outro</option></select><input id="fSexuality" type="text" class="hidden" placeholder="Descreva" /></div>
             </div>
             <div class="grid-2"><div class="field-group"><label for="fAltura" class="field-label">Altura</label><input id="fAltura" type="text" maxlength="12" placeholder="1,70 m" /></div><div class="field-group"><label for="fEspTipo" class="field-label">Espécie</label><select id="fEspTipo"><option value="">Selecione...</option><option>Humano</option><option>Não humano</option></select><input id="fEspecie" type="text" maxlength="30" class="hidden" placeholder="Elfo, anjo..." /></div></div>
-          <div class="field-group"><span class="field-label">Línguas</span><div id="fLinguas" class="chip-row"></div><input id="fLinguaOutra" type="text" maxlength="60" class="hidden" placeholder="Quais outras?" /></div>
-          <div class="field-group"><span class="field-label">Gostos</span><div id="fGostos" class="chip-row"></div></div>
-          <div class="field-group"><label for="fXeno" class="field-label">Xeno?</label><select id="fXeno"><option>Não</option><option>Sim</option></select><input id="fXenoDesc" type="text" class="hidden" placeholder="Descreva" /></div>
+            <div class="field-group"><span class="field-label">Línguas</span><div id="fLinguas" class="chip-row"></div><input id="fLinguaOutra" type="text" maxlength="60" class="hidden" placeholder="Quais outras?" /></div>
+            <div class="field-group"><span class="field-label">Gostos</span><div id="fGostos" class="chip-row"></div></div>
+            <div class="field-group"><label for="fXeno" class="field-label">Xeno?</label><select id="fXeno"><option>Não</option><option>Sim</option></select><input id="fXenoDesc" type="text" class="hidden" placeholder="Descreva" /></div>
           </div>
           <div class="form-section-box">
             <h4 class="form-section-title">BIO E APARÊNCIA</h4>
@@ -755,7 +757,7 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <!-- Firebase Compat SDK (Firestore no plano Spark gratuito) -->
+  <!-- Som opcional via WebAudio -->
   <script>
     (function () {
       let ctx = null;
@@ -933,7 +935,6 @@
     }
   };
 })();
-
   </script>
 
   <script>
@@ -953,6 +954,7 @@
       const SYSTEMS = ['IX / Nihility', 'Corvideus', 'Le Ciel'];
       const GENDERS = ['Homem', 'Mulher', 'Não Binário'];
       const INTERESTS = ['Amizade', 'Família', 'Namoro', 'Casual / Só sexo', 'Qualquer um'];
+      const GOSTOS = ['Jogos de tabuleiro', 'Videogames', 'Filmes', 'Séries', 'Música', 'Redes sociais', 'Atualidades', 'Livros', 'Animes', 'Arte', 'Religiosidade', 'Bruxaria'];
       const MONO_OPTS = ['Mono', 'N-mono'];
       const OPEN_OPTS = ['Fechadas', 'Abertas', 'Flexível', 'Marmita', 'Couple x Couple'];
       const ABO_ROLES = ['Alfa', 'Beta', 'Ômega', 'Outros'];
@@ -969,7 +971,7 @@
       const chatKey = (a, b) => [a, b].sort().join('__');
 
       const data = { pins: {}, alters: [], swipes: {}, chats: {} };
-const Storage = { save: (d) => Nuvem.salvar(d) };
+      const Storage = { save: (d) => Nuvem.salvar(d) };
       const state = {
         loggedSystem: null, frontingId: null, activeTab: 'discover', photoIdx: 0,
         activeInfoId: null, activeInfoTab: 'sobre', activeFormTab: 'sobre',
@@ -979,12 +981,14 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         form: { photos: [], monoType: '', openType: '', interests: ['Amizade'], aboRole: 'Beta', aboHeat: 'Não', peaceCoffin: [], position: 'Flex', vanillaBdsm: 'Vanilla', bdsmRole: 'Nenhum' }
       };
 
+      let extra = { sex: 'Todas', gosto: 'Todos' };
+      let rasc = { ...extra };
+
       window.CEL = { state, data };
 
       const getMyAlters = () => data.alters.filter((a) => a.system === state.loggedSystem);
       const getAlter = (id) => data.alters.find((a) => a.id === id) || null;
 
-      // Compressão forte para caber no Firestore sem pagar Storage
       function compressImageFile(file, maxSize = 360, quality = 0.58) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
@@ -1055,7 +1059,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
             $('loginError').textContent = 'E-mail ou senha incorretos.';
             $('loginError').classList.remove('hidden');
           }
-});
+        });
         $('logoutBtn').addEventListener('click', () => location.reload());
         $('frontingSelect').addEventListener('change', (e) => { state.frontingId = e.target.value; state.photoIdx = 0; renderAll(); });
         document.querySelectorAll('.nav-btn').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
@@ -1109,7 +1113,8 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
           settings: ['AJUSTES', 'Cores, som, backup e conta.']
         };
         $('abaTitulo').textContent = ABAS[tab][0];
-        $('abaTitulo').insertAdjacentHTML('afterbegin', document.querySelector(`.nav-btn[data-tab="${tab}"] svg`).outerHTML + ' '); $('abaAjuda').textContent = ABAS[tab][1]; $('abaAjuda').classList.add('hidden');
+        $('abaTitulo').insertAdjacentHTML('afterbegin', document.querySelector(`.nav-btn[data-tab="${tab}"] svg`).outerHTML + ' ');
+        $('abaAjuda').textContent = ABAS[tab][1]; $('abaAjuda').classList.add('hidden');
         const area = document.querySelector('.main-content');
         area.classList.remove('glitch'); void area.offsetWidth; area.classList.add('glitch');
         if (tab === 'settings') { $('contaEmail').textContent = firebase.auth().currentUser?.email || ''; renderThemes(); }
@@ -1123,7 +1128,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
       function renderFrontingSelect() {
         const sel = $('frontingSelect');
         const mine = getMyAlters();
-        if (!mine.length) { sel.innerHTML = '<option value="">SEM ALTERS</option>'; return; }
+        if (!mine.length) { sel.innerHTML = '<option value="">SEM ALTERS</option>'; state.frontingId = null; return; }
         if (!mine.some((a) => a.id === state.frontingId)) state.frontingId = mine[0].id;
         sel.innerHTML = mine.map((a) => `<option value="${escapeHtml(a.id)}" ${a.id === state.frontingId ? 'selected' : ''}>${escapeHtml(a.name)} (${escapeHtml(a.age)})</option>`).join('');
         const cur = getAlter(state.frontingId);
@@ -1132,9 +1137,11 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
 
       function getDeckQueue() {
         if (!state.loggedSystem || !state.frontingId) return [];
+        const me = getAlter(state.frontingId);
+        if (!me) return [];
         const mySwipes = data.swipes[state.frontingId] || {};
         return data.alters.filter((a) => {
-          if (ehMenor(a) !== ehMenor(getAlter(state.frontingId))) return false;
+          if (ehMenor(a) !== ehMenor(me)) return false;
           if (a.system === state.loggedSystem || mySwipes[a.id]) return false;
           const age = Number(a.age) || 0;
           if (age < state.filters.minAge) return false;
@@ -1173,7 +1180,6 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         if (!q.length || !state.frontingId) return;
         const target = q[0];
         if (action === 'super') {
-          const chave = 'celestials_super_' + state.loggedSystem;
           const usados = superes.filter((t) => t > Date.now() - 48 * 3600000);
           if (usados.length >= 2) { UI.toast('Só 2 super likes a cada 2 dias.'); return; }
           superes = [...usados, Date.now()];
@@ -1195,8 +1201,6 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
           $('matchModal').classList.remove('hidden');
         }
       }
-
-      let extra = { sex: 'Todas', gosto: 'Todos' }, rasc = { ...extra };
 
       function initFilters() {
         const sync = () => {
@@ -1229,8 +1233,10 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
 
       const getMatchesForCurrent = () => {
         if (!state.frontingId) return [];
+        const me = getAlter(state.frontingId);
+        if (!me) return [];
         const my = data.swipes[state.frontingId] || {};
-        return data.alters.filter((a) => a.id !== state.frontingId && ehMenor(a) === ehMenor(getAlter(state.frontingId)) && my[a.id] === 'like' && data.swipes[a.id]?.[state.frontingId] === 'like');
+        return data.alters.filter((a) => a.id !== state.frontingId && ehMenor(a) === ehMenor(me) && my[a.id] === 'like' && data.swipes[a.id]?.[state.frontingId] === 'like');
       };
       const updateMatchesBadge = () => { const n = getMatchesForCurrent().length; $('matchesBadge').textContent = n; $('matchesBadge').classList.toggle('hidden', n === 0); };
 
@@ -1257,7 +1263,9 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
       }
 
       function renderChatMessages() {
-        const box = $('chatMessagesContainer'), msgs = data.chats[chatKey(state.frontingId, state.activeChatPeerId)] || [];
+        const box = $('chatMessagesContainer');
+        if (!state.frontingId || !state.activeChatPeerId) { box.innerHTML = ''; return; }
+        const msgs = data.chats[chatKey(state.frontingId, state.activeChatPeerId)] || [];
         if (!msgs.length) { box.innerHTML = `<div class="empty-box" style="margin:auto;">Envie a primeira mensagem!</div>`; return; }
         box.innerHTML = msgs.map((m) => `<div class="chat-bubble ${m.senderId === state.frontingId ? 'me' : 'peer'}"><div>${escapeHtml(m.text)}</div><div class="chat-time">${new Date(m.ts || Date.now()).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</div></div>`).join('');
         box.scrollTop = box.scrollHeight;
@@ -1279,6 +1287,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
           renderAll(); UI.toast('MATCH DESFEITO');
         };
         $('btnLimpar').onclick = async () => {
+          if (!state.frontingId || !state.activeChatPeerId) return;
           if (!confirm('Apagar todas as mensagens deste chat, para os dois lados?')) return;
           try { await Nuvem.limparChat(chatKey(state.frontingId, state.activeChatPeerId)); UI.toast('MENSAGENS APAGADAS'); }
           catch (e) { console.warn(e); UI.toast('Não foi possível apagar.'); }
@@ -1380,7 +1389,6 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
       }
       ['fSexTipo', 'fXeno', 'fHasFamily', 'fHasInsys'].forEach((i) => $(i).addEventListener('change', condicionais));
 
-      const GOSTOS = ['Jogos de tabuleiro', 'Videogames', 'Filmes', 'Séries', 'Música', 'Redes sociais', 'Atualidades', 'Livros', 'Animes', 'Arte', 'Religiosidade', 'Bruxaria'];
       let linguas = [];
       const desenharLinguas = () => { UI.renderChips('fLinguas', ['PT-BR', 'Inglês', 'Outros'], linguas, (v) => { linguas = linguas.includes(v) ? linguas.filter((x) => x !== v) : [...linguas, v]; desenharLinguas(); }, true); $('fLinguaOutra').classList.toggle('hidden', !linguas.includes('Outros')); };
       let gostos = [];
@@ -1479,10 +1487,11 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
       }
 
       Nuvem.iniciar(firebaseConfig, data, () => {
-  if (!state.loggedSystem) return;
-  renderAll();
-  if (!$('chatModal').classList.contains('hidden')) renderChatMessages();
-}, () => UI.toast('Erro ao sincronizar'));
+        if (!state.loggedSystem) return;
+        renderAll();
+        if (!$('chatModal').classList.contains('hidden')) renderChatMessages();
+      }, () => UI.toast('Erro ao sincronizar'));
+
       async function mudarConta(acao, ok) {
         try {
           const user = firebase.auth().currentUser;
@@ -1505,7 +1514,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
       initFilters();
       initChatAndMatches();
       initLibraryAndModals();
-            // Backup JSON (compatível com celestials_crt_v2 + Firestore)
+
       const btnExportJson = $('btnExportJson');
       const btnImportJson = $('btnImportJson');
       const inputImportJson = $('inputImportJson');
@@ -1571,130 +1580,129 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
   </script>
   <script>
   (function () {
-  const $ = (id) => document.getElementById(id);
-  const aviso = document.createElement('div');
-  aviso.className = 'digitando hidden';
-  aviso.innerHTML = 'digitando<i>.</i><i>.</i><i>.</i>';
-  $('chatForm').before(aviso);
+    const $ = (id) => document.getElementById(id);
+    const aviso = document.createElement('div');
+    aviso.className = 'digitando hidden';
+    aviso.innerHTML = 'digitando<i>.</i><i>.</i><i>.</i>';
+    $('chatForm').before(aviso);
 
-  let chave = null, parar = null, outroLido = 0, digitouEm = 0, ultimoSinal = null, meuEnvio = 0, meuLido = 0;
-  const eu = () => firebase.apps.length && firebase.auth().currentUser?.uid;
-  const gravar = (dados) => {
-    if (chave && eu()) firebase.firestore().doc(`chats/${chave}/status/${eu()}`)
-      .set(dados, { merge: true }).catch(() => {});
-  };
-  const mensagens = () => window.CEL?.data.chats[chave] || [];
+    let chave = null, parar = null, outroLido = 0, digitouEm = 0, ultimoSinal = null, meuEnvio = 0, meuLido = 0;
+    const eu = () => firebase.apps.length && firebase.auth().currentUser?.uid;
+    const gravar = (dados) => {
+      if (chave && eu()) firebase.firestore().doc(`chats/${chave}/status/${eu()}`)
+        .set(dados, { merge: true }).catch(() => {});
+    };
+    const mensagens = () => window.CEL?.data.chats[chave] || [];
 
-  function estrelas() {
-    const lista = mensagens();
-    $('chatMessagesContainer').querySelectorAll('.chat-bubble').forEach((b, i) => {
-      if (!b.classList.contains('me') || !lista[i] || lista[i].ts > outroLido || b.querySelector('.visto')) return;
-      b.querySelector('.chat-time').insertAdjacentHTML('beforeend', '<span class="visto" title="Visto">★</span>');
-    });
-  }
-  new MutationObserver(estrelas).observe($('chatMessagesContainer'), { childList: true });
-
-  const v0 = (d) => d.data();
-  function criarChat() {
-    const [alterA, alterB] = chave.split('__');
-    const dono = (id) => window.CEL.data.alters.find((a) => a.id === id)?.ownerUid;
-    firebase.firestore().doc('chats/' + chave).set({ alterA, alterB, uids: [dono(alterA), dono(alterB)] }).catch(() => {});
-  }
-  const paraChats = (dados) => {
-    const { state, data } = window.CEL;
-    const chats = new Set(Object.keys(data.chats).filter((k) => k.split('__').includes(state.frontingId)));
-    if (chave) chats.add(chave);
-    chats.forEach((k) => firebase.firestore().doc(`chats/${k}/status/${eu()}`).set(dados, { merge: true }).catch(() => {}));
-  };
-  $('meuRecado').addEventListener('change', (e) => paraChats({ recado: e.target.value.trim() }));
-  $('meuHumor').addEventListener('change', (e) => paraChats({ humor: e.target.value }));
-
-  // não lidas e som
-  const lidos = {}, ouvindo = {}, vistas = new Set(), inicio = Date.now();
-  const somLigado = () => { try { return localStorage.getItem('celestials_som') === '1'; } catch (_) { return false; } };
-  const rotulo = () => { $('btnSom').textContent = 'SOM: ' + (somLigado() ? 'LIGADO' : 'DESLIGADO'); };
-  $('btnSom').addEventListener('click', () => {
-    try { localStorage.setItem('celestials_som', somLigado() ? '0' : '1'); } catch (_) {}
-    rotulo(); som('novo');
-  });
-  rotulo();
-
-  setInterval(() => {
-    if (!eu()) return;
-    const { state, data } = window.CEL;
-    const meus = data.alters.filter((a) => a.system === state.loggedSystem).map((a) => a.id);
-    let tocar = false;
-    Object.entries(data.chats).forEach(([k, lista]) => {
-      if (!ouvindo[k]) ouvindo[k] = firebase.firestore().doc(`chats/${k}/status/${eu()}`)
-        .onSnapshot((d) => { lidos[k] = d.data()?.lido || 0; }, () => { delete ouvindo[k]; });
-      lista.forEach((m) => {
-        const id = k + m.ts + m.senderId;
-        if (vistas.has(id)) return;
-        vistas.add(id);
-        if (m.ts > inicio && !meus.includes(m.senderId)) tocar = true;
+    function estrelas() {
+      const lista = mensagens();
+      $('chatMessagesContainer').querySelectorAll('.chat-bubble').forEach((b, i) => {
+        if (!b.classList.contains('me') || !lista[i] || lista[i].ts > outroLido || b.querySelector('.visto')) return;
+        b.querySelector('.chat-time').insertAdjacentHTML('beforeend', '<span class="visto" title="Visto">★</span>');
       });
-    });
-    if (tocar) som('msg');
-    let algum = false;
-    $('matchesList').querySelectorAll('.open-chat-btn').forEach((b) => {
-      const k = [state.frontingId, b.dataset.id].sort().join('__');
-      const ultima = (data.chats[k] || []).filter((m) => m.senderId === b.dataset.id).pop();
-      const nova = !!ultima && lidos[k] !== undefined && ultima.ts > lidos[k];
-      algum = algum || nova;
-      const nome = b.closest('.item-card').querySelector('.item-name');
-      const ponto = nome.querySelector('.nao-lida');
-      if (nova && !ponto) nome.insertAdjacentHTML('beforeend', '<span class="nao-lida" title="Não lida"></span>');
-      if (!nova && ponto) ponto.remove();
-    });
-    const aba = document.querySelector('.nav-btn[data-tab="matches"]');
-    const marca = aba.querySelector('.nao-lida');
-    if (algum && !marca) aba.insertAdjacentHTML('beforeend', '<span class="nao-lida"></span>');
-    if (!algum && marca) marca.remove();
-  }, 1000);
-
-  setInterval(() => {
-    const s = window.CEL?.state;
-    const aberto = s && !$('chatModal').classList.contains('hidden') && s.activeChatPeerId;
-    const nova = aberto ? [s.frontingId, s.activeChatPeerId].sort().join('__') : null;
-    if (nova !== chave) {
-      if (parar) parar();
-      chave = nova; parar = null; outroLido = 0; digitouEm = 0; ultimoSinal = null; meuLido = 0;
-      $('humorOutro').textContent = ''; $('meuHumor').value = ''; $('meuRecado').value = '';
-      $('recadoOutro').textContent = ''; $('recadoOutro').classList.add('hidden');
-      if (chave && !mensagens().length) criarChat();
     }
-    if (chave && !parar && eu()) {
-      parar = firebase.firestore().collection(`chats/${chave}/status`).onSnapshot((q) => {
-        q.forEach((d) => {
-          if (d.id === eu()) {
-            $('meuHumor').value = v0(d).humor || '';
-            if (document.activeElement !== $('meuRecado')) $('meuRecado').value = v0(d).recado || '';
-            return;
-          }
-          const v = d.data();
-          $('recadoOutro').textContent = v.recado ? 'RECADO: ' + v.recado : '';
-          $('recadoOutro').classList.toggle('hidden', !v.recado);
-          $('humorOutro').textContent = v.humor ? 'HUMOR: ' + v.humor : '';
-          outroLido = v.lido || 0;
-          if (ultimoSinal !== null && v.digitando !== ultimoSinal) digitouEm = v.digitando ? Date.now() : 0;
-          ultimoSinal = v.digitando || 0;
+    new MutationObserver(estrelas).observe($('chatMessagesContainer'), { childList: true });
+
+    const v0 = (d) => d.data();
+    function criarChat() {
+      const [alterA, alterB] = chave.split('__');
+      const dono = (id) => window.CEL.data.alters.find((a) => a.id === id)?.ownerUid;
+      firebase.firestore().doc('chats/' + chave).set({ alterA, alterB, uids: [dono(alterA), dono(alterB)] }).catch(() => {});
+    }
+    const paraChats = (dados) => {
+      const { state, data } = window.CEL;
+      const chats = new Set(Object.keys(data.chats).filter((k) => k.split('__').includes(state.frontingId)));
+      if (chave) chats.add(chave);
+      chats.forEach((k) => firebase.firestore().doc(`chats/${k}/status/${eu()}`).set(dados, { merge: true }).catch(() => {}));
+    };
+    $('meuRecado').addEventListener('change', (e) => paraChats({ recado: e.target.value.trim() }));
+    $('meuHumor').addEventListener('change', (e) => paraChats({ humor: e.target.value }));
+
+    const lidos = {}, ouvindo = {}, vistas = new Set(), inicio = Date.now();
+    const somLigado = () => { try { return localStorage.getItem('celestials_som') === '1'; } catch (_) { return false; } };
+    const rotulo = () => { $('btnSom').textContent = 'SOM: ' + (somLigado() ? 'LIGADO' : 'DESLIGADO'); };
+    $('btnSom').addEventListener('click', () => {
+      try { localStorage.setItem('celestials_som', somLigado() ? '0' : '1'); } catch (_) {}
+      rotulo(); som('novo');
+    });
+    rotulo();
+
+    setInterval(() => {
+      if (!eu()) return;
+      const { state, data } = window.CEL;
+      const meus = data.alters.filter((a) => a.system === state.loggedSystem).map((a) => a.id);
+      let tocar = false;
+      Object.entries(data.chats).forEach(([k, lista]) => {
+        if (!ouvindo[k]) ouvindo[k] = firebase.firestore().doc(`chats/${k}/status/${eu()}`)
+          .onSnapshot((d) => { lidos[k] = d.data()?.lido || 0; }, () => { delete ouvindo[k]; });
+        lista.forEach((m) => {
+          const id = k + m.ts + m.senderId;
+          if (vistas.has(id)) return;
+          vistas.add(id);
+          if (m.ts > inicio && !meus.includes(m.senderId)) tocar = true;
         });
-        estrelas();
-      }, () => { parar = null; });
-    }
-    aviso.classList.toggle('hidden', !chave || Date.now() - digitouEm > 4000);
-    if (chave && !document.hidden) {
-      const ultima = mensagens().filter((m) => m.senderId !== s.frontingId).pop();
-      if (ultima && ultima.ts > meuLido) { meuLido = ultima.ts; gravar({ lido: ultima.ts }); }
-    }
-  }, 1000);
+      });
+      if (tocar) som('msg');
+      let algum = false;
+      $('matchesList').querySelectorAll('.open-chat-btn').forEach((b) => {
+        const k = [state.frontingId, b.dataset.id].sort().join('__');
+        const ultima = (data.chats[k] || []).filter((m) => m.senderId === b.dataset.id).pop();
+        const nova = !!ultima && lidos[k] !== undefined && ultima.ts > lidos[k];
+        algum = algum || nova;
+        const nome = b.closest('.item-card').querySelector('.item-name');
+        const ponto = nome.querySelector('.nao-lida');
+        if (nova && !ponto) nome.insertAdjacentHTML('beforeend', '<span class="nao-lida" title="Não lida"></span>');
+        if (!nova && ponto) ponto.remove();
+      });
+      const aba = document.querySelector('.nav-btn[data-tab="matches"]');
+      const marca = aba.querySelector('.nao-lida');
+      if (algum && !marca) aba.insertAdjacentHTML('beforeend', '<span class="nao-lida"></span>');
+      if (!algum && marca) marca.remove();
+    }, 1000);
 
-  $('chatMessageInput').addEventListener('input', () => {
-    if (Date.now() - meuEnvio < 2000) return;
-    meuEnvio = Date.now(); gravar({ digitando: meuEnvio });
-  });
-  $('chatForm').addEventListener('submit', () => { meuEnvio = 0; gravar({ digitando: 0 }); });
-})();
+    setInterval(() => {
+      const s = window.CEL?.state;
+      const aberto = s && !$('chatModal').classList.contains('hidden') && s.activeChatPeerId;
+      const nova = aberto ? [s.frontingId, s.activeChatPeerId].sort().join('__') : null;
+      if (nova !== chave) {
+        if (parar) parar();
+        chave = nova; parar = null; outroLido = 0; digitouEm = 0; ultimoSinal = null; meuLido = 0;
+        $('humorOutro').textContent = ''; $('meuHumor').value = ''; $('meuRecado').value = '';
+        $('recadoOutro').textContent = ''; $('recadoOutro').classList.add('hidden');
+        if (chave && !mensagens().length) criarChat();
+      }
+      if (chave && !parar && eu()) {
+        parar = firebase.firestore().collection(`chats/${chave}/status`).onSnapshot((q) => {
+          q.forEach((d) => {
+            if (d.id === eu()) {
+              $('meuHumor').value = v0(d).humor || '';
+              if (document.activeElement !== $('meuRecado')) $('meuRecado').value = v0(d).recado || '';
+              return;
+            }
+            const v = d.data();
+            $('recadoOutro').textContent = v.recado ? 'RECADO: ' + v.recado : '';
+            $('recadoOutro').classList.toggle('hidden', !v.recado);
+            $('humorOutro').textContent = v.humor ? 'HUMOR: ' + v.humor : '';
+            outroLido = v.lido || 0;
+            if (ultimoSinal !== null && v.digitando !== ultimoSinal) digitouEm = v.digitando ? Date.now() : 0;
+            ultimoSinal = v.digitando || 0;
+          });
+          estrelas();
+        }, () => { parar = null; });
+      }
+      aviso.classList.toggle('hidden', !chave || Date.now() - digitouEm > 4000);
+      if (chave && !document.hidden) {
+        const ultima = mensagens().filter((m) => m.senderId !== s.frontingId).pop();
+        if (ultima && ultima.ts > meuLido) { meuLido = ultima.ts; gravar({ lido: ultima.ts }); }
+      }
+    }, 1000);
+
+    $('chatMessageInput').addEventListener('input', () => {
+      if (Date.now() - meuEnvio < 2000) return;
+      meuEnvio = Date.now(); gravar({ digitando: meuEnvio });
+    });
+    $('chatForm').addEventListener('submit', () => { meuEnvio = 0; gravar({ digitando: 0 }); });
+  })();
   </script>
   <script>
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -1709,13 +1717,16 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
     const col = () => firebase.firestore().collection('posts');
     const alter = (id) => window.CEL.data.alters.find((a) => a.id === id);
     const matches = (id) => {
+      const me = alter(id);
+      if (!me) return [];
       const sw = window.CEL.data.swipes;
-      return window.CEL.data.alters.filter((a) => sw[id]?.[a.id] === 'like' && sw[a.id]?.[id] === 'like' && ehMenor(a) === ehMenor(alter(id)));
+      return window.CEL.data.alters.filter((a) => sw[id]?.[a.id] === 'like' && sw[a.id]?.[id] === 'like' && ehMenor(a) === ehMenor(me));
     };
     const publico = (id) => [...new Set([eu(), ...matches(id).map((a) => a.ownerUid)])].sort();
 
     function desenhar() {
       const meu = window.CEL.state.frontingId;
+      if (!meu) { $('feed').innerHTML = ''; return; }
       const ids = [meu, ...matches(meu).map((a) => a.id)];
       const lista = posts.filter((p) => p.ts > Date.now() - DOZE && ids.includes(p.alter) && alter(p.alter));
       const rascunho = {}, foco = document.activeElement?.closest('.post')?.dataset.id;
@@ -1743,6 +1754,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
       if (!b) return;
       const p = posts.find((x) => x.id === b.closest('.post').dataset.id);
       const meu = window.CEL.state.frontingId;
+      if (!p || !meu) return;
       if (b.dataset.acao === 'comentar' || b.dataset.acao === 'descomentar') {
         const texto = b.dataset.acao === 'comentar' ? b.parentElement.querySelector('input').value.trim() : null;
         if (texto === '') return;
@@ -1761,7 +1773,6 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
       const text = $('postText').value.trim(), meu = window.CEL.state.frontingId;
       if (!text || !meu || !eu()) return;
       const ts = Date.now();
-      // id invertido: os mais novos vêm primeiro, sem precisar criar índice
       col().doc((1e13 - ts) + '_' + meu).set({ alter: meu, ownerUid: eu(), text, ts, uids: publico(meu), likes: [] })
         .catch((err) => { console.warn(err); alert('Não foi possível publicar.'); $('postText').value = text; });
       $('postText').value = '';
@@ -1779,7 +1790,6 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
       if (nova === marca) return;
       marca = nova;
       desenhar();
-      // quem deu match depois passa a ver os posts antigos
       posts.filter((p) => p.ts > Date.now() - DOZE && p.ownerUid === eu() && alter(p.alter)).forEach((p) => {
         const uids = publico(p.alter);
         if (JSON.stringify(uids) !== JSON.stringify(p.uids)) col().doc(p.id).update({ uids }).catch(() => {});
@@ -1796,8 +1806,9 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
     const alter = (id) => window.CEL.data.alters.find((a) => a.id === id);
     const frente = () => window.CEL.state.frontingId;
     const matches = () => {
-      const { data } = window.CEL, id = frente(), sw = data.swipes;
-      return data.alters.filter((a) => sw[id]?.[a.id] === 'like' && sw[a.id]?.[id] === 'like' && ehMenor(a) === ehMenor(alter(id)));
+      const { data } = window.CEL, id = frente(), me = alter(id), sw = data.swipes;
+      if (!id || !me) return [];
+      return data.alters.filter((a) => sw[id]?.[a.id] === 'like' && sw[a.id]?.[id] === 'like' && ehMenor(a) === ehMenor(me));
     };
     const BANCO = {
       leve: ['Sua opinião mais impopular sobre comida?', 'Qual seria a trilha sonora do filme da sua vida?', 'Seu talento mais inútil?', 'Num apocalipse zumbi, qual seria sua função?', 'A coisa mais aleatória em que gastou dinheiro ou tempo?', 'Vampiro, lobisomem, sereia ou zumbi?', 'Que animal mandaria melhor como seu assistente?', 'Seu lanche de madrugada?', 'Que palavra você acha engraçada?', 'Se tivesse um bordão, qual seria?', 'Qual poder inútil você escolheria?', 'Que jogo você sempre quer ganhar?', 'Doce ou salgado, sem meio-termo?', 'Que música você canta errado?', 'Qual seria o nome da sua taverna?', 'Seu pior hábito fofo?', 'Que filme você reveria sem reclamar?', 'Praia, montanha ou quarto escuro?', 'O que levaria para uma ilha deserta?', 'Qual emoji te define hoje?', 'Que classe de RPG você seria?'],
@@ -1806,7 +1817,6 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
     };
     const NOMES = { leve: 'Leves', profunda: 'Profundas', picante: 'Flerte e picantes' };
 
-    // abas internas do Pombal
     let secao = 'posts';
     const mostrar = (q) => {
       secao = q;
@@ -1822,7 +1832,9 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
     const DIA = () => new Date().toISOString().slice(0, 10);
 
     function desenharRanking() {
-      const menor = ehMenor(alter(frente()));
+      const me = alter(frente());
+      if (!me) { $('sec-ranking').innerHTML = ''; return; }
+      const menor = ehMenor(me);
       const lista = Object.entries(fama).map(([id, f]) => ({ a: alter(id), likes: f.likes || 0, supers: f.supers || 0 }))
         .filter((x) => x.a && ehMenor(x.a) === menor).sort((x, y) => (y.likes + y.supers) - (x.likes + x.supers)).slice(0, 10);
       $('sec-ranking').innerHTML = lista.map((x, i) => `<div class="post">${['🥇', '🥈', '🥉'][i] || i + 1 + 'º'} <b>${esc(x.a.name)}</b><span class="item-meta">${esc(x.a.system)} • ♥ ${x.likes} • ★ ${x.supers}</span></div>`).join('') || '<div class="empty-box">Ninguém no ranking ainda.</div>';
@@ -1830,6 +1842,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
 
     function desenharJogos() {
       const meu = frente(), m = matches();
+      if (!meu) { $('sec-jogo').innerHTML = ''; return; }
       const lista = (jogos || []).filter((j) => j.alters.includes(meu) && j.ts > Date.now() - 48 * 3600000).sort((a, b) => b.ts - a.ts);
       const hoje = (jogos || []).some((j) => j.id === meu + '_' + DIA());
       let html = hoje ? '<div class="empty-box">Este alter já criou o jogo de hoje.</div>' : `<div class="pin-box">
@@ -1899,7 +1912,6 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
       if (secao === 'ranking') desenharRanking();
     }, 1000);
 
-    // fundo animado
     const FUNDOS = {
       nada: ['Nenhum', []],
       kaomoji: ['Kaomojis', ['(◕‿◕)', '(｡♥‿♥｡)', '(╥﹏╥)', '<(￣︶￣)>', '(ﾉ◕ヮ◕)ﾉ', 'ʕ•ᴥ•ʔ']],
@@ -1940,7 +1952,11 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
     const col = () => firebase.firestore().collection('partidas');
     const D = () => window.CEL.data, frente = () => window.CEL.state.frontingId;
     const alter = (id) => D().alters.find((a) => a.id === id);
-    const matches = () => D().alters.filter((a) => D().swipes[frente()]?.[a.id] === 'like' && D().swipes[a.id]?.[frente()] === 'like');
+    const matches = () => {
+      const id = frente(), me = alter(id);
+      if (!id || !me) return [];
+      return D().alters.filter((a) => D().swipes[id]?.[a.id] === 'like' && D().swipes[a.id]?.[id] === 'like' && ehMenor(a) === ehMenor(me));
+    };
     const rnd = (n) => Math.random() * n | 0;
     let jogo = '', par = '', partida = null, parar = null, limpar = () => {};
     const idPartida = () => jogo + '_' + [frente(), par].sort().join('__');
@@ -1966,7 +1982,6 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         return ok;
       });
     }
-    // cada alter pode começar 3 partidas de cada jogo por dia
     const contar = (j, n) => placar((p) => {
       if (p.vistos[j] === n) return true;
       if ((p.usos[j] || 0) >= 3) return false;
@@ -2011,7 +2026,6 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
     const topo = () => `<button type="button" class="btn btn-sm" data-j="menu">← JOGOS</button><button type="button" class="btn btn-sm" data-ajuda>ⓘ COMO JOGAR</button><div class="empty-box hidden">${AJUDA[jogo]}</div>`;
     raiz.addEventListener('click', (e) => { if (e.target.closest('[data-ajuda]')) e.target.closest('[data-ajuda]').nextElementSibling.classList.toggle('hidden'); });
 
-    // escolha de parceiro e partida compartilhada
     function sala() {
       sair();
       raiz.innerHTML = `${topo()}<select id="parSel">${jogo === 'damas' ? '<option value="">Escolha um match...</option>' : '<option value="">Jogar só</option>'}${matches().map((a) => `<option value="${a.id}" ${a.id === par ? 'selected' : ''}></option>`).join('')}</select>
@@ -2061,7 +2075,6 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
       }).catch((err) => console.warn(err));
     }
 
-    // campo minado cooperativo, 8x8 com 10 minas
     let bandeira = false;
     const viz = (i) => [-1, 0, 1].flatMap((a) => [-1, 0, 1].map((b) => [(i >> 3) + a, (i & 7) + b])).filter(([l, c]) => l >= 0 && l < 8 && c >= 0 && c < 8).map(([l, c]) => l * 8 + c);
     function minado() {
@@ -2092,7 +2105,6 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
       }));
     }
 
-    // damas: bolinhas (x) começam, corações (o)
     let sel = -1;
     function lances(t, i) {
       const p = t[i], lado = p.toLowerCase(), dama = p !== lado, frenteDir = lado === 'x' ? -1 : 1, saida = [];
@@ -2145,7 +2157,6 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
       });
     }
 
-    // tetris: cada um no seu tabuleiro, linhas viram lixo no outro
     function tetris() {
       const mesa = $('mesa'), L = 10, A = 18;
       const PECAS = [['1111'], ['11', '11'], ['010', '111'], ['100', '111'], ['001', '111'], ['110', '011'], ['011', '110']];
@@ -2210,7 +2221,6 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
       limpar = () => clearInterval(timer);
     }
 
-    // paciência (uma carta por vez)
     async function paciencia(comecar) {
       sair(); limpar = () => {};
       if (!comecar) { raiz.innerHTML = `${topo()}<button type="button" class="btn btn-primary" data-j="novaPac">NOVA PARTIDA</button>`; return; }
