@@ -523,13 +523,13 @@
 
         <div id="fpane-sobre" class="form-pane crt-reveal">
           <div class="form-section-box">
-            <h4 class="form-section-title">FOTOS (MÁX. 2 // GALERIA OU URL)</h4>
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <h4 class="form-section-title">FOTOS (MÁX. 2 // SOMENTE URL)</h4>
+            <div class="hidden" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
               <span class="field-hint">Comprimida p/ Firestore (sem Storage pago)</span>
               <label for="fGalleryInput" class="btn btn-sm">+ GALERIA</label>
               <input id="fGalleryInput" type="file" accept="image/*" multiple class="hidden" />
             </div>
-            <div id="formPhotosPreview" class="photos-grid"></div>
+            <div id="formPhotosPreview" class="photos-grid hidden"></div>
             <div class="field-group"><label for="fPhotoUrl1" class="field-label">URL da foto 1 (opcional)</label><input id="fPhotoUrl1" type="url" placeholder="https://..." /></div>
             <div class="field-group"><label for="fPhotoUrl2" class="field-label">URL da foto 2 (opcional)</label><input id="fPhotoUrl2" type="url" placeholder="https://..." /></div>
           </div>
