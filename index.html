@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Celestials — IX/Nihility • Corvideus • Le Ciel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Cinzel', 'Georgia', 'serif'],
+          },
+          colors: {
+            void: '#000000',
+            surface: '#09090b',
+            card: '#111113',
+            cardHover: '#1a1a1f',
+            line: '#27272a',
+            gold: '#d4a857',
+            amberSoft: '#e0a458',
+            goldMuted: '#9e7f47',
+            parchment: '#f5efe2',
+            parchmentMuted: '#a89f91',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #000000;
+      color: #f5efe2;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in { animation: popIn 0.22s ease-out forwards; }
+    @keyframes wingFloat {
+      0%, 100% { transform: translateY(0) scale(1); opacity: 0.9; }
+      50% { transform: translateY(-4px) scale(1.06); opacity: 1; }
+    }
+    @keyframes dotPulse {
+      0%, 80%, 100% { opacity: 0.2; }
+      40% { opacity: 1; }
+    }
+    .wing-float { animation: wingFloat 1.5s ease-in-out infinite; }
+    .dot-1 { animation: dotPulse 1.4s infinite 0s; }
+    .dot-2 { animation: dotPulse 1.4s infinite 0.22s; }
+    .dot-3 { animation: dotPulse 1.4s infinite 0.44s; }
+    .halo-glow {
+      box-shadow: 0 0 28px rgba(212, 168, 87, 0.16), inset 0 1px 0 rgba(245, 239, 226, 0.08);
+    }
+    input[type="range"] {
+      accent-color: #d4a857;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in { animation: popIn 0.22s ease-out forwards; }
+    @keyframes wingFloat {
+      0%, 100% { transform: translateY(0) scale(1); opacity: 0.9; }
+      50% { transform: translateY(-4px) scale(1.06); opacity: 1; }
+    }
+    @keyframes dotPulse {
+      0%, 80%, 100% { opacity: 0.2; }
+      40% { opacity: 1; }
+    }
+    .wing-float { animation: wingFloat 1.5s ease-in-out infinite; }
+    .dot-1 { animation: dotPulse 1.4s infinite 0s; }
+    .dot-2 { animation: dotPulse 1.4s infinite 0.22s; }
+    .dot-3 { animation: dotPulse 1.4s infinite 0.44s; }
+    .halo-glow {
+      box-shadow: 0 0 28px rgba(200, 162, 90, 0.14), inset 0 1px 0 rgba(243, 234, 216, 0.08);
+    }
+    input[type="range"] {
+      accent-color: #c8a25a;
+    }
+    .swipe-card {
+      touch-action: pan-y;
+      transition: transform 0.22s ease, opacity 0.22s ease;
+      will-change: transform;
+    }
+    .swipe-card.dragging {
+      transition: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-void text-parchment">
+
+  <!-- ==================== LOADING OVERLAY (🪽 . . .) ==================== -->
+  <div id="loadingOverlay" class="hidden fixed inset-0 z-[70] bg-void/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="flex flex-col items-center gap-2 text-center animate-pop-in">
+      <div class="text-2xl sm:text-3xl tracking-widest text-gold font-serif flex items-center gap-1.5">
+        <span class="wing-float inline-block">🪽</span>
+        <span class="dot-1">.</span>
+        <span class="dot-2">.</span>
+        <span class="dot-3">.</span>
+      </div>
+      <p id="loadingText" class="text-[11px] text-parchmentMuted tracking-wide">Carregando...</p>
+    </div>
+  </div>
+
+  <!-- ==================== TELA DE LOGIN ==================== -->
+  <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="background: radial-gradient(circle at top, rgba(212,168,87,0.12), #000000 62%);">
+    <div class="w-full max-w-sm bg-surface border border-line rounded-3xl p-6 space-y-5 shadow-2xl halo-glow animate-pop-in">
+      <div class="text-center space-y-2">
+        <!-- Emblema principal: Pentagrama (⛧) -->
+        <div class="relative w-16 h-16 mx-auto flex items-center justify-center">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-gold to-amberSoft flex items-center justify-center shadow-lg shadow-gold/15">
+            <svg class="w-9 h-9 text-void" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.5"/>
+              <path stroke-linejoin="round" d="M12 21L17.3 5.2 4 14.5h16L6.7 5.2z"/>
+            </svg>
+          </div>
+        </div>
+        <h1 class="font-serif text-3xl font-bold text-parchment tracking-wider">Celestials</h1>
+        <p class="text-xs text-parchmentMuted">Espaço privado para IX/Nihility, Corvideus e Le Ciel.</p>
+      </div>
+
+      <form id="loginForm" class="space-y-3.5">
+        <div>
+          <label for="loginSystemSelect" class="block text-[11px] font-semibold text-parchmentMuted mb-1.5">Escolha seu sistema</label>
+          <select id="loginSystemSelect" class="w-full bg-void border border-line rounded-xl px-3.5 py-2.5 text-sm text-parchment focus:outline-none focus:border-gold">
+            <option value="IX/Nihility">IX/Nihility</option>
+            <option value="Corvideus">Corvideus</option>
+            <option value="Le Ciel">Le Ciel</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="loginPinInput" class="block text-[11px] font-semibold text-parchmentMuted mb-1.5">Senha / PIN</label>
+          <input id="loginPinInput" type="password" inputmode="numeric" required placeholder="Digite o PIN do sistema" class="w-full bg-void border border-line rounded-xl px-3.5 py-2.5 text-sm text-parchment placeholder:text-parchmentMuted/50 focus:outline-none focus:border-gold" />
+        </div>
+
+        <p id="loginError" class="hidden text-xs text-amberSoft font-medium text-center"></p>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-gold to-amberSoft text-void font-bold text-sm shadow-lg shadow-gold/15 hover:opacity-95 active:scale-[0.99] transition">
+          Entrar em Celestials
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-line/70 text-center">
+        <p class="text-[11px] text-parchmentMuted/80 leading-relaxed">
+          PINs iniciais (alteráveis na Biblioteca):<br />
+          IX/Nihility: <span class="text-parchment font-mono">1111</span> •
+          Corvideus: <span class="text-parchment font-mono">2222</span> •
+          Le Ciel: <span class="text-parchment font-mono">3333</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APP PRINCIPAL ==================== -->
+  <div id="appShell" class="hidden w-full max-w-[460px] mx-auto min-h-screen flex flex-col relative bg-void sm:border-x sm:border-line shadow-2xl">
+
+    <!-- TOP BAR -->
+    <header class="sticky top-0 z-30 bg-void/95 backdrop-blur-md border-b border-line px-3.5 py-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-gold to-amberSoft flex items-center justify-center flex-shrink-0">
+            <svg class="w-4 h-4 text-void" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.5"/>
+              <path stroke-linejoin="round" d="M12 21L17.3 5.2 4 14.5h16L6.7 5.2z"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-serif text-sm font-bold tracking-wider text-parchment leading-tight">Celestials</h1>
+            <div id="loggedSystemBadge" class="text-[10px] text-gold font-semibold truncate">IX/Nihility</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <!-- Seletor Quem está na frente? -->
+          <div class="flex items-center bg-card border border-line rounded-full px-2.5 py-1">
+            <label for="frontingSelect" class="sr-only">Quem está na frente?</label>
+            <select id="frontingSelect" class="bg-transparent text-xs font-semibold text-parchment focus:outline-none max-w-[108px] truncate cursor-pointer"></select>
+          </div>
+
+          <!-- Botão Filtros -->
+          <button id="openFilterBtn" type="button" title="Filtros" class="relative w-8 h-8 rounded-full bg-card border border-line hover:border-gold/60 text-parchmentMuted hover:text-gold flex items-center justify-center transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+            </svg>
+            <span id="filterActiveDot" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full bg-amberSoft"></span>
+          </button>
+
+          <!-- Botão Sair / Trocar sistema -->
+          <button id="logoutBtn" type="button" title="Sair / Trocar sistema" class="w-8 h-8 rounded-full bg-card border border-line hover:border-amberSoft/60 text-parchmentMuted hover:text-amberSoft flex items-center justify-center transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="flex-1 flex flex-col overflow-hidden pb-20">
+
+      <!-- ABA 1: DESCOBRIR (BARALHO) -->
+      <section id="tab-discover" class="flex-1 flex flex-col justify-between px-4 pt-4 pb-2">
+        <div id="deckContainer" class="relative w-full flex-1 min-h-[430px] max-h-[540px] flex items-center justify-center"></div>
+
+        <!-- Botões de ação -->
+        <div id="actionButtons" class="flex items-center justify-center gap-4 pt-4 pb-1">
+          <button id="btnPass" type="button" title="Passar" class="w-14 h-14 rounded-full bg-surface border-2 border-line text-parchmentMuted hover:border-amberSoft/60 hover:text-amberSoft active:scale-95 transition flex items-center justify-center shadow-lg">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+
+          <button id="btnInfo" type="button" title="Ver informações" class="w-11 h-11 rounded-full bg-surface border-2 border-goldMuted/80 text-gold hover:bg-gold/10 active:scale-95 transition flex items-center justify-center shadow-lg">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/>
+            </svg>
+          </button>
+
+          <button id="btnSuper" type="button" title="Super Amizade" class="w-11 h-11 rounded-full bg-surface border-2 border-amberSoft/80 text-amberSoft hover:bg-amberSoft/10 active:scale-95 transition flex items-center justify-center shadow-lg">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+            </svg>
+          </button>
+
+          <button id="btnLike" type="button" title="Curtir" class="w-14 h-14 rounded-full bg-gradient-to-br from-gold to-amberSoft text-void hover:opacity-95 active:scale-95 transition flex items-center justify-center shadow-lg shadow-gold/20">
+            <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- ABA 2: MATCHES & CHAT -->
+      <section id="tab-matches" class="hidden flex-1 overflow-y-auto px-4 pt-4 pb-6 space-y-4">
+        <div>
+          <h2 class="font-serif text-lg font-bold text-parchment tracking-wide">Matches</h2>
+          <p class="text-xs text-parchmentMuted">Conexões mútuas e conversas de <span id="matchesOwnerName" class="text-gold font-semibold">...</span></p>
+        </div>
+        <div id="matchesList" class="space-y-3"></div>
+      </section>
+
+      <!-- ABA 3: BIBLIOTECA (ISOLADA POR SISTEMA) -->
+      <section id="tab-library" class="hidden flex-1 overflow-y-auto px-4 pt-4 pb-6 space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="font-serif text-lg font-bold text-parchment tracking-wide">Biblioteca</h2>
+            <p class="text-xs text-parchmentMuted">Somente alters de <span id="librarySystemName" class="text-amberSoft font-semibold">...</span></p>
+          </div>
+          <button id="openCreateAlterBtn" type="button" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-gold to-amberSoft text-void text-xs font-bold shadow hover:opacity-95 transition">
+            + Novo Alter
+          </button>
+        </div>
+
+        <div id="libraryList" class="space-y-3"></div>
+
+        <!-- Alterar PIN -->
+        <div class="pt-4 border-t border-line">
+          <div class="bg-card border border-line rounded-2xl p-4 space-y-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-gold">Alterar PIN do sistema</h3>
+            <p class="text-[11px] text-parchmentMuted">Defina uma nova senha exclusiva para <span id="pinSystemLabel" class="text-parchment font-semibold"></span>.</p>
+            <div class="flex gap-2">
+              <input id="newSystemPinInput" type="password" placeholder="Novo PIN (mín. 3 dígitos)" class="flex-1 bg-void border border-line rounded-xl px-3 py-2 text-xs text-parchment focus:outline-none focus:border-gold" />
+              <button id="savePinBtn" type="button" class="px-3.5 py-2 rounded-xl bg-surface border border-line hover:border-gold/50 text-parchment text-xs font-semibold transition">Salvar</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- NAVEGAÇÃO INFERIOR -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[460px] bg-surface/95 backdrop-blur-md border-t border-line px-3 py-2 z-30">
+      <div class="grid grid-cols-3 gap-2">
+        <button data-tab="discover" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-gold bg-gold/10 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5"/>
+            <path stroke-linejoin="round" d="M12 21L17.3 5.2 4 14.5h16L6.7 5.2z"/>
+          </svg>
+          <span class="text-[10px] font-semibold mt-0.5">Descobrir</span>
+        </button>
+
+        <button data-tab="matches" class="nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-xl text-parchmentMuted hover:text-parchment transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/>
+          </svg>
+          <span class="text-[10px] font-semibold mt-0.5">Matches</span>
+          <span id="matchesBadge" class="hidden absolute top-1 right-6 min-w-[16px] h-4 px-1 rounded-full bg-gold text-void text-[9px] font-bold flex items-center justify-center">0</span>
+        </button>
+
+        <button data-tab="library" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-parchmentMuted hover:text-parchment transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/>
+          </svg>
+          <span class="text-[10px] font-semibold mt-0.5">Biblioteca</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL: VER INFO DO PERFIL ==================== -->
+  <div id="infoModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="w-full max-w-md max-h-[88vh] bg-surface border border-line rounded-3xl overflow-hidden flex flex-col animate-pop-in">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-line">
+        <div>
+          <h3 id="infoModalTitle" class="font-serif text-base font-bold text-parchment">Perfil</h3>
+          <p id="infoModalSystem" class="text-[11px] font-semibold text-gold"></p>
+        </div>
+        <button id="closeInfoModalBtn" type="button" class="w-8 h-8 rounded-full bg-card border border-line text-parchmentMuted hover:text-parchment flex items-center justify-center">✕</button>
+      </div>
+      <div id="infoModalBody" class="p-4 overflow-y-auto space-y-3 no-scrollbar"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CHAT (TEXTO & EMOJIS) ==================== -->
+  <div id="chatModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
+    <div class="w-full max-w-md h-[82vh] bg-surface border border-line rounded-3xl overflow-hidden flex flex-col animate-pop-in">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-line bg-card/60">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="chatHeaderAvatar" class="w-9 h-9 rounded-full flex items-center justify-center text-sm font-serif font-bold text-void flex-shrink-0"></div>
+          <div class="min-w-0">
+            <h3 id="chatHeaderName" class="text-sm font-bold text-parchment truncate">Chat</h3>
+            <p id="chatHeaderSystem" class="text-[10px] font-semibold text-gold truncate"></p>
+          </div>
+        </div>
+        <button id="closeChatModalBtn" type="button" class="w-8 h-8 rounded-full bg-card border border-line text-parchmentMuted hover:text-parchment flex items-center justify-center">✕</button>
+      </div>
+
+      <div id="chatMessagesContainer" class="flex-1 overflow-y-auto p-4 space-y-2.5 no-scrollbar"></div>
+
+      <!-- Barra rápida de emojis -->
+      <div class="px-3 pt-2 pb-1 border-t border-line/70 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <button type="button" data-emoji="⛧" class="emoji-btn px-2 py-1 rounded-lg bg-card hover:bg-cardHover text-sm">⛧</button>
+        <button type="button" data-emoji="🪽" class="emoji-btn px-2 py-1 rounded-lg bg-card hover:bg-cardHover text-sm">🪽</button>
+        <button type="button" data-emoji="🖤" class="emoji-btn px-2 py-1 rounded-lg bg-card hover:bg-cardHover text-sm">🖤</button>
+        <button type="button" data-emoji="✨" class="emoji-btn px-2 py-1 rounded-lg bg-card hover:bg-cardHover text-sm">✨</button>
+        <button type="button" data-emoji="🕯️" class="emoji-btn px-2 py-1 rounded-lg bg-card hover:bg-cardHover text-sm">🕯️</button>
+        <button type="button" data-emoji="😈" class="emoji-btn px-2 py-1 rounded-lg bg-card hover:bg-cardHover text-sm">😈</button>
+        <button type="button" data-emoji="💛" class="emoji-btn px-2 py-1 rounded-lg bg-card hover:bg-cardHover text-sm">💛</button>
+        <button type="button" data-emoji="🫶" class="emoji-btn px-2 py-1 rounded-lg bg-card hover:bg-cardHover text-sm">🫶</button>
+        <button type="button" data-emoji="😊" class="emoji-btn px-2 py-1 rounded-lg bg-card hover:bg-cardHover text-sm">😊</button>
+        <button type="button" data-emoji="🥺" class="emoji-btn px-2 py-1 rounded-lg bg-card hover:bg-cardHover text-sm">🥺</button>
+      </div>
+
+      <form id="chatForm" class="p-3 pt-1.5 flex items-center gap-2">
+        <input id="chatMessageInput" type="text" maxlength="500" placeholder="Escreva uma mensagem ou emoji..." class="flex-1 bg-void border border-line rounded-full px-4 py-2.5 text-xs text-parchment placeholder:text-parchmentMuted/50 focus:outline-none focus:border-gold" />
+        <button type="submit" class="px-4 py-2.5 rounded-full bg-gradient-to-r from-gold to-amberSoft text-void text-xs font-bold hover:opacity-95 transition">
+          Enviar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: FILTROS ==================== -->
+  <div id="filterModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-surface border border-line rounded-3xl p-5 space-y-5 animate-pop-in">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-base font-bold text-parchment">Filtros de Busca</h3>
+        <button id="closeFilterModalBtn" type="button" class="w-8 h-8 rounded-full bg-card border border-line text-parchmentMuted hover:text-parchment flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- Idade 0 a 100+ -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-parchmentMuted font-medium">Faixa de idade</span>
+          <span id="filterAgeLabel" class="font-bold text-gold">0 — 100+</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] text-parchmentMuted w-7">Mín</span>
+          <input id="filterMinAge" type="range" min="0" max="100" value="0" class="flex-1" />
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] text-parchmentMuted w-7">Máx</span>
+          <input id="filterMaxAge" type="range" min="0" max="100" value="100" class="flex-1" />
+        </div>
+      </div>
+
+      <!-- Gênero -->
+      <div class="space-y-2">
+        <span class="block text-xs text-parchmentMuted font-medium">Gênero</span>
+        <div id="filterGenderChips" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Interesse -->
+      <div class="space-y-2">
+        <span class="block text-xs text-parchmentMuted font-medium">Interesse</span>
+        <div id="filterInterestChips" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button id="clearFiltersBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-card border border-line text-parchmentMuted text-xs font-semibold hover:bg-cardHover transition">Limpar</button>
+        <button id="applyFiltersBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-gold to-amberSoft text-void text-xs font-bold">Aplicar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CRIAR / EDITAR ALTER ==================== -->
+  <div id="alterFormModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="w-full max-w-md max-h-[90vh] bg-surface border border-line rounded-3xl overflow-hidden flex flex-col animate-pop-in">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-line">
+        <h3 id="alterFormTitle" class="font-serif text-base font-bold text-parchment">Novo Alter</h3>
+        <button id="closeAlterFormBtn" type="button" class="w-8 h-8 rounded-full bg-card border border-line text-parchmentMuted hover:text-parchment flex items-center justify-center">✕</button>
+      </div>
+
+      <form id="alterForm" class="p-4 overflow-y-auto space-y-3 no-scrollbar">
+        <input id="editAlterId" type="hidden" />
+
+        <div class="grid grid-cols-3 gap-2">
+          <div class="col-span-2">
+            <label class="block text-[11px] text-parchmentMuted mb-1">Nome *</label>
+            <input id="fName" type="text" required class="w-full bg-void border border-line rounded-xl px-3 py-2 text-sm text-parchment focus:outline-none focus:border-gold" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-parchmentMuted mb-1">Idade *</label>
+            <input id="fAge" type="number" min="0" required class="w-full bg-void border border-line rounded-xl px-3 py-2 text-sm text-parchment focus:outline-none focus:border-gold" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] text-parchmentMuted mb-1">Gênero *</label>
+            <select id="fGender" class="w-full bg-void border border-line rounded-xl px-3 py-2 text-sm text-parchment focus:outline-none focus:border-gold">
+              <option value="Homem">Homem</option>
+              <option value="Mulher">Mulher</option>
+              <option value="Não Binário">Não Binário</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-parchmentMuted mb-1">Pronomes</label>
+            <input id="fPronouns" type="text" placeholder="Ex: ele/dele, ela/dela" class="w-full bg-void border border-line rounded-xl px-3 py-2 text-sm text-parchment focus:outline-none focus:border-gold" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] text-parchmentMuted mb-1">Sexualidade</label>
+            <input id="fSexuality" type="text" placeholder="Ex: Bissexual, Queer" class="w-full bg-void border border-line rounded-xl px-3 py-2 text-sm text-parchment focus:outline-none focus:border-gold" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-parchmentMuted mb-1">Role no sistema</label>
+            <input id="fSystemRole" type="text" placeholder="Protector, Host, Little..." class="w-full bg-void border border-line rounded-xl px-3 py-2 text-sm text-parchment focus:outline-none focus:border-gold" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[11px] text-parchmentMuted mb-1">Tem família?</label>
+            <select id="fHasFamily" class="w-full bg-void border border-line rounded-xl px-3 py-2 text-sm text-parchment focus:outline-none focus:border-gold">
+              <option value="Não">Não</option>
+              <option value="Sim">Sim</option>
+            </select>
+          </div>
+          <div class="col-span-2">
+            <label class="block text-[11px] text-parchmentMuted mb-1">Qual o nome? (família)</label>
+            <input id="fFamilyNames" type="text" placeholder="Ex: Irmão de Lyra" class="w-full bg-void border border-line rounded-xl px-3 py-2 text-sm text-parchment focus:outline-none focus:border-gold" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-parchmentMuted mb-1">Características físicas (se não tiver faceclaim)</label>
+          <textarea id="fAppearance" rows="2" placeholder="Cabelo, olhos, estilo, altura..." class="w-full bg-void border border-line rounded-xl px-3 py-2 text-sm text-parchment focus:outline-none focus:border-gold"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-parchmentMuted mb-1">Fale sobre você (bio)</label>
+          <textarea id="fBio" rows="2" placeholder="Apresentação curta..." class="w-full bg-void border border-line rounded-xl px-3 py-2 text-sm text-parchment focus:outline-none focus:border-gold"></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] text-parchmentMuted mb-1">Cor favorita</label>
+            <div class="flex items-center gap-2 bg-void border border-line rounded-xl px-2.5 py-1.5">
+              <input id="fFavColor" type="color" value="#c8a25a" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" />
+              <span id="fFavColorHex" class="text-xs font-mono text-parchment">#c8a25a</span>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] text-parchmentMuted mb-1">Pet favorito</label>
+            <select id="fPet" class="w-full bg-void border border-line rounded-xl px-3 py-2 text-sm text-parchment focus:outline-none focus:border-gold">
+              <option value="Gato">Gato</option>
+              <option value="Cachorro">Cachorro</option>
+              <option value="Aves">Aves</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] text-parchmentMuted mb-1">Role ABO / Omegaverse</label>
+            <input id="fAbo" type="text" placeholder="Alfa, Ômega, Zeta, N/A..." class="w-full bg-void border border-line rounded-xl px-3 py-2 text-sm text-parchment focus:outline-none focus:border-gold" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-parchmentMuted mb-1">Comida / bebida favorita</label>
+            <input id="fFood" type="text" placeholder="Ex: Café, lámen, chá..." class="w-full bg-void border border-line rounded-xl px-3 py-2 text-sm text-parchment focus:outline-none focus:border-gold" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-parchmentMuted mb-1">Uma música que te define</label>
+          <input id="fSong" type="text" placeholder="Nome da música — Artista" class="w-full bg-void border border-line rounded-xl px-3 py-2 text-sm text-parchment focus:outline-none focus:border-gold" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] text-parchmentMuted mb-1">Linguagem do amor</label>
+            <input id="fLoveLang" type="text" placeholder="Ex: Tempo de qualidade" class="w-full bg-void border border-line rounded-xl px-3 py-2 text-sm text-parchment focus:outline-none focus:border-gold" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-parchmentMuted mb-1">Limites / conforto</label>
+            <input id="fBoundaries" type="text" placeholder="Ex: Sem apelidos..." class="w-full bg-void border border-line rounded-xl px-3 py-2 text-sm text-parchment focus:outline-none focus:border-gold" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 items-end">
+          <div>
+            <label class="block text-[11px] text-parchmentMuted mb-1">Top / Bottom / Flex</label>
+            <select id="fPosition" class="w-full bg-void border border-line rounded-xl px-3 py-2 text-sm text-parchment focus:outline-none focus:border-gold">
+              <option value="Não informar">Não informar</option>
+              <option value="Top">Top</option>
+              <option value="Bottom">Bottom</option>
+              <option value="Flex">Flex</option>
+            </select>
+          </div>
+          <label class="flex items-center gap-2 bg-card border border-line rounded-xl px-3 py-2.5 cursor-pointer">
+            <input id="fPositionPrivate" type="checkbox" class="accent-gold" />
+            <span class="text-xs text-parchment">Deixar privado</span>
+          </label>
+        </div>
+
+        <div>
+          <span class="block text-[11px] text-parchmentMuted mb-1.5">Interesses</span>
+          <div id="formInterestChips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Fotos: Upload da Galeria (com compressão automática) + URL opcional -->
+        <div class="space-y-2 pt-1">
+          <div class="flex items-center justify-between">
+            <label class="block text-[11px] text-parchmentMuted font-semibold">Fotos (máx. 3 — galeria ou URL)</label>
+            <label for="fGalleryInput" class="px-2.5 py-1 rounded-lg bg-gold/15 border border-gold/40 text-gold text-[11px] font-semibold cursor-pointer hover:bg-gold/25 transition">
+              + Da galeria
+            </label>
+            <input id="fGalleryInput" type="file" accept="image/*" multiple class="hidden" />
+          </div>
+
+          <div id="formPhotosPreview" class="grid grid-cols-3 gap-2"></div>
+
+          <input id="fPhoto1" type="url" placeholder="URL opcional 1" class="w-full bg-void border border-line rounded-xl px-3 py-1.5 text-xs text-parchment focus:outline-none focus:border-gold" />
+          <input id="fPhoto2" type="url" placeholder="URL opcional 2" class="w-full bg-void border border-line rounded-xl px-3 py-1.5 text-xs text-parchment focus:outline-none focus:border-gold" />
+          <input id="fPhoto3" type="url" placeholder="URL opcional 3" class="w-full bg-void border border-line rounded-xl px-3 py-1.5 text-xs text-parchment focus:outline-none focus:border-gold" />
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-gold to-amberSoft text-void font-bold text-sm shadow-lg hover:opacity-95 transition">
+          Salvar Alter
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DEU MATCH ==================== -->
+  <div id="matchModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xs bg-surface border border-gold/40 rounded-3xl p-6 text-center space-y-4 animate-pop-in shadow-2xl halo-glow">
+      <div class="text-[11px] font-bold uppercase tracking-widest text-amberSoft">⛧ Conexão mútua ⛧</div>
+      <h2 class="font-serif text-2xl font-bold text-gold">Deu Match!</h2>
+      <p id="matchModalText" class="text-xs text-parchmentMuted"></p>
+      <div class="flex flex-col gap-2">
+        <button id="matchOpenChatBtn" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-gold to-amberSoft text-void text-sm font-bold">
+          Abrir chat
+        </button>
+        <button id="closeMatchModalBtn" type="button" class="w-full py-2 rounded-xl bg-card border border-line text-parchmentMuted text-xs font-semibold">
+          Continuar explorando
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-card border border-gold/40 text-xs font-semibold text-parchment shadow-xl"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // CONFIGURAÇÃO DO FIREBASE (OPCIONAL)
+      // Quando criar seu projeto gratuito no Firebase Console, substitua `null`
+      // pelo objeto `firebaseConfig` copiado de lá (com apiKey, projectId, etc.).
+      // Enquanto for `null`, o app funciona perfeitamente em modo local (localStorage).
+      // =========================================================================
+      const FIREBASE_CONFIG = null;
+
+      const STORAGE_KEY = 'celestials_data_v1';
+      const GENDERS = ['Todos', 'Homem', 'Mulher', 'Não Binário'];
+      const INTERESTS = ['Amizade', 'Família', 'Namoro', 'Casual', 'Só sexo'];
+
+      const DEFAULT_DATA = {
+        pins: {
+          'IX/Nihility': '1111',
+          'Corvideus': '2222',
+          'Le Ciel': '3333'
+        },
+        alters: [
+          {
+            id: 'nix-1',
+            name: 'Noctis',
+            age: 24,
+            system: 'IX/Nihility',
+            gender: 'Homem',
+            pronouns: 'ele/dele',
+            sexuality: 'Bissexual',
+            systemRole: 'Protector',
+            hasFamily: 'Sim',
+            familyNames: 'Irmão mais velho de Lyra',
+            appearance: 'Cabelo preto bagunçado, olhos escuros, usa casaco oversized e anéis de prata.',
+            bio: 'Gosto de noites tranquilas, café forte e conversar sobre música.',
+            favColor: '#c8a25a',
+            pet: 'Gato',
+            abo: 'Alfa',
+            interests: ['Namoro', 'Amizade'],
+            song: 'Sweater Weather — The Neighbourhood',
+            food: 'Café preto e chocolate amargo',
+            loveLang: 'Tempo de qualidade',
+            boundaries: 'Gosto de conversar com calma antes de intimidade.',
+            position: 'Top',
+            positionPrivate: false,
+            photos: []
+          },
+          {
+            id: 'nix-2',
+            name: 'Lyra',
+            age: 19,
+            system: 'IX/Nihility',
+            gender: 'Mulher',
+            pronouns: 'ela/dela',
+            sexuality: 'Panssexual',
+            systemRole: 'Host',
+            hasFamily: 'Sim',
+            familyNames: 'Irmã de Noctis',
+            appearance: 'Cabelo castanho médio, estilo confortável e fones sempre no pescoço.',
+            bio: 'Sempre desenhando ou ouvindo playlists aleatórias.',
+            favColor: '#d99b52',
+            pet: 'Gato',
+            abo: 'Beta',
+            interests: ['Amizade', 'Família'],
+            song: 'Space Song — Beach House',
+            food: 'Chá de camomila e bolo de cenoura',
+            loveLang: 'Palavras de afirmação',
+            boundaries: 'Prefiro mensagens sem pressa.',
+            position: 'Flex',
+            positionPrivate: true,
+            photos: []
+          },
+          {
+            id: 'cor-1',
+            name: 'Kai',
+            age: 22,
+            system: 'Corvideus',
+            gender: 'Não Binário',
+            pronouns: 'elu/delu',
+            sexuality: 'Queer',
+            systemRole: 'Persecutor / Gatekeeper',
+            hasFamily: 'Não',
+            familyNames: '',
+            appearance: 'Cabelo curto platinado, olhar sério, usa jaqueta escura e coturnos.',
+            bio: 'Direto ao ponto, mas leal com quem confia.',
+            favColor: '#9c7d45',
+            pet: 'Aves',
+            abo: 'Enigma',
+            interests: ['Amizade', 'Casual'],
+            song: 'After Dark — Mr. Kitty',
+            food: 'Energético e pizza fria',
+            loveLang: 'Atos de serviço',
+            boundaries: 'Não gosto de apelidos logo de cara.',
+            position: 'Top',
+            positionPrivate: true,
+            photos: []
+          },
+          {
+            id: 'cor-2',
+            name: 'Raven',
+            age: 26,
+            system: 'Corvideus',
+            gender: 'Mulher',
+            pronouns: 'ela/dela',
+            sexuality: 'Lésbica',
+            systemRole: 'Caretaker',
+            hasFamily: 'Não',
+            familyNames: '',
+            appearance: 'Cabelo longo escuro, batom vinho e voz calma.',
+            bio: 'Cuido da casa e adoro uma boa conversa sincera.',
+            favColor: '#b5835a',
+            pet: 'Cachorro',
+            abo: 'Alfa',
+            interests: ['Namoro', 'Família', 'Amizade'],
+            song: 'Apocalypse — Cigarettes After Sex',
+            food: 'Vinho suave e massas',
+            loveLang: 'Toque físico',
+            boundaries: 'Respeito e transparência sempre.',
+            position: 'Flex',
+            positionPrivate: false,
+            photos: []
+          },
+          {
+            id: 'cie-1',
+            name: 'Sol',
+            age: 23,
+            system: 'Le Ciel',
+            gender: 'Não Binário',
+            pronouns: 'elu/delu • ele/dele',
+            sexuality: 'Bissexual',
+            systemRole: 'Social',
+            hasFamily: 'Sim',
+            familyNames: 'Primo de Céu',
+            appearance: 'Sorriso fácil, cabelo ondulado iluminado e roupas em tons claros.',
+            bio: 'Vindo direto do Rio pra conhecer todo mundo!',
+            favColor: '#d4a359',
+            pet: 'Cachorro',
+            abo: 'Ômega',
+            interests: ['Namoro', 'Amizade', 'Casual'],
+            song: 'Golden Hour — JVKE',
+            food: 'Suco de laranja e açaí',
+            loveLang: 'Palavras de afirmação',
+            boundaries: 'Adoro conversar sobre tudo!',
+            position: 'Bottom',
+            positionPrivate: false,
+            photos: []
+          },
+          {
+            id: 'cie-2',
+            name: 'Céu',
+            age: 20,
+            system: 'Le Ciel',
+            gender: 'Homem',
+            pronouns: 'ele/dele',
+            sexuality: 'Gay',
+            systemRole: 'Protector',
+            hasFamily: 'Sim',
+            familyNames: 'Primo de Sol',
+            appearance: 'Cabelo cacheado castanho, estilo leve de praia e pulseiras.',
+            bio: 'Curto jogos, séries e conhecer gente legal.',
+            favColor: '#c2924c',
+            pet: 'Outros',
+            abo: 'Zeta',
+            interests: ['Amizade', 'Casual', 'Só sexo'],
+            song: 'Starboy — The Weeknd',
+            food: 'Hambúrguer artesanal e refri',
+            loveLang: 'Tempo de qualidade',
+            boundaries: 'Só me chamar com calma.',
+            position: 'Flex',
+            positionPrivate: false,
+            photos: []
+          }
+        ],
+        swipes: {
+          'cor-1': { 'nix-1': 'like' },
+          'cie-1': { 'nix-1': 'like' }
+        },
+        chats: {
+          'cie-1__nix-1': [
+            { senderId: 'cie-1', text: 'Oi! Tudo bem por aí? 🕯️⛧', ts: Date.now() - 120000 }
+          ]
+        }
+      };
+
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+          const parsed = JSON.parse(raw);
+          if (!parsed.pins || !parsed.alters || !parsed.swipes) {
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+          }
+          if (!parsed.chats) parsed.chats = {};
+          return parsed;
+        } catch (e) {
+          return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {
+          showToast('Espaço local cheio. Tente usar fotos menores.');
+        }
+      }
+
+      const data = loadData();
+      const state = {
+        loggedSystem: null,
+        frontingId: null,
+        activeTab: 'discover',
+        photoIdx: 0,
+        activeChatPeerId: null,
+        lastMatchedPeerId: null,
+        filters: { minAge: 0, maxAge: 100, gender: 'Todos', interest: 'Todos' },
+        draftFilters: { minAge: 0, maxAge: 100, gender: 'Todos', interest: 'Todos' },
+        formInterests: ['Amizade'],
+        formPhotos: []
+      };
+
+      function el(id) { return document.getElementById(id); }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, function (c) {
+          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+        });
+      }
+
+      function showToast(msg) {
+        const t = el('toast');
+        t.textContent = msg;
+        t.classList.remove('hidden');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => t.classList.add('hidden'), 2400);
+      }
+
+      function showLoader(msg) {
+        el('loadingText').textContent = msg || 'Carregando...';
+        el('loadingOverlay').classList.remove('hidden');
+      }
+
+      function hideLoader() {
+        el('loadingOverlay').classList.add('hidden');
+      }
+
+      function chatKey(idA, idB) {
+        return [idA, idB].sort().join('__');
+      }
+
+      function getMyAlters() {
+        return data.alters.filter(a => a.system === state.loggedSystem);
+      }
+
+      function getAlter(id) {
+        return data.alters.find(a => a.id === id) || null;
+      }
+
+      function getDeckQueue() {
+        if (!state.loggedSystem || !state.frontingId) return [];
+        const mySwipes = data.swipes[state.frontingId] || {};
+        return data.alters.filter(a => {
+          if (a.system === state.loggedSystem) return false;
+          if (mySwipes[a.id]) return false;
+          const age = Number(a.age) || 0;
+          if (age < state.filters.minAge) return false;
+          if (state.filters.maxAge < 100 && age > state.filters.maxAge) return false;
+          if (state.filters.gender !== 'Todos' && a.gender !== state.filters.gender) return false;
+          if (state.filters.interest !== 'Todos' && !(a.interests || []).includes(state.filters.interest)) return false;
+          return true;
+        });
+      }
+
+      // Compressão automática de imagens da galeria (~600px, JPEG 0.7)
+      function compressImageFile(file, maxSize = 600, quality = 0.7) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Erro ao ler imagem'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Imagem inválida'));
+            img.onload = () => {
+              let w = img.width;
+              let h = img.height;
+              if (w > h && w > maxSize) {
+                h = Math.round((h * maxSize) / w);
+                w = maxSize;
+              } else if (h >= w && h > maxSize) {
+                w = Math.round((w * maxSize) / h);
+                h = maxSize;
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // Login / Logout
+      el('loginForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const sys = el('loginSystemSelect').value;
+        const pin = el('loginPinInput').value.trim();
+        const err = el('loginError');
+
+        if (pin !== data.pins[sys]) {
+          err.textContent = 'PIN incorreto para ' + sys + '.';
+          err.classList.remove('hidden');
+          return;
+        }
+        err.classList.add('hidden');
+        showLoader('Entrando em ' + sys + '...');
+        setTimeout(() => {
+          state.loggedSystem = sys;
+          const mine = getMyAlters();
+          state.frontingId = mine.length ? mine[0].id : null;
+          state.photoIdx = 0;
+
+          el('loginScreen').classList.add('hidden');
+          el('appShell').classList.remove('hidden');
+          el('loggedSystemBadge').textContent = sys;
+          el('librarySystemName').textContent = sys;
+          el('pinSystemLabel').textContent = sys;
+          el('loginPinInput').value = '';
+
+          switchTab('discover');
+          renderAll();
+          hideLoader();
+          showToast('Bem-vindo(a), ' + sys + '!');
+        }, 420);
+      });
+
+      el('logoutBtn').addEventListener('click', function () {
+        state.loggedSystem = null;
+        state.frontingId = null;
+        el('appShell').classList.add('hidden');
+        el('loginScreen').classList.remove('hidden');
+      });
+
+      el('frontingSelect').addEventListener('change', function (e) {
+        state.frontingId = e.target.value;
+        state.photoIdx = 0;
+        renderAll();
+      });
+
+      // Abas
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      function switchTab(tab) {
+        state.activeTab = tab;
+        ['discover', 'matches', 'library'].forEach(t => {
+          el('tab-' + t).classList.toggle('hidden', t !== tab);
+        });
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = btn.dataset.tab === tab;
+          btn.className = 'nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-xl transition ' +
+            (active ? 'text-gold bg-gold/10' : 'text-parchmentMuted hover:text-parchment');
+        });
+        renderAll();
+      }
+
+      function renderAll() {
+        renderFrontingSelect();
+        renderDiscover();
+        renderMatches();
+        renderLibrary();
+        updateMatchesBadge();
+      }
+
+      function renderFrontingSelect() {
+        const sel = el('frontingSelect');
+        const mine = getMyAlters();
+        if (!mine.length) {
+          sel.innerHTML = '<option value="">Sem alters</option>';
+          el('matchesOwnerName').textContent = state.loggedSystem || '';
+          return;
+        }
+        if (!mine.some(a => a.id === state.frontingId)) {
+          state.frontingId = mine[0].id;
+        }
+        sel.innerHTML = mine.map(a =>
+          `<option value="${escapeHtml(a.id)}" ${a.id === state.frontingId ? 'selected' : ''}>${escapeHtml(a.name)}</option>`
+        ).join('');
+        const current = getAlter(state.frontingId);
+        el('matchesOwnerName').textContent = current ? current.name : '';
+      }
+
+      function renderDiscover() {
+        const container = el('deckContainer');
+        const queue = getDeckQueue();
+        if (!queue.length) {
+          container.innerHTML = `
+            <div class="w-full h-80 bg-surface border border-line rounded-3xl flex flex-col items-center justify-center text-center p-6 space-y-2">
+              <div class="text-2xl text-gold">⛧</div>
+              <h3 class="font-serif text-base font-bold text-parchment">Ninguém por aqui agora</h3>
+              <p class="text-xs text-parchmentMuted">Todos os perfis dos outros sistemas já foram vistos ou não batem com os filtros ativos.</p>
+            </div>`;
+          return;
+        }
+
+        const a = queue[0];
+        const photos = (a.photos || []).filter(Boolean).slice(0, 3);
+        const totalPhotos = Math.max(photos.length, 1);
+        if (state.photoIdx >= totalPhotos) state.photoIdx = 0;
+
+        const bars = Array.from({ length: totalPhotos }).map((_, i) =>
+          `<div class="h-1 flex-1 rounded-full ${i === state.photoIdx ? 'bg-parchment' : 'bg-parchment/30'}"></div>`
+        ).join('');
+
+        const hasPhoto = photos.length > 0;
+        const bgColor = a.favColor || '#d4a857';
+        const mediaHtml = hasPhoto
+          ? `<img src="${escapeHtml(photos[state.photoIdx])}" alt="${escapeHtml(a.name)}" class="w-full h-full object-cover pointer-events-none" onerror="this.style.display='none'" />`
+          : `<div class="w-full h-full flex flex-col items-center justify-center p-6 text-center pointer-events-none" style="background: radial-gradient(circle at top, ${escapeHtml(bgColor)}38, #000000 72%)">
+               <div class="w-24 h-24 rounded-full flex items-center justify-center text-4xl font-serif font-bold text-void shadow-2xl mb-3 border border-parchment/25" style="background:${escapeHtml(bgColor)}">
+                 ${escapeHtml(a.name.charAt(0).toUpperCase())}
+               </div>
+               <p class="text-xs text-parchment/85 max-w-[240px] line-clamp-3">${escapeHtml(a.appearance || 'Sem faceclaim — toque em Ver info')}</p>
+             </div>`;
+
+        container.innerHTML = `
+          <div id="activeSwipeCard" class="swipe-card relative w-full h-full min-h-[430px] rounded-3xl overflow-hidden bg-surface border border-line shadow-2xl select-none halo-glow">
+            ${mediaHtml}
+
+            <div class="absolute top-3 left-3 right-3 flex gap-1.5 z-10 pointer-events-none">${bars}</div>
+
+            <div id="tapPrevPhoto" class="absolute inset-y-0 left-0 w-1/3 z-10 cursor-pointer"></div>
+            <div id="tapNextPhoto" class="absolute inset-y-0 right-0 w-1/3 z-10 cursor-pointer"></div>
+
+            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-void via-void/85 to-transparent pt-20 pb-5 px-5 z-20 flex items-end justify-between gap-3">
+              <div class="min-w-0">
+                <h2 class="font-serif text-2xl font-bold text-parchment leading-tight truncate">${escapeHtml(a.name)}, ${escapeHtml(a.age)}</h2>
+                <p class="text-xs font-semibold text-gold mt-0.5">${escapeHtml(a.system)}</p>
+              </div>
+              <button id="cardVerInfoBtn" type="button" class="px-3.5 py-2 rounded-xl bg-gold/90 hover:bg-gold text-void text-xs font-bold shadow-lg flex-shrink-0 transition">
+                Ver info
+              </button>
+            </div>
+          </div>`;
+
+        el('tapPrevPhoto').addEventListener('click', () => {
+          if (photos.length > 1) {
+            state.photoIdx = (state.photoIdx - 1 + photos.length) % photos.length;
+            renderDiscover();
+          }
+        });
+        el('tapNextPhoto').addEventListener('click', () => {
+          if (photos.length > 1) {
+            state.photoIdx = (state.photoIdx + 1) % photos.length;
+            renderDiscover();
+          }
+        });
+        el('cardVerInfoBtn').addEventListener('click', () => openInfoModal(a.id));
+
+        // Suporte a swipe/arrastar no mouse e toque
+        const card = el('activeSwipeCard');
+        let startX = 0;
+        let currentX = 0;
+        let dragging = false;
+
+        function onStart(clientX) {
+          startX = clientX;
+          currentX = 0;
+          dragging = true;
+          card.classList.add('dragging');
+        }
+        function onMove(clientX) {
+          if (!dragging) return;
+          currentX = clientX - startX;
+          const rot = currentX * 0.04;
+          card.style.transform = `translateX(${currentX}px) rotate(${rot}deg)`;
+        }
+        function onEnd() {
+          if (!dragging) return;
+          dragging = false;
+          card.classList.remove('dragging');
+          if (currentX > 95) {
+            doSwipe('like');
+          } else if (currentX < -95) {
+            doSwipe('pass');
+          } else {
+            card.style.transform = '';
+          }
+        }
+
+        card.addEventListener('touchstart', (e) => {
+          if (e.target.closest('button')) return;
+          onStart(e.touches[0].clientX);
+        }, { passive: true });
+        card.addEventListener('touchmove', (e) => onMove(e.touches[0].clientX), { passive: true });
+        card.addEventListener('touchend', onEnd);
+
+        card.addEventListener('mousedown', (e) => {
+          if (e.target.closest('button')) return;
+          onStart(e.clientX);
+        });
+        window.addEventListener('mousemove', (e) => onMove(e.clientX));
+        window.addEventListener('mouseup', onEnd);
+      }
+
+      function doSwipe(action) {
+        const queue = getDeckQueue();
+        if (!queue.length || !state.frontingId) return;
+        const target = queue[0];
+        if (!data.swipes[state.frontingId]) data.swipes[state.frontingId] = {};
+        data.swipes[state.frontingId][target.id] = action === 'pass' ? 'pass' : 'like';
+        saveData();
+
+        const isMatch = action !== 'pass' &&
+          data.swipes[target.id] &&
+          data.swipes[target.id][state.frontingId] === 'like';
+
+        state.photoIdx = 0;
+        renderAll();
+
+        if (isMatch) {
+          const me = getAlter(state.frontingId);
+          state.lastMatchedPeerId = target.id;
+          el('matchModalText').textContent = `${me ? me.name : ''} e ${target.name} (${target.system}) deram match!`;
+          el('matchModal').classList.remove('hidden');
+        } else if (action === 'super') {
+          showToast('Super Amizade enviada para ' + target.name + '!');
+        } else if (action === 'like') {
+          showToast('Você curtiu ' + target.name + '!');
+        }
+      }
+
+      el('btnPass').addEventListener('click', () => doSwipe('pass'));
+      el('btnLike').addEventListener('click', () => doSwipe('like'));
+      el('btnSuper').addEventListener('click', () => doSwipe('super'));
+      el('btnInfo').addEventListener('click', () => {
+        const queue = getDeckQueue();
+        if (queue.length) openInfoModal(queue[0].id);
+      });
+      el('closeMatchModalBtn').addEventListener('click', () => el('matchModal').classList.add('hidden'));
+      el('matchOpenChatBtn').addEventListener('click', () => {
+        el('matchModal').classList.add('hidden');
+        if (state.lastMatchedPeerId) {
+          openChatModal(state.lastMatchedPeerId);
+        }
+      });
+
+      function getMatchesForCurrent() {
+        if (!state.frontingId) return [];
+        const mySwipes = data.swipes[state.frontingId] || {};
+        return data.alters.filter(a =>
+          a.id !== state.frontingId &&
+          mySwipes[a.id] === 'like' &&
+          data.swipes[a.id] &&
+          data.swipes[a.id][state.frontingId] === 'like'
+        );
+      }
+
+      function updateMatchesBadge() {
+        const count = getMatchesForCurrent().length;
+        const badge = el('matchesBadge');
+        badge.textContent = count;
+        badge.classList.toggle('hidden', count === 0);
+      }
+
+      function renderMatches() {
+        const list = el('matchesList');
+        const matches = getMatchesForCurrent();
+        if (!matches.length) {
+          list.innerHTML = `<div class="bg-card border border-line rounded-2xl p-6 text-center text-xs text-parchmentMuted">Nenhum match ainda para este alter. Continue explorando!</div>`;
+          return;
+        }
+        list.innerHTML = matches.map(m => {
+          const key = chatKey(state.frontingId, m.id);
+          const msgs = data.chats[key] || [];
+          const lastMsg = msgs.length ? msgs[msgs.length - 1].text : 'Toque em Chat para conversar';
+          return `
+            <div class="flex items-center gap-3 p-3 rounded-2xl bg-card border border-line">
+              <div class="w-12 h-12 rounded-full flex items-center justify-center text-base font-serif font-bold text-void flex-shrink-0" style="background:${escapeHtml(m.favColor || '#c8a25a')}">
+                ${escapeHtml(m.name.charAt(0).toUpperCase())}
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="text-sm font-bold text-parchment truncate">${escapeHtml(m.name)}, ${escapeHtml(m.age)}</div>
+                <div class="text-[10px] text-gold font-semibold">${escapeHtml(m.system)}</div>
+                <div class="text-[11px] text-parchmentMuted truncate mt-0.5">${escapeHtml(lastMsg)}</div>
+              </div>
+              <div class="flex flex-col gap-1.5 flex-shrink-0">
+                <button data-chat-id="${escapeHtml(m.id)}" type="button" class="open-match-chat px-3 py-1.5 rounded-xl bg-gradient-to-r from-gold to-amberSoft text-void text-[11px] font-bold transition">
+                  Chat
+                </button>
+                <button data-info-id="${escapeHtml(m.id)}" type="button" class="open-match-info px-3 py-1 rounded-xl bg-surface border border-line text-parchmentMuted text-[10px] font-semibold hover:text-parchment transition">
+                  Info
+                </button>
+              </div>
+            </div>`;
+        }).join('');
+
+        list.querySelectorAll('.open-match-info').forEach(btn => {
+          btn.addEventListener('click', () => openInfoModal(btn.dataset.infoId));
+        });
+        list.querySelectorAll('.open-match-chat').forEach(btn => {
+          btn.addEventListener('click', () => openChatModal(btn.dataset.chatId));
+        });
+      }
+
+      // Chat por Match (somente texto e emojis)
+      function openChatModal(peerId) {
+        const peer = getAlter(peerId);
+        if (!peer || !state.frontingId) return;
+        state.activeChatPeerId = peerId;
+        el('chatHeaderAvatar').style.background = peer.favColor || '#c8a25a';
+        el('chatHeaderAvatar').textContent = peer.name.charAt(0).toUpperCase();
+        el('chatHeaderName').textContent = peer.name;
+        el('chatHeaderSystem').textContent = peer.system;
+        renderChatMessages();
+        el('chatModal').classList.remove('hidden');
+        el('chatMessageInput').focus();
+      }
+
+      function renderChatMessages() {
+        const box = el('chatMessagesContainer');
+        if (!state.activeChatPeerId || !state.frontingId) return;
+        const key = chatKey(state.frontingId, state.activeChatPeerId);
+        const msgs = data.chats[key] || [];
+        if (!msgs.length) {
+          box.innerHTML = `<div class="h-full flex items-center justify-center text-center text-xs text-parchmentMuted px-6">Envie a primeira mensagem ou um emoji para iniciar a conversa! 🕯️⛧</div>`;
+          return;
+        }
+        box.innerHTML = msgs.map(m => {
+          const isMe = m.senderId === state.frontingId;
+          const time = new Date(m.ts || Date.now()).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+          return `
+            <div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
+              <div class="max-w-[78%] rounded-2xl px-3.5 py-2 text-xs leading-relaxed ${isMe ? 'bg-gradient-to-r from-gold to-amberSoft text-void rounded-br-sm' : 'bg-card border border-line text-parchment rounded-bl-sm'}">
+                <div>${escapeHtml(m.text)}</div>
+                <div class="text-[9px] mt-1 ${isMe ? 'text-void/70 text-right' : 'text-parchmentMuted/70'}">${time}</div>
+              </div>
+            </div>`;
+        }).join('');
+        box.scrollTop = box.scrollHeight;
+      }
+
+      el('chatForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const input = el('chatMessageInput');
+        const text = input.value.trim();
+        if (!text || !state.activeChatPeerId || !state.frontingId) return;
+        const key = chatKey(state.frontingId, state.activeChatPeerId);
+        if (!data.chats[key]) data.chats[key] = [];
+        data.chats[key].push({ senderId: state.frontingId, text, ts: Date.now() });
+        saveData();
+        input.value = '';
+        renderChatMessages();
+        renderMatches();
+      });
+
+      document.querySelectorAll('.emoji-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const input = el('chatMessageInput');
+          input.value += btn.dataset.emoji;
+          input.focus();
+        });
+      });
+
+      el('closeChatModalBtn').addEventListener('click', () => {
+        el('chatModal').classList.add('hidden');
+        state.activeChatPeerId = null;
+      });
+
+      // Biblioteca (Isolada por sistema)
+      function renderLibrary() {
+        const list = el('libraryList');
+        const mine = getMyAlters();
+        if (!mine.length) {
+          list.innerHTML = `<div class="bg-card border border-dashed border-line rounded-2xl p-6 text-center text-xs text-parchmentMuted">Nenhum alter cadastrado em ${escapeHtml(state.loggedSystem)}.</div>`;
+          return;
+        }
+        list.innerHTML = mine.map(a => `
+          <div class="flex items-center gap-3 p-3 rounded-2xl bg-card border border-line">
+            <div class="w-11 h-11 rounded-full flex items-center justify-center text-sm font-serif font-bold text-void flex-shrink-0" style="background:${escapeHtml(a.favColor || '#c8a25a')}">
+              ${escapeHtml(a.name.charAt(0).toUpperCase())}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-sm font-semibold text-parchment truncate">${escapeHtml(a.name)}, ${escapeHtml(a.age)}</div>
+              <div class="text-[11px] text-parchmentMuted truncate">${escapeHtml(a.gender)}${a.systemRole ? ' • ' + escapeHtml(a.systemRole) : ''}</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button data-edit-id="${escapeHtml(a.id)}" type="button" class="btn-edit-alter px-2.5 py-1.5 rounded-lg bg-surface border border-line text-[11px] text-parchment hover:border-gold/50">Editar</button>
+              <button data-del-id="${escapeHtml(a.id)}" type="button" class="btn-del-alter px-2 py-1.5 rounded-lg bg-amberSoft/15 text-[11px] text-amberSoft hover:bg-amberSoft/25">✕</button>
+            </div>
+          </div>
+        `).join('');
+
+        list.querySelectorAll('.btn-edit-alter').forEach(btn => {
+          btn.addEventListener('click', () => openAlterForm(btn.dataset.editId));
+        });
+        list.querySelectorAll('.btn-del-alter').forEach(btn => {
+          btn.addEventListener('click', () => deleteAlter(btn.dataset.delId));
+        });
+      }
+
+      // Modal Ver Info
+      function openInfoModal(id) {
+        const a = getAlter(id);
+        if (!a) return;
+        el('infoModalTitle').textContent = `${a.name}, ${a.age}`;
+        el('infoModalSystem').textContent = a.system;
+
+        const isOther = a.system !== state.loggedSystem;
+        const posValue = (a.positionPrivate && isOther)
+          ? '<span class="text-parchmentMuted italic">Privado</span>'
+          : escapeHtml(a.position || 'Não informado') + (a.positionPrivate ? ' <span class="text-[10px] text-amberSoft">(privado)</span>' : '');
+
+        const interestsHtml = (a.interests || []).map(i =>
+          `<span class="px-2.5 py-1 rounded-full bg-gold/15 text-gold border border-gold/35 text-[11px] font-semibold">${escapeHtml(i)}</span>`
+        ).join('') || '<span class="text-xs text-parchmentMuted">Não informado</span>';
+
+        el('infoModalBody').innerHTML = `
+          ${infoCard('Características físicas', escapeHtml(a.appearance || 'Não informado'))}
+          ${infoCard('Fale sobre você', escapeHtml(a.bio || 'Não informado'))}
+          <div class="grid grid-cols-2 gap-2.5">
+            ${infoCard('Role no sistema', escapeHtml(a.systemRole || 'Não informado'))}
+            ${infoCard('Tem família?', a.hasFamily === 'Sim' ? 'Sim' + (a.familyNames ? ' — ' + escapeHtml(a.familyNames) : '') : 'Não')}
+            ${infoCard('Gênero', escapeHtml(a.gender || 'Não informado'))}
+            ${infoCard('Pronomes', escapeHtml(a.pronouns || 'Não informado'))}
+            ${infoCard('Sexualidade', escapeHtml(a.sexuality || 'Não informado'))}
+            <div class="bg-card border border-line rounded-2xl p-3">
+              <div class="text-[10px] uppercase tracking-wider text-parchmentMuted font-bold mb-1">Cor favorita</div>
+              <div class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full border border-parchment/30 flex-shrink-0" style="background:${escapeHtml(a.favColor || '#c8a25a')}"></span>
+                <span class="text-xs font-mono text-parchment">${escapeHtml(a.favColor || '#c8a25a')}</span>
+              </div>
+            </div>
+            ${infoCard('Pet favorito', escapeHtml(a.pet || 'Não informado'))}
+            ${infoCard('Role ABO', escapeHtml(a.abo || 'N/A'))}
+            ${infoCard('Top / Bottom / Flex', posValue, true)}
+            ${infoCard('Comida / bebida', escapeHtml(a.food || 'Não informado'))}
+          </div>
+          ${infoCard('Uma música que te define', escapeHtml(a.song || 'Não informado'))}
+          <div class="grid grid-cols-2 gap-2.5">
+            ${infoCard('Linguagem do amor', escapeHtml(a.loveLang || 'Não informado'))}
+            ${infoCard('Limites / conforto', escapeHtml(a.boundaries || 'Não informado'))}
+          </div>
+          <div class="bg-card border border-line rounded-2xl p-3">
+            <div class="text-[10px] uppercase tracking-wider text-parchmentMuted font-bold mb-2">Interesses</div>
+            <div class="flex flex-wrap gap-1.5">${interestsHtml}</div>
+          </div>
+        `;
+        el('infoModal').classList.remove('hidden');
+      }
+
+      function infoCard(label, value, rawHtml) {
+        return `
+          <div class="bg-card border border-line rounded-2xl p-3">
+            <div class="text-[10px] uppercase tracking-wider text-parchmentMuted font-bold mb-1">${escapeHtml(label)}</div>
+            <div class="text-xs text-parchment leading-relaxed">${rawHtml ? value : value}</div>
+          </div>`;
+      }
+
+      el('closeInfoModalBtn').addEventListener('click', () => el('infoModal').classList.add('hidden'));
+
+      // Filtros
+      function renderFilterChips() {
+        el('filterGenderChips').innerHTML = GENDERS.map(g => {
+          const active = state.draftFilters.gender === g;
+          return `<button type="button" data-g="${g}" class="fg-chip px-3 py-1.5 rounded-full text-xs font-semibold border transition ${active ? 'bg-gold text-void border-gold' : 'bg-card text-parchmentMuted border-line'}">${g}</button>`;
+        }).join('');
+        el('filterGenderChips').querySelectorAll('.fg-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.draftFilters.gender = btn.dataset.g;
+            renderFilterChips();
+          });
+        });
+
+        const allInt = ['Todos'].concat(INTERESTS);
+        el('filterInterestChips').innerHTML = allInt.map(i => {
+          const active = state.draftFilters.interest === i;
+          return `<button type="button" data-i="${i}" class="fi-chip px-3 py-1.5 rounded-full text-xs font-semibold border transition ${active ? 'bg-amberSoft text-void border-amberSoft' : 'bg-card text-parchmentMuted border-line'}">${i}</button>`;
+        }).join('');
+        el('filterInterestChips').querySelectorAll('.fi-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.draftFilters.interest = btn.dataset.i;
+            renderFilterChips();
+          });
+        });
+      }
+
+      function syncAgeLabel() {
+        let minV = Number(el('filterMinAge').value);
+        let maxV = Number(el('filterMaxAge').value);
+        if (minV > maxV) {
+          maxV = minV;
+          el('filterMaxAge').value = maxV;
+        }
+        el('filterAgeLabel').textContent = `${minV} — ${maxV >= 100 ? '100+' : maxV}`;
+      }
+
+      el('filterMinAge').addEventListener('input', syncAgeLabel);
+      el('filterMaxAge').addEventListener('input', syncAgeLabel);
+
+      el('openFilterBtn').addEventListener('click', () => {
+        state.draftFilters = { ...state.filters };
+        el('filterMinAge').value = state.draftFilters.minAge;
+        el('filterMaxAge').value = state.draftFilters.maxAge;
+        syncAgeLabel();
+        renderFilterChips();
+        el('filterModal').classList.remove('hidden');
+      });
+
+      el('closeFilterModalBtn').addEventListener('click', () => el('filterModal').classList.add('hidden'));
+
+      el('applyFiltersBtn').addEventListener('click', () => {
+        state.filters = {
+          minAge: Number(el('filterMinAge').value),
+          maxAge: Number(el('filterMaxAge').value),
+          gender: state.draftFilters.gender,
+          interest: state.draftFilters.interest
+        };
+        const active = state.filters.minAge > 0 || state.filters.maxAge < 100 ||
+          state.filters.gender !== 'Todos' || state.filters.interest !== 'Todos';
+        el('filterActiveDot').classList.toggle('hidden', !active);
+        el('filterModal').classList.add('hidden');
+        state.photoIdx = 0;
+        renderDiscover();
+        showToast('Filtros aplicados!');
+      });
+
+      el('clearFiltersBtn').addEventListener('click', () => {
+        state.filters = { minAge: 0, maxAge: 100, gender: 'Todos', interest: 'Todos' };
+        el('filterActiveDot').classList.add('hidden');
+        el('filterModal').classList.add('hidden');
+        state.photoIdx = 0;
+        renderDiscover();
+        showToast('Filtros limpos!');
+      });
+
+      // Criar / Editar Alter + Preview de Fotos da Galeria
+      function renderFormInterestChips() {
+        el('formInterestChips').innerHTML = INTERESTS.map(i => {
+          const active = state.formInterests.includes(i);
+          return `<button type="button" data-int="${i}" class="fint-chip px-3 py-1 rounded-full text-[11px] font-semibold border transition ${active ? 'bg-gold text-void border-gold' : 'bg-void text-parchmentMuted border-line'}">${i}</button>`;
+        }).join('');
+        el('formInterestChips').querySelectorAll('.fint-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const val = btn.dataset.int;
+            if (state.formInterests.includes(val)) {
+              state.formInterests = state.formInterests.filter(x => x !== val);
+            } else {
+              state.formInterests.push(val);
+            }
+            renderFormInterestChips();
+          });
+        });
+      }
+
+      function renderFormPhotosPreview() {
+        const box = el('formPhotosPreview');
+        if (!state.formPhotos.length) {
+          box.innerHTML = '';
+          return;
+        }
+        box.innerHTML = state.formPhotos.map((src, i) => `
+          <div class="relative aspect-square rounded-xl overflow-hidden border border-line bg-void">
+            <img src="${escapeHtml(src)}" alt="Foto ${i + 1}" class="w-full h-full object-cover" />
+            <button type="button" data-rm-photo="${i}" class="rm-photo-btn absolute top-1 right-1 w-5 h-5 rounded-full bg-void/85 text-parchment text-[10px] flex items-center justify-center border border-line">✕</button>
+          </div>
+        `).join('');
+        box.querySelectorAll('.rm-photo-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.rmPhoto);
+            state.formPhotos.splice(idx, 1);
+            renderFormPhotosPreview();
+          });
+        });
+      }
+
+      el('fGalleryInput').addEventListener('change', async function (e) {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        showLoader('Comprimindo imagem...');
+        for (const file of files) {
+          if (state.formPhotos.length >= 3) {
+            showToast('Máximo de 3 fotos por alter.');
+            break;
+          }
+          try {
+            const compressed = await compressImageFile(file);
+            state.formPhotos.push(compressed);
+          } catch (err) {
+            showToast('Não foi possível processar a imagem.');
+          }
+        }
+        e.target.value = '';
+        renderFormPhotosPreview();
+        hideLoader();
+      });
+
+      el('fFavColor').addEventListener('input', (e) => {
+        el('fFavColorHex').textContent = e.target.value;
+      });
+
+      function openAlterForm(editId) {
+        const form = el('alterForm');
+        form.reset();
+        state.formPhotos = [];
+        if (editId) {
+          const a = getAlter(editId);
+          if (!a || a.system !== state.loggedSystem) return;
+          el('alterFormTitle').textContent = 'Editar Alter';
+          el('editAlterId').value = a.id;
+          el('fName').value = a.name || '';
+          el('fAge').value = a.age ?? 0;
+          el('fGender').value = a.gender || 'Não Binário';
+          el('fPronouns').value = a.pronouns || '';
+          el('fSexuality').value = a.sexuality || '';
+          el('fSystemRole').value = a.systemRole || '';
+          el('fAbo').value = a.abo || '';
+          el('fHasFamily').value = a.hasFamily || 'Não';
+          el('fFamilyNames').value = a.familyNames || '';
+          el('fAppearance').value = a.appearance || '';
+          el('fBio').value = a.bio || '';
+          el('fFavColor').value = a.favColor || '#c8a25a';
+          el('fFavColorHex').textContent = a.favColor || '#c8a25a';
+          el('fPet').value = a.pet || 'Gato';
+          el('fFood').value = a.food || '';
+          el('fSong').value = a.song || '';
+          el('fLoveLang').value = a.loveLang || '';
+          el('fBoundaries').value = a.boundaries || '';
+          el('fPosition').value = a.position || 'Não informar';
+          el('fPositionPrivate').checked = !!a.positionPrivate;
+          state.formPhotos = (a.photos || []).filter(Boolean).slice(0, 3);
+          el('fPhoto1').value = '';
+          el('fPhoto2').value = '';
+          el('fPhoto3').value = '';
+          state.formInterests = [...(a.interests || [])];
+        } else {
+          el('alterFormTitle').textContent = 'Novo Alter';
+          el('editAlterId').value = '';
+          el('fFavColor').value = '#c8a25a';
+          el('fFavColorHex').textContent = '#c8a25a';
+          state.formInterests = ['Amizade'];
+        }
+        renderFormInterestChips();
+        renderFormPhotosPreview();
+        el('alterFormModal').classList.remove('hidden');
+      }
+
+      el('openCreateAlterBtn').addEventListener('click', () => openAlterForm(null));
+      el('closeAlterFormBtn').addEventListener('click', () => el('alterFormModal').classList.add('hidden'));
+
+      el('alterForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = el('editAlterId').value;
+        const urlPhotos = [
+          el('fPhoto1').value.trim(),
+          el('fPhoto2').value.trim(),
+          el('fPhoto3').value.trim()
+        ].filter(Boolean);
+        const photos = [...state.formPhotos, ...urlPhotos].slice(0, 3);
+
+        const payload = {
+          id: editId || ('alt-' + Date.now()),
+          name: el('fName').value.trim(),
+          age: Number(el('fAge').value) || 0,
+          system: state.loggedSystem,
+          gender: el('fGender').value,
+          pronouns: el('fPronouns').value.trim(),
+          sexuality: el('fSexuality').value.trim(),
+          systemRole: el('fSystemRole').value.trim(),
+          abo: el('fAbo').value.trim(),
+          hasFamily: el('fHasFamily').value,
+          familyNames: el('fFamilyNames').value.trim(),
+          appearance: el('fAppearance').value.trim(),
+          bio: el('fBio').value.trim(),
+          favColor: el('fFavColor').value,
+          pet: el('fPet').value,
+          food: el('fFood').value.trim(),
+          song: el('fSong').value.trim(),
+          loveLang: el('fLoveLang').value.trim(),
+          boundaries: el('fBoundaries').value.trim(),
+          position: el('fPosition').value,
+          positionPrivate: el('fPositionPrivate').checked,
+          interests: [...state.formInterests],
+          photos: photos
+        };
+
+        if (editId) {
+          const idx = data.alters.findIndex(a => a.id === editId);
+          if (idx !== -1) data.alters[idx] = payload;
+          showToast('Alter atualizado!');
+        } else {
+          data.alters.push(payload);
+          if (!state.frontingId) state.frontingId = payload.id;
+          showToast('Alter criado!');
+        }
+        saveData();
+        el('alterFormModal').classList.add('hidden');
+        renderAll();
+      });
+
+      function deleteAlter(id) {
+        const mine = getMyAlters();
+        if (mine.length <= 1) {
+          showToast('Mantenha pelo menos 1 alter no sistema.');
+          return;
+        }
+        data.alters = data.alters.filter(a => a.id !== id);
+        if (state.frontingId === id) {
+          const remaining = getMyAlters();
+          state.frontingId = remaining.length ? remaining[0].id : null;
+        }
+        saveData();
+        renderAll();
+        showToast('Alter removido.');
+      }
+
+      // Alterar PIN
+      el('savePinBtn').addEventListener('click', () => {
+        const next = el('newSystemPinInput').value.trim();
+        if (next.length < 3) {
+          showToast('Use pelo menos 3 caracteres.');
+          return;
+        }
+        data.pins[state.loggedSystem] = next;
+        saveData();
+        el('newSystemPinInput').value = '';
+        showToast('PIN de ' + state.loggedSystem + ' atualizado!');
+      });
+    })();
+  </script>
+</body>
+</html>
