@@ -144,7 +144,7 @@
     .field-label .req { color: var(--green-bright); margin-left: 2px; }
     .field-hint { font-size: 10px; color: var(--text-muted); }
 
-    input[type="text"], input[type="password"], input[type="number"], input[type="url"], input[type="email"], select, textarea {
+    input[type="text"], input[type="password"], input[type="number"], input[type="url"], input[type="email"], input[type="date"], select, textarea {
       width: 100%;
       background: var(--bg-input);
       border: 1px solid var(--green-sage);
@@ -244,7 +244,7 @@
     .bottom-nav {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
       width: 100%; max-width: 480px; background: var(--bg-void); border-top: 2px solid var(--green-main);
-      padding: 6px 8px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; z-index: 40;
+      padding: 6px 8px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; z-index: 40;
     }
     .nav-btn {
       min-width: 0; letter-spacing: 0 !important;
@@ -351,6 +351,12 @@
     .digitando i{animation:blinkDots 1.2s infinite;font-style:normal}
     .digitando i:nth-child(2){animation-delay:.2s}
     .digitando i:nth-child(3){animation-delay:.4s}
+    .humor-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 14px;font-size:10px;color:var(--green-main);border-bottom:1px solid var(--green-border)}
+    .humor-bar select{width:auto;padding:4px;font-size:10px}
+    .nao-lida{display:inline-block;width:9px;height:9px;background:var(--green-bright);border-radius:50%!important;margin-left:6px}
+    .nav-btn{flex-direction:column;gap:2px;font-size:9px!important;padding:8px 1px!important}
+    .post{border:1px solid var(--green-sage);background:var(--bg-panel);padding:12px;display:flex;flex-direction:column;gap:8px}
+    .post p{margin:0;white-space:pre-wrap;word-break:break-word}
   </style>
 </head>
 <body>
@@ -452,6 +458,15 @@
         <div id="libraryList" style="display:flex; flex-direction:column; gap:10px;"></div>
       </section>
 
+      <section id="tab-mural" class="tab-panel hidden">
+        <div class="section-head"><h2 class="section-title">🕊️ POMBAL</h2></div>
+        <form id="postForm" class="pin-box">
+          <textarea id="postText" maxlength="280" placeholder="No que você está pensando?"></textarea>
+          <button type="submit" class="btn btn-primary btn-sm">PUBLICAR</button>
+        </form>
+        <div id="feed" style="display:flex;flex-direction:column;gap:10px"></div>
+      </section>
+
       <section id="tab-settings" class="tab-panel hidden">
         <div class="section-head"><h2 class="section-title">AJUSTES</h2></div>
         <div class="pin-box">
@@ -468,6 +483,8 @@
           <span id="backupStatus" class="field-hint"></span>
         </div>
         <div class="pin-box">
+          <div class="field-label">SOM DE NOVA MENSAGEM</div>
+          <button type="button" id="btnSom" class="btn btn-sm">SOM: DESLIGADO</button>
           <div class="field-label">CONTA</div>
           <span id="contaEmail" class="field-hint"></span>
           <input id="senhaAtual" type="password" placeholder="Senha atual (obrigatória)" autocomplete="current-password" />
@@ -485,6 +502,7 @@
       <button type="button" data-tab="matches" class="nav-btn">
         &#9829; MATCHES <span id="matchesBadge" class="nav-badge hidden">0</span>
       </button>
+      <button type="button" data-tab="mural" class="nav-btn">🕊️ POMBAL</button>
       <button type="button" data-tab="library" class="nav-btn">&#9638; BIBLIOTECA</button>
       <button type="button" data-tab="settings" class="nav-btn">&#9881;&#65038; AJUSTES</button>
     </nav>
@@ -564,6 +582,7 @@
               <div class="field-group"><label for="fName" class="field-label">Nome <span class="req">*</span></label><input id="fName" type="text" /></div>
               <div class="field-group"><label for="fAge" class="field-label">Idade <span class="req">*</span></label><input id="fAge" type="number" min="0" /></div>
             </div>
+            <div class="field-group"><label for="fNiver" class="field-label">Aniversário (opcional)</label><input id="fNiver" type="date" /></div>
             <div class="field-group">
               <label for="fGender" class="field-label">Gênero <span class="req">*</span></label>
               <select id="fGender"><option value="">Selecione...</option><option value="Homem">Homem</option><option value="Mulher">Mulher</option><option value="Não Binário">Não Binário</option></select>
@@ -598,6 +617,7 @@
           <div class="form-section-box">
             <h4 class="form-section-title">PREFERÊNCIAS &amp; CONFORTO</h4>
             <div class="field-group"><label for="fSong" class="field-label">Música que te define</label><input id="fSong" type="text" /></div>
+            <div class="field-group"><label for="fSongUrl" class="field-label">Link do Spotify (opcional)</label><input id="fSongUrl" type="url" placeholder="https://open.spotify.com/track/..." /></div>
             <div class="field-group"><label for="fComfort" class="field-label">Conforto imediato</label><textarea id="fComfort"></textarea></div>
             <div class="field-group"><label for="fPetPeeve" class="field-label">Algo que não suportas</label><textarea id="fPetPeeve"></textarea></div>
           </div>
@@ -685,8 +705,12 @@
             <p id="chatHeaderSystem" class="modal-sub">SYS:</p>
           </div>
         </div>
+        <button id="btnDesfazer" type="button" class="btn btn-danger btn-sm" style="margin-left:auto">DESFAZER</button>
         <button id="closeChatModalBtn" type="button" class="btn btn-sm">X</button>
       </div>
+      <div class="humor-bar"><span id="humorOutro"></span><label>Meu humor <select id="meuHumor"><option value="">—</option><option>ESTÁVEL</option><option>CANSADO</option><option>AFK</option><option>MODO NOTURNO</option></select></label></div>
+      <div class="humor-bar"><input id="meuRecado" type="text" maxlength="80" placeholder="Meu recado de saída (ex.: troquei de front)" /></div>
+      <div id="recadoOutro" class="digitando hidden"></div>
       <div id="chatMessagesContainer" class="chat-messages"></div>
       <form id="chatForm" class="chat-form">
         <input id="chatMessageInput" type="text" maxlength="500" placeholder="Digite sua mensagem..." autocomplete="off" />
@@ -989,10 +1013,15 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
       }
       aplicarTema(lerTema());
 
+      const niver = (a) => {
+        const d = new Date(), hoje = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        return a && String(a.niver || '').slice(5) === hoje ? ' 🎂' : '';
+      };
+
       function switchTab(tab) {
         state.activeTab = tab;
         if (tab === 'settings') { $('contaEmail').textContent = firebase.auth().currentUser?.email || ''; renderThemes(); }
-        ['discover', 'matches', 'library', 'settings'].forEach((t) => $(`tab-${t}`).classList.toggle('hidden', t !== tab));
+        ['discover', 'matches', 'mural', 'library', 'settings'].forEach((t) => $(`tab-${t}`).classList.toggle('hidden', t !== tab));
         document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
         renderAll();
       }
@@ -1036,7 +1065,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         const media = photos.length
           ? `<img src="${escapeHtml(photos[state.photoIdx])}" alt="${escapeHtml(a.name)}" />`
           : `<div class="no-photo-dossier"><div class="dossier-avatar">${escapeHtml(a.name.charAt(0).toUpperCase())}</div><div class="dossier-tag">[ NO_PHOTO // DOSSIER ]</div><div class="dossier-snippet">${escapeHtml(a.appearance || a.bio || '')}</div></div>`;
-        c.innerHTML = `<article class="deck-card crt-reveal"><div class="deck-photo-area"><div class="photo-bars">${bars}</div><div id="tapPrevPhoto" class="tap-zone left"></div><div id="tapNextPhoto" class="tap-zone right"></div>${media}</div><div class="deck-footer"><div><h2 class="deck-name">${escapeHtml(a.name)} ${escapeHtml(a.age)}</h2><p class="deck-sys">SYS: ${escapeHtml(a.system)}</p></div><button id="cardVerInfoBtn" type="button" class="btn btn-sm">VER INFO</button></div></article>`;
+        c.innerHTML = `<article class="deck-card crt-reveal"><div class="deck-photo-area"><div class="photo-bars">${bars}</div><div id="tapPrevPhoto" class="tap-zone left"></div><div id="tapNextPhoto" class="tap-zone right"></div>${media}</div><div class="deck-footer"><div><h2 class="deck-name">${escapeHtml(a.name)} ${escapeHtml(a.age)}${niver(a)}</h2><p class="deck-sys">SYS: ${escapeHtml(a.system)}</p></div><button id="cardVerInfoBtn" type="button" class="btn btn-sm">VER INFO</button></div></article>`;
         $('tapPrevPhoto').onclick = () => { if (photos.length > 1) { state.photoIdx = (state.photoIdx - 1 + photos.length) % photos.length; renderDiscover(); } };
         $('tapNextPhoto').onclick = () => { if (photos.length > 1) { state.photoIdx = (state.photoIdx + 1) % photos.length; renderDiscover(); } };
         $('cardVerInfoBtn').onclick = () => openInfoModal(a.id);
@@ -1098,7 +1127,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
           const msgs = data.chats[chatKey(state.frontingId, m.id)] || [];
           const last = msgs.length ? msgs[msgs.length - 1].text : 'Toque em CHAT';
           const thumb = m.photos?.[0] ? `<img src="${escapeHtml(m.photos[0])}" />` : escapeHtml(m.name.charAt(0).toUpperCase());
-          return `<div class="item-card"><div class="item-avatar">${thumb}</div><div class="item-info"><div class="item-name">${escapeHtml(m.name)}, ${escapeHtml(m.age)}</div><div class="item-meta">SYS: ${escapeHtml(m.system)}</div><div class="item-last">${escapeHtml(last)}</div></div><div class="item-actions"><button type="button" class="btn btn-primary btn-sm open-chat-btn" data-id="${escapeHtml(m.id)}">CHAT</button><button type="button" class="btn btn-sm open-info-btn" data-id="${escapeHtml(m.id)}">INFO</button></div></div>`;
+          return `<div class="item-card"><div class="item-avatar">${thumb}</div><div class="item-info"><div class="item-name">${escapeHtml(m.name)}, ${escapeHtml(m.age)}${niver(m)}</div><div class="item-meta">SYS: ${escapeHtml(m.system)}</div><div class="item-last">${escapeHtml(last)}</div></div><div class="item-actions"><button type="button" class="btn btn-primary btn-sm open-chat-btn" data-id="${escapeHtml(m.id)}">CHAT</button><button type="button" class="btn btn-sm open-info-btn" data-id="${escapeHtml(m.id)}">INFO</button></div></div>`;
         }).join('');
         list.querySelectorAll('.open-chat-btn').forEach((b) => b.onclick = () => openChatModal(b.dataset.id));
         list.querySelectorAll('.open-info-btn').forEach((b) => b.onclick = () => openInfoModal(b.dataset.id));
@@ -1107,7 +1136,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
       function openChatModal(peerId) {
         const peer = getAlter(peerId); if (!peer || !state.frontingId) return;
         state.activeChatPeerId = peerId;
-        $('chatHeaderName').textContent = peer.name; $('chatHeaderSystem').textContent = 'SYS: ' + peer.system;
+        $('chatHeaderName').textContent = peer.name + niver(peer); $('chatHeaderSystem').textContent = 'SYS: ' + peer.system;
         $('chatHeaderAvatar').innerHTML = peer.photos?.[0] ? `<img src="${escapeHtml(peer.photos[0])}" />` : escapeHtml(peer.name.charAt(0).toUpperCase());
         renderChatMessages(); $('chatModal').classList.remove('hidden'); $('chatMessageInput').focus();
       }
@@ -1126,6 +1155,14 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         $('closeMatchModalBtn').onclick = () => $('matchModal').classList.add('hidden');
         $('matchOpenChatBtn').onclick = () => { $('matchModal').classList.add('hidden'); if (state.lastMatchedPeerId) openChatModal(state.lastMatchedPeerId); };
         $('closeChatModalBtn').onclick = () => { $('chatModal').classList.add('hidden'); state.activeChatPeerId = null; };
+        $('btnDesfazer').onclick = () => {
+          const peer = state.activeChatPeerId;
+          if (!peer || !state.frontingId || !confirm('Desfazer este match? A conversa sai da sua lista.')) return;
+          (data.swipes[state.frontingId] = data.swipes[state.frontingId] || {})[peer] = 'pass';
+          Storage.save(data);
+          $('chatModal').classList.add('hidden'); state.activeChatPeerId = null;
+          renderAll(); UI.toast('MATCH DESFEITO');
+        };
         $('chatForm').onsubmit = (e) => {
           e.preventDefault();
           const text = $('chatMessageInput').value.trim();
@@ -1141,7 +1178,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
       function openInfoModal(id) {
         const a = getAlter(id); if (!a) return;
         state.activeInfoId = id; state.activeInfoTab = 'sobre';
-        $('infoModalTitle').textContent = `${a.name}, ${a.age}`; $('infoModalSystem').textContent = 'SYS: ' + a.system;
+        $('infoModalTitle').textContent = `${a.name}, ${a.age}${niver(a)}`; $('infoModalSystem').textContent = 'SYS: ' + a.system;
         renderInfoModal(); $('infoModal').classList.remove('hidden');
       }
 
@@ -1156,9 +1193,11 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         const body = $('infoModalBody');
         if (state.activeInfoTab === 'sobre') {
           const photos = (a.photos || []).filter(Boolean).slice(0, 2);
-          body.innerHTML = `${photos.length ? `<div class="photos-grid">${photos.map((p) => `<div class="photo-preview-item"><img src="${escapeHtml(p)}" /></div>`).join('')}</div>` : ''}<div class="grid-2">${infoBlock('Nome', a.name)}${infoBlock('Idade', a.age)}${infoBlock('Gênero', a.gender)}${infoBlock('Pronomes', a.pronouns)}</div>${infoBlock('Sexualidade', a.sexuality)}${infoBlock('Role no sistema', a.systemRole)}${infoBlock('Symptom holder', a.symptomHolder)}${infoBlock('Família', a.familyNames || a.hasFamily)}${infoBlock('Bio', a.bio)}${infoBlock('Aparência', a.appearance)}`;
+          body.innerHTML = `${photos.length ? `<div class="photos-grid">${photos.map((p) => `<div class="photo-preview-item"><img src="${escapeHtml(p)}" /></div>`).join('')}</div>` : ''}<div class="grid-2">${infoBlock('Nome', a.name)}${infoBlock('Idade', a.age)}${infoBlock('Gênero', a.gender)}${infoBlock('Pronomes', a.pronouns)}${infoBlock('Aniversário', a.niver ? a.niver.slice(5).split('-').reverse().join('/') : '')}</div>${infoBlock('Sexualidade', a.sexuality)}${infoBlock('Role no sistema', a.systemRole)}${infoBlock('Symptom holder', a.symptomHolder)}${infoBlock('Família', a.familyNames || a.hasFamily)}${infoBlock('Bio', a.bio)}${infoBlock('Aparência', a.appearance)}`;
         } else if (state.activeInfoTab === 'favs') {
           body.innerHTML = `${infoBlock('Cor', a.favColor)}${infoBlock('Pet', a.pet)}${infoBlock('Música', a.song)}${infoBlock('Conforto', a.comfort)}${infoBlock('Não suporta', a.petPeeve)}`;
+          const sp = String(a.songUrl || '').match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist)\/([A-Za-z0-9]+)/);
+          if (sp) body.insertAdjacentHTML('afterbegin', `<iframe src="https://open.spotify.com/embed/${sp[1]}/${sp[2]}" width="100%" height="152" style="border:0;flex-shrink:0" allow="encrypted-media" loading="lazy" title="Spotify"></iframe>`);
         } else if (state.activeInfoTab === 'relacoes') {
           body.innerHTML = `${infoBlock('Interesses', (a.interests || []).join(', '))}${infoBlock('Mono/N-mono', a.monoType)}${infoBlock('Limites', a.boundaries)}${infoBlock('Conversa', a.commPref)}${infoBlock('Afeto', a.loveLang)}${infoBlock('Relações insys', a.insysDesc || a.hasInsys)}${infoBlock('Formato', a.openType)}`;
         } else if (state.activeInfoTab === 'abo') {
@@ -1216,7 +1255,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
           $('fPronouns').value = a.pronouns || ''; $('fSexuality').value = a.sexuality || ''; $('fSystemRole').value = a.systemRole || '';
           $('fSymptomHolder').value = a.symptomHolder || ''; $('fHasFamily').value = a.hasFamily || 'Não'; $('fFamilyNames').value = a.familyNames || '';
           $('fBio').value = a.bio || ''; $('fAppearance').value = a.appearance || ''; $('fFavColor').value = a.favColor || '#93ba94';
-          $('fFavColorHex').textContent = a.favColor || '#93ba94'; $('fPet').value = a.pet || 'Gato'; $('fSong').value = a.song || '';
+          $('fFavColorHex').textContent = a.favColor || '#93ba94'; $('fPet').value = a.pet || 'Gato'; $('fSong').value = a.song || ''; $('fSongUrl').value = a.songUrl || ''; $('fNiver').value = a.niver || '';
           $('fComfort').value = a.comfort || ''; $('fPetPeeve').value = a.petPeeve || ''; $('fCommPref').value = a.commPref || 'Texto';
           $('fLoveLang').value = a.loveLang || 'Tempo de qualidade'; $('fHasInsys').value = a.hasInsys || 'Não'; $('fInsysDesc').value = a.insysDesc || '';
           $('fBoundaries').value = a.boundaries || ''; $('fPrivatePublic').checked = !!a.privatePublic; $('fAftercare').value = a.aftercare || '';
@@ -1246,7 +1285,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
           pronouns: $('fPronouns').value.trim(), sexuality: $('fSexuality').value.trim(), systemRole: $('fSystemRole').value.trim(),
           symptomHolder: $('fSymptomHolder').value.trim(), hasFamily: $('fHasFamily').value, familyNames: $('fFamilyNames').value.trim(),
           bio: $('fBio').value.trim(), appearance: $('fAppearance').value.trim(), favColor: $('fFavColor').value, pet: $('fPet').value,
-          song: $('fSong').value.trim(), comfort: $('fComfort').value.trim(), petPeeve: $('fPetPeeve').value.trim(),
+          song: $('fSong').value.trim(), songUrl: $('fSongUrl').value.trim(), niver: $('fNiver').value, comfort: $('fComfort').value.trim(), petPeeve: $('fPetPeeve').value.trim(),
           commPref: $('fCommPref').value, loveLang: $('fLoveLang').value, hasInsys: $('fHasInsys').value, insysDesc: $('fInsysDesc').value.trim(),
           monoType: state.form.monoType, openType: state.form.openType, interests: [...state.form.interests], boundaries: $('fBoundaries').value.trim(),
           aboRole: state.form.aboRole, aboHeat: state.form.aboHeat, privatePublic: $('fPrivatePublic').checked,
@@ -1399,6 +1438,74 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
   }
   new MutationObserver(estrelas).observe($('chatMessagesContainer'), { childList: true });
 
+  const v0 = (d) => d.data();
+  function criarChat() {
+    const [alterA, alterB] = chave.split('__');
+    const dono = (id) => window.CEL.data.alters.find((a) => a.id === id)?.ownerUid;
+    firebase.firestore().doc('chats/' + chave).set({ alterA, alterB, uids: [dono(alterA), dono(alterB)] }).catch(() => {});
+  }
+  const paraChats = (dados) => {
+    const { state, data } = window.CEL;
+    const chats = new Set(Object.keys(data.chats).filter((k) => k.split('__').includes(state.frontingId)));
+    if (chave) chats.add(chave);
+    chats.forEach((k) => firebase.firestore().doc(`chats/${k}/status/${eu()}`).set(dados, { merge: true }).catch(() => {}));
+  };
+  $('meuRecado').addEventListener('change', (e) => paraChats({ recado: e.target.value.trim() }));
+  $('meuHumor').addEventListener('change', (e) => paraChats({ humor: e.target.value }));
+
+  // não lidas e som
+  const lidos = {}, ouvindo = {}, vistas = new Set(), inicio = Date.now();
+  let audio = null;
+  const somLigado = () => { try { return localStorage.getItem('celestials_som') === '1'; } catch (_) { return false; } };
+  function bip() {
+    if (!somLigado()) return;
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = 'square'; o.frequency.value = 880; g.gain.value = 0.04;
+    o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.12);
+  }
+  const rotulo = () => { $('btnSom').textContent = 'SOM: ' + (somLigado() ? 'LIGADO' : 'DESLIGADO'); };
+  $('btnSom').addEventListener('click', () => {
+    try { localStorage.setItem('celestials_som', somLigado() ? '0' : '1'); } catch (_) {}
+    rotulo(); bip();
+  });
+  rotulo();
+  document.addEventListener('click', () => { if (somLigado()) audio?.resume(); });
+
+  setInterval(() => {
+    if (!eu()) return;
+    const { state, data } = window.CEL;
+    const meus = data.alters.filter((a) => a.system === state.loggedSystem).map((a) => a.id);
+    let tocar = false;
+    Object.entries(data.chats).forEach(([k, lista]) => {
+      if (!ouvindo[k]) ouvindo[k] = firebase.firestore().doc(`chats/${k}/status/${eu()}`)
+        .onSnapshot((d) => { lidos[k] = d.data()?.lido || 0; }, () => { delete ouvindo[k]; });
+      lista.forEach((m) => {
+        const id = k + m.ts + m.senderId;
+        if (vistas.has(id)) return;
+        vistas.add(id);
+        if (m.ts > inicio && !meus.includes(m.senderId)) tocar = true;
+      });
+    });
+    if (tocar) bip();
+    let algum = false;
+    $('matchesList').querySelectorAll('.open-chat-btn').forEach((b) => {
+      const k = [state.frontingId, b.dataset.id].sort().join('__');
+      const ultima = (data.chats[k] || []).filter((m) => m.senderId === b.dataset.id).pop();
+      const nova = !!ultima && lidos[k] !== undefined && ultima.ts > lidos[k];
+      algum = algum || nova;
+      const nome = b.closest('.item-card').querySelector('.item-name');
+      const ponto = nome.querySelector('.nao-lida');
+      if (nova && !ponto) nome.insertAdjacentHTML('beforeend', '<span class="nao-lida" title="Não lida"></span>');
+      if (!nova && ponto) ponto.remove();
+    });
+    const aba = document.querySelector('.nav-btn[data-tab="matches"]');
+    const marca = aba.querySelector('.nao-lida');
+    if (algum && !marca) aba.insertAdjacentHTML('beforeend', '<span class="nao-lida"></span>');
+    if (!algum && marca) marca.remove();
+  }, 1000);
+
   setInterval(() => {
     const s = window.CEL?.state;
     const aberto = s && !$('chatModal').classList.contains('hidden') && s.activeChatPeerId;
@@ -1406,12 +1513,22 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
     if (nova !== chave) {
       if (parar) parar();
       chave = nova; parar = null; outroLido = 0; digitouEm = 0; ultimoSinal = null; meuLido = 0;
+      $('humorOutro').textContent = ''; $('meuHumor').value = ''; $('meuRecado').value = '';
+      $('recadoOutro').textContent = ''; $('recadoOutro').classList.add('hidden');
+      if (chave && !mensagens().length) criarChat();
     }
-    if (chave && !parar && eu() && mensagens().length) {
+    if (chave && !parar && eu()) {
       parar = firebase.firestore().collection(`chats/${chave}/status`).onSnapshot((q) => {
         q.forEach((d) => {
-          if (d.id === eu()) return;
+          if (d.id === eu()) {
+            $('meuHumor').value = v0(d).humor || '';
+            if (document.activeElement !== $('meuRecado')) $('meuRecado').value = v0(d).recado || '';
+            return;
+          }
           const v = d.data();
+          $('recadoOutro').textContent = v.recado ? 'RECADO: ' + v.recado : '';
+          $('recadoOutro').classList.toggle('hidden', !v.recado);
+          $('humorOutro').textContent = v.humor ? 'HUMOR: ' + v.humor : '';
           outroLido = v.lido || 0;
           if (ultimoSinal !== null && v.digitando !== ultimoSinal) digitouEm = v.digitando ? Date.now() : 0;
           ultimoSinal = v.digitando || 0;
@@ -1432,6 +1549,79 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
   });
   $('chatForm').addEventListener('submit', () => { meuEnvio = 0; gravar({ digitando: 0 }); });
 })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+  </script>
+  <script>
+  (function () {
+    const $ = (id) => document.getElementById(id);
+    const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+    let parar = null, posts = [], marca = '';
+    const eu = () => firebase.apps.length && firebase.auth().currentUser?.uid;
+    const col = () => firebase.firestore().collection('posts');
+    const alter = (id) => window.CEL.data.alters.find((a) => a.id === id);
+    const matches = (id) => {
+      const sw = window.CEL.data.swipes;
+      return window.CEL.data.alters.filter((a) => sw[id]?.[a.id] === 'like' && sw[a.id]?.[id] === 'like' && ehMenor(a) === ehMenor(alter(id)));
+    };
+    const publico = (id) => [...new Set([eu(), ...matches(id).map((a) => a.ownerUid)])].sort();
+
+    function desenhar() {
+      const meu = window.CEL.state.frontingId;
+      const ids = [meu, ...matches(meu).map((a) => a.id)];
+      const lista = posts.filter((p) => ids.includes(p.alter) && alter(p.alter));
+      $('feed').innerHTML = lista.map((p) => `<article class="post" data-id="${esc(p.id)}">
+        <div class="item-meta">${esc(alter(p.alter).name)} // ${esc(alter(p.alter).system)} • ${new Date(p.ts).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</div>
+        <p>${esc(p.text)}</p>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn btn-sm ${p.likes.includes(meu) ? 'btn-primary' : ''}" data-acao="like">&#9829; ${p.likes.length}</button>
+          ${p.ownerUid === eu() ? '<button type="button" class="btn btn-danger btn-sm" data-acao="apagar">APAGAR</button>' : ''}
+        </div></article>`).join('') || '<div class="empty-box">Nada por aqui ainda.</div>';
+    }
+
+    $('feed').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-acao]');
+      if (!b) return;
+      const p = posts.find((x) => x.id === b.closest('.post').dataset.id);
+      const meu = window.CEL.state.frontingId;
+      if (b.dataset.acao === 'apagar') {
+        if (confirm('Apagar este post?')) col().doc(p.id).delete();
+      } else {
+        const F = firebase.firestore.FieldValue;
+        col().doc(p.id).update({ likes: p.likes.includes(meu) ? F.arrayRemove(meu) : F.arrayUnion(meu) });
+      }
+    });
+
+    $('postForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = $('postText').value.trim(), meu = window.CEL.state.frontingId;
+      if (!text || !meu || !eu()) return;
+      const ts = Date.now();
+      // id invertido: os mais novos vêm primeiro, sem precisar criar índice
+      col().doc((1e13 - ts) + '_' + meu).set({ alter: meu, ownerUid: eu(), text, ts, uids: publico(meu), likes: [] })
+        .catch((err) => { console.warn(err); alert('Não foi possível publicar.'); $('postText').value = text; });
+      $('postText').value = '';
+    });
+
+    setInterval(() => {
+      if (!eu() || $('tab-mural').classList.contains('hidden')) return;
+      if (!parar) parar = col().where('uids', 'array-contains', eu()).limit(50).onSnapshot((q) => {
+        posts = q.docs.map((d) => ({ id: d.id, ...d.data() }));
+        marca = '';
+      }, (err) => { console.warn(err); parar = null; });
+      const meu = window.CEL.state.frontingId;
+      const nova = JSON.stringify([meu, posts, matches(meu).map((a) => a.id)]);
+      if (nova === marca) return;
+      marca = nova;
+      desenhar();
+      // quem deu match depois passa a ver os posts antigos
+      posts.filter((p) => p.ownerUid === eu() && alter(p.alter)).forEach((p) => {
+        const uids = publico(p.alter);
+        if (JSON.stringify(uids) !== JSON.stringify(p.uids)) col().doc(p.id).update({ uids }).catch(() => {});
+      });
+    }, 1000);
+  })();
   </script>
 </body>
 </html>
