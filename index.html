@@ -1175,12 +1175,6 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
           }
           e.target.value = ''; renderFormPhotosPreview();
         };
-        $('savePinBtn').onclick = () => {
-          const next = $('newSystemPinInput').value.trim();
-          if (next.length < 3) { UI.toast('Mínimo 3 dígitos.'); return; }
-          data.pins[state.loggedSystem] = next; Storage.save(data); $('newSystemPinInput').value = ''; UI.toast('PIN ATUALIZADO');
-        };
-      }
 
       Nuvem.iniciar(firebaseConfig, data, () => {
   if (!state.loggedSystem) return;
