@@ -1145,6 +1145,8 @@
           $('fLoveLang').value = a.loveLang || 'Tempo de qualidade'; $('fHasInsys').value = a.hasInsys || 'Não'; $('fInsysDesc').value = a.insysDesc || '';
           $('fBoundaries').value = a.boundaries || ''; $('fPrivatePublic').checked = !!a.privatePublic; $('fAftercare').value = a.aftercare || '';
           state.form.photos = (a.photos || []).filter(Boolean).slice(0, 2);
+          $('fPhotoUrl1').value = state.form.photos[0] || '';
+          $('fPhotoUrl2').value = state.form.photos[1] || '';
           state.form.monoType = a.monoType || ''; state.form.openType = a.openType || '';
           state.form.interests = [...(a.interests || [])]; state.form.aboRole = a.aboRole || 'Beta'; state.form.aboHeat = a.aboHeat || 'Não';
           state.form.peaceCoffin = [...(a.peaceCoffin || [])]; state.form.position = a.position || 'Flex'; state.form.vanillaBdsm = a.vanillaBdsm || 'Vanilla'; state.form.bdsmRole = a.bdsmRole || 'Nenhum';
@@ -1174,7 +1176,7 @@
           aboRole: state.form.aboRole, aboHeat: state.form.aboHeat, privatePublic: $('fPrivatePublic').checked,
           peaceCoffin: [...state.form.peaceCoffin], position: state.form.position, vanillaBdsm: state.form.vanillaBdsm,
           bdsmRole: state.form.vanillaBdsm === 'BDSM' ? state.form.bdsmRole : 'Nenhum', aftercare: $('fAftercare').value.trim(),
-          photos: [...state.form.photos, ...urls].slice(0, 2)
+          photos: urls
         };
         if (editId) { const i = data.alters.findIndex((a) => a.id === editId); if (i !== -1) data.alters[i] = payload; }
         else { data.alters.push(payload); if (!state.frontingId) state.frontingId = payload.id; }
