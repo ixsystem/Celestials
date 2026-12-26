@@ -806,9 +806,23 @@
           }
         },
         save(payload) {
-          payload.updatedAt = Date.now();
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch (_) {}
-          Cloud.push(payload);
+  const MAX_CHAT_MESSAGES = 100;
+
+  function trimChats(chatsObj) {
+    if (!chatsObj || typeof chatsObj !== 'object') return {};
+    for (const key of Object.keys(chatsObj)) {
+      const list = chatsObj[key];
+      if (Array.isArray(list) && list.length > MAX_CHAT_MESSAGES) {
+        chatsObj[key] = list.slice(-MAX_CHAT_MESSAGES);
+      }
+    }
+    return chatsObj;
+  }
+
+  payload.updatedAt = Date.now();
+  payload.chats = trimChats(payload.chats || {});
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch (_) {}
+  Cloud.push(payload);
         }
       };
 
