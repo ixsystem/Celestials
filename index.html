@@ -1200,6 +1200,68 @@
       initFilters();
       initChatAndMatches();
       initLibraryAndModals();
+            // Backup JSON (compatível com celestials_crt_v2 + Firestore)
+      const btnExportJson = $('btnExportJson');
+      const btnImportJson = $('btnImportJson');
+      const inputImportJson = $('inputImportJson');
+      const setBackupStatus = (msg) => { if ($('backupStatus')) $('backupStatus').textContent = msg; };
+
+      if (btnExportJson && btnImportJson && inputImportJson) {
+        btnExportJson.onclick = () => {
+          const snap = {
+            updatedAt: Date.now(),
+            pins: data.pins || {},
+            alters: data.alters || [],
+            swipes: data.swipes || {},
+            chats: data.chats || {}
+          };
+          const date = new Date().toISOString().slice(0, 10);
+          const blob = new Blob([JSON.stringify(snap, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `celestials-backup-${date}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          setBackupStatus(`Backup exportado (${date}).`);
+          UI.toast('BACKUP EXPORTADO');
+        };
+
+        btnImportJson.onclick = () => inputImportJson.click();
+
+        inputImportJson.onchange = async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const ok = confirm('Importar este JSON vai sobrescrever alters, matches, chats e PINs atuais. Continuar?');
+          if (!ok) { inputImportJson.value = ''; return; }
+
+          try {
+            const parsed = JSON.parse(await file.text());
+            if (!parsed || !Array.isArray(parsed.alters)) {
+              throw new Error('JSON inválido: falta "alters".');
+            }
+            data.pins = parsed.pins && typeof parsed.pins === 'object' ? parsed.pins : data.pins;
+            data.alters = parsed.alters;
+            data.swipes = parsed.swipes && typeof parsed.swipes === 'object' ? parsed.swipes : {};
+            data.chats = parsed.chats && typeof parsed.chats === 'object' ? parsed.chats : {};
+
+            const mine = getMyAlters();
+            state.frontingId = mine.length ? mine[0].id : null;
+
+            Storage.save(data);
+            renderAll();
+            setBackupStatus('Backup importado e sincronizado.');
+            UI.toast('BACKUP IMPORTADO');
+          } catch (err) {
+            setBackupStatus(`Erro: ${err.message}`);
+            UI.toast('JSON INVÁLIDO');
+          } finally {
+            inputImportJson.value = '';
+          }
+        };
+      }
     })();
   </script>
 </body>
