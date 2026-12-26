@@ -809,19 +809,8 @@
       const list = chatsObj[key];
       if (Array.isArray(list) && list.length > MAX_CHAT_MESSAGES) {
         chatsObj[key] = list.slice(-MAX_CHAT_MESSAGES);
-      }
-    }
-    return chatsObj;
-  }
-
-  payload.updatedAt = Date.now();
-  payload.chats = trimChats(payload.chats || {});
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch (_) {}
-  Cloud.push(payload);
-        }
-      };
-
-      const data = Storage.load();
+const data = { pins: {}, alters: [], swipes: {}, chats: {} };
+const Storage = { save: (d) => Nuvem.salvar(d) };
       const state = {
         loggedSystem: null, frontingId: null, activeTab: 'discover', photoIdx: 0,
         activeInfoId: null, activeInfoTab: 'sobre', activeFormTab: 'sobre',
