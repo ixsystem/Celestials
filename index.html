@@ -868,34 +868,24 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
       };
 
       function initAuth() {
-        $('loginForm').addEventListener('submit', (e) => {
+        $('loginForm').addEventListener('submit', async (e) => {
           e.preventDefault();
-          const sys = $('loginSystemSelect').value;
-          const pin = $('loginPinInput').value.trim();
-          if (pin !== data.pins[sys]) {
-            $('loginError').textContent = 'PIN incorreto para ' + sys + '.';
-            $('loginError').classList.remove('hidden');
-            return;
-          }
-          $('loginError').classList.add('hidden');
-          UI.withLoader('AUTENTICANDO ' + sys + '...', () => {
+          try {
+            const sys = await Nuvem.entrar($('loginEmail').value.trim(), $('loginPinInput').value);
             state.loggedSystem = sys;
-            const mine = getMyAlters();
-            state.frontingId = mine.length ? mine[0].id : null;
+            $('loginError').classList.add('hidden');
             $('loginScreen').classList.add('hidden');
             $('appShell').classList.remove('hidden');
             $('loggedSystemBadge').textContent = 'SYS: ' + sys.toUpperCase();
             $('librarySystemName').textContent = sys;
-            $('pinSystemLabel').textContent = sys;
             $('loginPinInput').value = '';
             switchTab('discover');
-            renderAll();
-          });
-        });
-        $('logoutBtn').addEventListener('click', () => {
-          state.loggedSystem = null; state.frontingId = null;
-          $('appShell').classList.add('hidden'); $('loginScreen').classList.remove('hidden');
-        });
+          } catch (err) {
+            $('loginError').textContent = 'E-mail ou senha incorretos.';
+            $('loginError').classList.remove('hidden');
+          }
+});
+        $('logoutBtn').addEventListener('click', () => location.reload());
         $('frontingSelect').addEventListener('change', (e) => { state.frontingId = e.target.value; state.photoIdx = 0; renderAll(); });
         document.querySelectorAll('.nav-btn').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
       }
