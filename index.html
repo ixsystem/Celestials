@@ -443,20 +443,22 @@
       <section id="tab-library" class="tab-panel hidden">
         <div class="section-head">
           <div>
-            <h2 class="section-title">BIBLIOTECA</h2>
-            <div id="celestialsBackupBar" class="form-section-box" style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-              <button type="button" id="btnExportJson" class="btn btn-sm">EXPORTAR JSON</button>
-              <button type="button" id="btnImportJson" class="btn btn-sm">IMPORTAR JSON</button>
-              <input type="file" id="inputImportJson" accept=".json,application/json" class="hidden" />
-              <span id="backupStatus" class="field-hint"></span>
-            </div>
-
+            <h2 class="section-title">BIBLIOTECA</h2
             <p class="section-sub">Somente alters de <strong id="librarySystemName">...</strong></p>
           </div>
           <button id="openCreateAlterBtn" type="button" class="btn btn-primary btn-sm">+ NOVO PERFIL</button>
         </div>
         <div id="libraryList" style="display:flex; flex-direction:column; gap:10px;"></div>
         <div class="pin-box">
+                  <div id="celestialsBackupBar" class="pin-box">
+          <div class="field-label">BACKUP DO SISTEMA (JSON)</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button type="button" id="btnExportJson" class="btn btn-sm">EXPORTAR JSON</button>
+            <button type="button" id="btnImportJson" class="btn btn-sm">IMPORTAR JSON</button>
+            <input type="file" id="inputImportJson" accept=".json,application/json" class="hidden" />
+          </div>
+          <span id="backupStatus" class="field-hint"></span>
+        </div>
           <div class="field-label">ALTERAR PIN DE <span id="pinSystemLabel"></span></div>
           <div style="display:flex; gap:8px;">
             <input id="newSystemPinInput" type="password" inputmode="numeric" placeholder="Novo PIN (mín. 3 dígitos)" />
