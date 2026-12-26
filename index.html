@@ -8,9 +8,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=VT323&display=swap" rel="stylesheet" />
   <style>
-    /* =====================================================================
-       1. DESIGN TOKENS — 100% PRETO & VERDE FÓSFORO CRT (ZERO AZUL)
-       ===================================================================== */
     :root {
       --bg-void: #050805;
       --bg-panel: #09100a;
@@ -30,14 +27,8 @@
 
       --font-mono: 'Space Mono', 'Courier New', Courier, monospace;
       --font-pixel: 'VT323', 'Courier New', Courier, monospace;
-
-      --border-thin: 1px solid var(--green-sage);
-      --border-strong: 2px solid var(--green-main);
     }
 
-    /* =====================================================================
-       2. RESET, BASE E TEXTURA CRT / SCANLINES
-       ===================================================================== */
     *, *::before, *::after {
       box-sizing: border-box;
       border-radius: 0px;
@@ -56,7 +47,6 @@
       overflow-x: hidden;
     }
 
-    /* Scanlines CRT sutis sem atrapalhar leitura/toque */
     body::before {
       content: "";
       position: fixed;
@@ -80,31 +70,19 @@
       clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
     }
 
-    /* Scrollbar retrô */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: var(--bg-void); }
     ::-webkit-scrollbar-thumb { background: var(--green-sage); }
     ::-webkit-scrollbar-thumb:hover { background: var(--green-main); }
 
-    /* =====================================================================
-       3. ANIMAÇÕES CRT & PENTAGRAMA
-       ===================================================================== */
     @keyframes pentagramSpin {
       from { transform: rotate(0deg); }
       to   { transform: rotate(360deg); }
     }
 
     @keyframes crtEnter {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
-        clip-path: inset(0 0 12% 0);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-        clip-path: inset(0 0 0% 0);
-      }
+      from { opacity: 0; transform: translateY(8px); clip-path: inset(0 0 12% 0); }
+      to { opacity: 1; transform: translateY(0); clip-path: inset(0 0 0% 0); }
     }
 
     @keyframes blinkDots {
@@ -125,37 +103,13 @@
       justify-content: center;
     }
 
-    .crt-reveal {
-      animation: crtEnter 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    .crt-glow {
-      text-shadow: 0 0 8px rgba(69, 247, 106, 0.55);
-    }
-
-    .loader-icon {
-      display: inline-block;
-      animation: floatSoft 1.4s ease-in-out infinite;
-    }
-    .loader-dot {
-      display: inline-block;
-      animation: blinkDots 1.2s infinite;
-    }
+    .crt-reveal { animation: crtEnter 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .crt-glow { text-shadow: 0 0 8px rgba(69, 247, 106, 0.55); }
+    .loader-icon { display: inline-block; animation: floatSoft 1.4s ease-in-out infinite; }
+    .loader-dot { display: inline-block; animation: blinkDots 1.2s infinite; }
     .loader-dot:nth-child(2) { animation-delay: 0.2s; }
     .loader-dot:nth-child(3) { animation-delay: 0.4s; }
 
-    @media (prefers-reduced-motion: reduce) {
-      .pentagram-spin,
-      .crt-reveal,
-      .loader-icon,
-      .loader-dot {
-        animation: none !important;
-      }
-    }
-
-    /* =====================================================================
-       4. COMPONENTES REUTILIZÁVEIS (BOTÕES, INPUTS, TAGS, CHIPS)
-       ===================================================================== */
     .btn {
       font-family: var(--font-mono);
       font-size: 11px;
@@ -173,73 +127,20 @@
       color: var(--green-main);
       transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
     }
+    .btn:hover { border-color: var(--green-bright); background: var(--bg-panel-alt); }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--green-main); color: var(--text-ink); border: 1px solid var(--green-bright); }
+    .btn-primary:hover { background: var(--green-bright); color: var(--text-ink); }
+    .btn-danger { background: var(--bg-panel); color: var(--green-dim); border: 1px solid var(--green-sage); }
+    .btn-danger:hover { background: var(--green-sage); color: var(--text-ink); }
+    .btn-sm { padding: 6px 10px; font-size: 10px; }
 
-    .btn:hover {
-      border-color: var(--green-bright);
-      background: var(--bg-panel-alt);
-    }
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--green-main); }
+    .field-label .req { color: var(--green-bright); margin-left: 2px; }
+    .field-hint { font-size: 10px; color: var(--text-muted); }
 
-    .btn:active {
-      transform: translateY(1px);
-    }
-
-    .btn-primary {
-      background: var(--green-main);
-      color: var(--text-ink);
-      border: 1px solid var(--green-bright);
-    }
-
-    .btn-primary:hover {
-      background: var(--green-bright);
-      color: var(--text-ink);
-    }
-
-    .btn-danger {
-      background: var(--bg-panel);
-      color: var(--green-dim);
-      border: 1px solid var(--green-sage);
-    }
-
-    .btn-danger:hover {
-      background: var(--green-sage);
-      color: var(--text-ink);
-    }
-
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 10px;
-    }
-
-    .field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .field-label {
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--green-main);
-    }
-
-    .field-label .req {
-      color: var(--green-bright);
-      margin-left: 2px;
-    }
-
-    .field-hint {
-      font-size: 10px;
-      color: var(--text-muted);
-    }
-
-    input[type="text"],
-    input[type="password"],
-    input[type="number"],
-    input[type="url"],
-    select,
-    textarea {
+    input[type="text"], input[type="password"], input[type="number"], input[type="url"], select, textarea {
       width: 100%;
       background: var(--bg-input);
       border: 1px solid var(--green-sage);
@@ -249,955 +150,215 @@
       padding: 10px 12px;
       outline: none;
     }
+    input:focus, select:focus, textarea:focus { border-color: var(--green-bright); box-shadow: 0 0 0 1px var(--green-glow); }
+    textarea { resize: vertical; min-height: 76px; }
+    input[type="range"] { width: 100%; accent-color: var(--green-main); cursor: pointer; }
 
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--green-bright);
-      box-shadow: 0 0 0 1px var(--green-glow);
-    }
-
-    textarea {
-      resize: vertical;
-      min-height: 76px;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--green-main);
-      cursor: pointer;
-    }
-
-    .chip-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
     .chip {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 7px 11px;
-      border: 1px solid var(--green-sage);
-      background: var(--bg-input);
-      color: var(--text-muted);
-      cursor: pointer;
-      transition: all 120ms ease;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+      padding: 7px 11px; border: 1px solid var(--green-sage);
+      background: var(--bg-input); color: var(--text-muted); cursor: pointer;
     }
-
-    .chip:hover:not(:disabled) {
-      border-color: var(--green-main);
-      color: var(--green-main);
-    }
-
-    .chip.active {
-      background: var(--green-main);
-      color: var(--text-ink);
-      border-color: var(--green-bright);
-    }
-
-    .chip:disabled {
-      opacity: 0.32;
-      cursor: not-allowed;
-      text-decoration: line-through;
-    }
+    .chip.active { background: var(--green-main); color: var(--text-ink); border-color: var(--green-bright); }
+    .chip:disabled { opacity: 0.32; cursor: not-allowed; text-decoration: line-through; }
 
     .status-tag {
-      display: inline-block;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      padding: 2px 6px;
-      border: 1px solid var(--green-sage);
-      color: var(--green-main);
-      background: var(--bg-void);
-      text-transform: uppercase;
+      display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+      padding: 2px 6px; border: 1px solid var(--green-sage); color: var(--green-main);
+      background: var(--bg-void); text-transform: uppercase;
     }
-
-    .status-tag.solid {
-      background: var(--green-main);
-      color: var(--text-ink);
-      border-color: var(--green-bright);
-    }
+    .status-tag.solid { background: var(--green-main); color: var(--text-ink); border-color: var(--green-bright); }
 
     .alert-error {
-      border: 1px solid var(--green-bright);
-      background: rgba(69, 247, 106, 0.12);
-      color: var(--green-bright);
-      padding: 8px 10px;
-      font-size: 11px;
-      font-weight: 700;
+      border: 1px solid var(--green-bright); background: rgba(69, 247, 106, 0.12);
+      color: var(--green-bright); padding: 8px 10px; font-size: 11px; font-weight: 700;
     }
 
-    /* =====================================================================
-       5. LOADING OVERLAY
-       ===================================================================== */
     .loading-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 900;
-      background: rgba(5, 8, 5, 0.92);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      position: fixed; inset: 0; z-index: 900; background: rgba(5, 8, 5, 0.92);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
     }
-
     .loading-box {
-      border: 2px solid var(--green-main);
-      background: var(--bg-panel);
-      padding: 24px 32px;
-      text-align: center;
-      min-width: 240px;
-      box-shadow: 0 0 24px var(--green-glow);
+      border: 2px solid var(--green-main); background: var(--bg-panel);
+      padding: 24px 32px; text-align: center; min-width: 240px; box-shadow: 0 0 24px var(--green-glow);
     }
+    .loading-symbol { font-size: 24px; color: var(--green-bright); margin-bottom: 10px; letter-spacing: 0.15em; }
+    .loading-text { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; }
 
-    .loading-symbol {
-      font-size: 24px;
-      color: var(--green-bright);
-      margin-bottom: 10px;
-      letter-spacing: 0.15em;
-    }
-
-    .loading-text {
-      font-size: 11px;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-    }
-
-    /* =====================================================================
-       6. TELA DE LOGIN (ESTILO TERMINAL CRT / DOSSIÊ)
-       ===================================================================== */
     .login-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 200;
-      background: var(--bg-void);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      position: fixed; inset: 0; z-index: 200; background: var(--bg-void);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
     }
-
     .login-window {
-      width: 100%;
-      max-width: 390px;
-      border: 2px solid var(--green-main);
-      background: var(--bg-panel);
-      box-shadow: 0 0 28px var(--green-glow);
+      width: 100%; max-width: 390px; border: 2px solid var(--green-main);
+      background: var(--bg-panel); box-shadow: 0 0 28px var(--green-glow);
     }
-
     .window-titlebar {
-      background: var(--green-main);
-      color: var(--text-ink);
-      padding: 6px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-weight: 700;
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      background: var(--green-main); color: var(--text-ink); padding: 6px 10px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-weight: 700; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
     }
-
-    .window-controls {
-      display: flex;
-      gap: 4px;
-    }
-
+    .window-controls { display: flex; gap: 4px; }
     .win-ctrl {
-      width: 18px;
-      height: 18px;
-      border: 1px solid var(--text-ink);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 10px;
-      font-weight: 700;
-      line-height: 1;
+      width: 18px; height: 18px; border: 1px solid var(--text-ink);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700;
     }
-
-    .login-body {
-      padding: 22px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
+    .login-body { padding: 22px 20px; display: flex; flex-direction: column; gap: 18px; }
     .login-header {
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      border-bottom: 1px solid var(--green-border);
-      padding-bottom: 16px;
+      text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px;
+      border-bottom: 1px solid var(--green-border); padding-bottom: 16px;
     }
+    .login-emblem { width: 58px; height: 58px; color: var(--green-bright); }
+    .login-title { margin: 0; font-family: var(--font-pixel); font-size: 38px; line-height: 1; letter-spacing: 0.12em; color: var(--green-bright); }
+    .login-subtitle { margin: 0; font-size: 10px; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; }
+    .login-form { display: flex; flex-direction: column; gap: 14px; }
+    .login-footer { border-top: 1px solid var(--green-border); padding-top: 12px; font-size: 10px; color: var(--text-muted); text-align: center; line-height: 1.6; }
+    .login-footer strong { color: var(--green-main); }
 
-    .login-emblem {
-      width: 58px;
-      height: 58px;
-      color: var(--green-bright);
-    }
-
-    .login-title {
-      margin: 0;
-      font-family: var(--font-pixel);
-      font-size: 38px;
-      line-height: 1;
-      letter-spacing: 0.12em;
-      color: var(--green-bright);
-    }
-
-    .login-subtitle {
-      margin: 0;
-      font-size: 10px;
-      color: var(--text-muted);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    .login-form {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .login-footer {
-      border-top: 1px solid var(--green-border);
-      padding-top: 12px;
-      font-size: 10px;
-      color: var(--text-muted);
-      text-align: center;
-      line-height: 1.6;
-    }
-
-    .login-footer strong {
-      color: var(--green-main);
-    }
-
-    /* =====================================================================
-       7. ESTRUTURA PRINCIPAL DO APP (APP SHELL)
-       ===================================================================== */
     .app-shell {
-      width: 100%;
-      max-width: 480px;
-      min-height: 100vh;
-      margin: 0 auto;
-      background: var(--bg-void);
-      border-left: 1px solid var(--green-border);
-      border-right: 1px solid var(--green-border);
-      display: flex;
-      flex-direction: column;
-      position: relative;
+      width: 100%; max-width: 480px; min-height: 100vh; margin: 0 auto;
+      background: var(--bg-void); border-left: 1px solid var(--green-border); border-right: 1px solid var(--green-border);
+      display: flex; flex-direction: column; position: relative;
     }
-
-    /* Top bar limpa: STATUS + FRENTE + FILTROS + SAIR */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: var(--bg-void);
-      border-bottom: 2px solid var(--green-main);
-    }
-
+    .topbar { position: sticky; top: 0; z-index: 40; background: var(--bg-void); border-bottom: 2px solid var(--green-main); }
     .topbar-status {
-      background: var(--green-main);
-      color: var(--text-ink);
-      padding: 4px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      background: var(--green-main); color: var(--text-ink); padding: 4px 12px;
+      display: flex; align-items: center; justify-content: space-between; font-size: 10px; font-weight: 700;
     }
-
-    .topbar-controls {
-      padding: 8px 10px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--bg-panel);
-    }
-
+    .topbar-controls { padding: 8px 10px; display: flex; align-items: center; gap: 6px; background: var(--bg-panel); }
     .front-picker {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      border: 1px solid var(--green-sage);
-      background: var(--bg-input);
-      padding: 2px 8px;
+      flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px;
+      border: 1px solid var(--green-sage); background: var(--bg-input); padding: 2px 8px;
     }
+    .front-picker span { font-size: 10px; font-weight: 700; color: var(--green-main); flex-shrink: 0; }
+    .front-picker select { border: 0; padding: 6px 2px; background: transparent; font-size: 11px; font-weight: 700; color: var(--text-main); }
+    .filter-dot { display: inline-block; width: 6px; height: 6px; background: var(--green-bright); }
+    .main-content { flex: 1; padding: 14px 14px 86px 14px; display: flex; flex-direction: column; }
+    .tab-panel { display: flex; flex-direction: column; gap: 14px; flex: 1; }
 
-    .front-picker span {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--green-main);
-      flex-shrink: 0;
-    }
-
-    .front-picker select {
-      border: 0;
-      padding: 6px 2px;
-      background: transparent;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .filter-dot {
-      display: inline-block;
-      width: 6px;
-      height: 6px;
-      background: var(--green-bright);
-    }
-
-    .main-content {
-      flex: 1;
-      padding: 14px 14px 86px 14px;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .tab-panel {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      flex: 1;
-    }
-
-    /* =====================================================================
-       8. NAVEGAÇÃO INFERIOR
-       ===================================================================== */
     .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 480px;
-      background: var(--bg-void);
-      border-top: 2px solid var(--green-main);
-      padding: 6px 8px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      z-index: 40;
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 480px; background: var(--bg-void); border-top: 2px solid var(--green-main);
+      padding: 6px 8px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; z-index: 40;
     }
-
     .nav-btn {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 10px 6px;
-      border: 1px solid var(--green-border);
-      background: var(--bg-panel);
-      color: var(--text-muted);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      position: relative;
+      font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; padding: 10px 6px; border: 1px solid var(--green-border);
+      background: var(--bg-panel); color: var(--text-muted); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
     }
+    .nav-btn.active { background: var(--green-main); color: var(--text-ink); border-color: var(--green-bright); }
+    .nav-badge { background: var(--bg-void); color: var(--green-bright); border: 1px solid var(--green-bright); padding: 0 5px; font-size: 9px; }
 
-    .nav-btn.active {
-      background: var(--green-main);
-      color: var(--text-ink);
-      border-color: var(--green-bright);
-    }
-
-    .nav-badge {
-      background: var(--bg-void);
-      color: var(--green-bright);
-      border: 1px solid var(--green-bright);
-      padding: 0 5px;
-      font-size: 9px;
-      line-height: 14px;
-    }
-
-    /* =====================================================================
-       9. ABA DESCOBRIR (BARALHO)
-       ===================================================================== */
     .deck-card {
-      border: 1px solid var(--green-main);
-      background: var(--bg-panel);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      position: relative;
-      min-height: 410px;
-      touch-action: pan-y;
+      border: 1px solid var(--green-main); background: var(--bg-panel);
+      display: flex; flex-direction: column; overflow: hidden; min-height: 410px;
     }
-
     .deck-photo-area {
-      position: relative;
-      height: 310px;
-      background: var(--bg-input);
-      border-bottom: 1px solid var(--green-sage);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
+      position: relative; height: 310px; background: var(--bg-input);
+      border-bottom: 1px solid var(--green-sage); display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
-
-    .deck-photo-area img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      pointer-events: none;
-    }
-
-    .photo-bars {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      right: 8px;
-      display: flex;
-      gap: 6px;
-      z-index: 5;
-      pointer-events: none;
-    }
-
-    .photo-bar {
-      flex: 1;
-      height: 3px;
-      background: rgba(90, 120, 96, 0.5);
-      border: 1px solid var(--bg-void);
-    }
-
-    .photo-bar.active {
-      background: var(--green-bright);
-    }
-
-    .tap-zone {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 40%;
-      z-index: 4;
-      cursor: pointer;
-    }
+    .deck-photo-area img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .photo-bars { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; gap: 6px; z-index: 5; pointer-events: none; }
+    .photo-bar { flex: 1; height: 3px; background: rgba(90, 120, 96, 0.5); border: 1px solid var(--bg-void); }
+    .photo-bar.active { background: var(--green-bright); }
+    .tap-zone { position: absolute; top: 0; bottom: 0; width: 40%; z-index: 4; cursor: pointer; }
     .tap-zone.left { left: 0; }
     .tap-zone.right { right: 0; }
-
-    .no-photo-dossier {
-      padding: 20px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      pointer-events: none;
-    }
-
+    .no-photo-dossier { padding: 20px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; pointer-events: none; }
     .dossier-avatar {
-      width: 82px;
-      height: 82px;
-      border: 2px solid var(--green-main);
-      background: var(--green-main);
-      color: var(--text-ink);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-pixel);
-      font-size: 48px;
-      line-height: 1;
+      width: 82px; height: 82px; border: 2px solid var(--green-main); background: var(--green-main);
+      color: var(--text-ink); display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-pixel); font-size: 48px; line-height: 1;
     }
+    .dossier-tag { font-size: 11px; font-weight: 700; color: var(--green-main); letter-spacing: 0.1em; }
+    .dossier-snippet { font-size: 11px; color: var(--text-muted); max-width: 260px; }
+    .deck-footer { padding: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--bg-panel); }
+    .deck-name { margin: 0; font-family: var(--font-pixel); font-size: 30px; line-height: 1; color: var(--green-bright); }
+    .deck-sys { margin: 4px 0 0 0; font-size: 11px; color: var(--text-muted); text-transform: uppercase; }
+    .deck-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .action-btn { padding: 12px 8px; font-size: 11px; }
 
-    .dossier-tag {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--green-main);
-      letter-spacing: 0.1em;
-    }
-
-    .dossier-snippet {
-      font-size: 11px;
-      color: var(--text-muted);
-      max-width: 260px;
-    }
-
-    .deck-footer {
-      padding: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--bg-panel);
-    }
-
-    .deck-name {
-      margin: 0;
-      font-family: var(--font-pixel);
-      font-size: 30px;
-      line-height: 1;
-      color: var(--green-bright);
-      letter-spacing: 0.04em;
-    }
-
-    .deck-sys {
-      margin: 4px 0 0 0;
-      font-size: 11px;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-
-    .deck-actions {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .action-btn {
-      padding: 12px 8px;
-      font-size: 11px;
-    }
-
-    /* =====================================================================
-       10. LISTAS (MATCHES E BIBLIOTECA)
-       ===================================================================== */
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      border-bottom: 1px solid var(--green-border);
-      padding-bottom: 10px;
-    }
-
-    .section-title {
-      margin: 0;
-      font-family: var(--font-pixel);
-      font-size: 26px;
-      line-height: 1;
-      color: var(--green-bright);
-      letter-spacing: 0.06em;
-    }
-
-    .section-sub {
-      margin: 3px 0 0 0;
-      font-size: 10px;
-      color: var(--text-muted);
-    }
-
-    .item-card {
-      border: 1px solid var(--green-sage);
-      background: var(--bg-panel);
-      padding: 12px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--green-border); padding-bottom: 10px; }
+    .section-title { margin: 0; font-family: var(--font-pixel); font-size: 26px; line-height: 1; color: var(--green-bright); }
+    .section-sub { margin: 3px 0 0 0; font-size: 10px; color: var(--text-muted); }
+    .item-card { border: 1px solid var(--green-sage); background: var(--bg-panel); padding: 12px; display: flex; align-items: center; gap: 12px; }
     .item-avatar {
-      width: 48px;
-      height: 48px;
-      border: 1px solid var(--green-main);
-      background: var(--bg-input);
-      color: var(--green-bright);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-pixel);
-      font-size: 28px;
-      flex-shrink: 0;
-      overflow: hidden;
+      width: 48px; height: 48px; border: 1px solid var(--green-main); background: var(--bg-input);
+      color: var(--green-bright); display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-pixel); font-size: 28px; flex-shrink: 0; overflow: hidden;
     }
+    .item-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .item-info { flex: 1; min-width: 0; }
+    .item-name { font-size: 13px; font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-meta { font-size: 10px; color: var(--green-main); margin-top: 2px; }
+    .item-last { font-size: 11px; color: var(--text-muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+    .empty-box { border: 1px dashed var(--green-sage); background: var(--bg-panel); padding: 28px 16px; text-align: center; color: var(--text-muted); font-size: 11px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+    .pin-box { border: 1px solid var(--green-sage); background: var(--bg-panel); padding: 14px; display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
 
-    .item-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 300; background: rgba(3, 6, 3, 0.9); display: flex; align-items: center; justify-content: center; padding: 10px; }
+    .modal-panel { width: 100%; max-width: 460px; max-height: 92vh; border: 2px solid var(--green-main); background: var(--bg-panel); display: flex; flex-direction: column; overflow: hidden; }
+    .modal-panel.chat-panel { height: 84vh; }
+    .modal-header { padding: 10px 14px; border-bottom: 1px solid var(--green-main); background: var(--bg-panel-alt); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .modal-title { margin: 0; font-family: var(--font-pixel); font-size: 24px; line-height: 1; color: var(--green-bright); }
+    .modal-sub { margin: 2px 0 0 0; font-size: 10px; color: var(--text-muted); text-transform: uppercase; }
+    .subtabs-bar { display: flex; overflow-x: auto; border-bottom: 1px solid var(--green-sage); background: var(--bg-void); scrollbar-width: none; }
+    .subtab-btn { font-family: var(--font-mono); font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 11px 12px; border: 0; border-right: 1px solid var(--green-border); background: transparent; color: var(--text-muted); cursor: pointer; white-space: nowrap; }
+    .subtab-btn.active { background: var(--green-main); color: var(--text-ink); }
+    .modal-body { padding: 18px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; flex: 1; }
+    .form-pane { display: flex; flex-direction: column; gap: 18px; }
+    .form-section-box { border: 1px solid var(--green-border); background: var(--bg-void); padding: 16px 14px; display: flex; flex-direction: column; gap: 14px; }
+    .form-section-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--green-bright); border-bottom: 1px solid var(--green-border); padding-bottom: 6px; margin: 0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .color-row { display: flex; align-items: center; gap: 10px; border: 1px solid var(--green-sage); background: var(--bg-input); padding: 6px 10px; }
+    .color-row input[type="color"] { width: 34px; height: 28px; border: 1px solid var(--green-main); background: transparent; padding: 0; cursor: pointer; }
+    .photos-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .photo-preview-item { position: relative; aspect-ratio: 4 / 3; border: 1px solid var(--green-main); background: var(--bg-input); overflow: hidden; }
+    .photo-preview-item img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-rm-btn { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; background: var(--bg-void); color: var(--green-bright); border: 1px solid var(--green-main); font-weight: 700; cursor: pointer; }
+    .modal-footer { padding: 12px 16px; border-top: 1px solid var(--green-sage); background: var(--bg-panel-alt); display: flex; gap: 10px; }
+    .info-block { border: 1px solid var(--green-border); background: var(--bg-void); padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .info-key { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); }
+    .info-val { font-size: 12px; color: var(--text-main); word-break: break-word; }
+    .toggle-box { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid var(--green-sage); background: var(--bg-panel); padding: 10px 12px; cursor: pointer; }
+    .toggle-box input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--green-main); cursor: pointer; }
 
-    .item-info {
-      flex: 1;
-      min-width: 0;
-    }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: var(--bg-void); }
+    .chat-bubble { max-width: 82%; padding: 9px 12px; font-size: 12px; border: 1px solid var(--green-sage); word-break: break-word; }
+    .chat-bubble.me { align-self: flex-end; background: var(--green-main); color: var(--text-ink); border-color: var(--green-bright); }
+    .chat-bubble.peer { align-self: flex-start; background: var(--bg-panel); color: var(--text-main); }
+    .chat-time { font-size: 9px; margin-top: 4px; opacity: 0.72; text-align: right; }
+    .chat-form { padding: 10px 12px; border-top: 1px solid var(--green-main); background: var(--bg-panel); display: flex; gap: 8px; }
 
-    .item-name {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-main);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .item-meta {
-      font-size: 10px;
-      color: var(--green-main);
-      margin-top: 2px;
-    }
-
-    .item-last {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 3px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .item-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .empty-box {
-      border: 1px dashed var(--green-sage);
-      background: var(--bg-panel);
-      padding: 28px 16px;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 11px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .pin-box {
-      border: 1px solid var(--green-sage);
-      background: var(--bg-panel);
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 6px;
-    }
-
-    /* =====================================================================
-       11. MODAIS, ABAS INTERNAS E FORMULÁRIO ESPAÇADO
-       ===================================================================== */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 300;
-      background: rgba(3, 6, 3, 0.9);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 10px;
-    }
-
-    .modal-panel {
-      width: 100%;
-      max-width: 460px;
-      max-height: 92vh;
-      border: 2px solid var(--green-main);
-      background: var(--bg-panel);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 0 28px var(--green-glow);
-    }
-
-    .modal-panel.chat-panel {
-      height: 84vh;
-    }
-
-    .modal-header {
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--green-main);
-      background: var(--bg-panel-alt);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .modal-title {
-      margin: 0;
-      font-family: var(--font-pixel);
-      font-size: 24px;
-      line-height: 1;
-      color: var(--green-bright);
-    }
-
-    .modal-sub {
-      margin: 2px 0 0 0;
-      font-size: 10px;
-      color: var(--text-muted);
-      text-transform: uppercase;
-    }
-
-    .subtabs-bar {
-      display: flex;
-      overflow-x: auto;
-      border-bottom: 1px solid var(--green-sage);
-      background: var(--bg-void);
-      scrollbar-width: none;
-    }
-    .subtabs-bar::-webkit-scrollbar { display: none; }
-
-    .subtab-btn {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 11px 12px;
-      border: 0;
-      border-right: 1px solid var(--green-border);
-      background: transparent;
-      color: var(--text-muted);
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .subtab-btn.active {
-      background: var(--green-main);
-      color: var(--text-ink);
-    }
-
-    .modal-body {
-      padding: 18px 16px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      flex: 1;
-    }
-
-    /* Seções respiráveis do formulário */
-    .form-pane {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    .form-section-box {
-      border: 1px solid var(--green-border);
-      background: var(--bg-void);
-      padding: 16px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .form-section-title {
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--green-bright);
-      border-bottom: 1px solid var(--green-border);
-      padding-bottom: 6px;
-      margin: 0;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .color-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      border: 1px solid var(--green-sage);
-      background: var(--bg-input);
-      padding: 6px 10px;
-    }
-
-    .color-row input[type="color"] {
-      width: 34px;
-      height: 28px;
-      border: 1px solid var(--green-main);
-      background: transparent;
-      padding: 0;
-      cursor: pointer;
-    }
-
-    .photos-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    .photo-preview-item {
-      position: relative;
-      aspect-ratio: 4 / 3;
-      border: 1px solid var(--green-main);
-      background: var(--bg-input);
-      overflow: hidden;
-    }
-
-    .photo-preview-item img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .photo-rm-btn {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      width: 24px;
-      height: 24px;
-      background: var(--bg-void);
-      color: var(--green-bright);
-      border: 1px solid var(--green-main);
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .modal-footer {
-      padding: 12px 16px;
-      border-top: 1px solid var(--green-sage);
-      background: var(--bg-panel-alt);
-      display: flex;
-      gap: 10px;
-    }
-
-    /* Blocos do VER INFO */
-    .info-block {
-      border: 1px solid var(--green-border);
-      background: var(--bg-void);
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .info-key {
-      font-size: 9px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--text-muted);
-    }
-
-    .info-val {
-      font-size: 12px;
-      color: var(--text-main);
-      word-break: break-word;
-    }
-
-    .toggle-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      border: 1px solid var(--green-sage);
-      background: var(--bg-panel);
-      padding: 10px 12px;
-      cursor: pointer;
-    }
-
-    .toggle-box input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--green-main);
-      cursor: pointer;
-    }
-
-    /* Chat (somente texto e emojis do teclado — SEM barra de emojis rápidos) */
-    .chat-messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      background: var(--bg-void);
-    }
-
-    .chat-bubble {
-      max-width: 82%;
-      padding: 9px 12px;
-      font-size: 12px;
-      border: 1px solid var(--green-sage);
-      word-break: break-word;
-    }
-
-    .chat-bubble.me {
-      align-self: flex-end;
-      background: var(--green-main);
-      color: var(--text-ink);
-      border-color: var(--green-bright);
-    }
-
-    .chat-bubble.peer {
-      align-self: flex-start;
-      background: var(--bg-panel);
-      color: var(--text-main);
-    }
-
-    .chat-time {
-      font-size: 9px;
-      margin-top: 4px;
-      opacity: 0.72;
-      text-align: right;
-    }
-
-    .chat-form {
-      padding: 10px 12px;
-      border-top: 1px solid var(--green-main);
-      background: var(--bg-panel);
-      display: flex;
-      gap: 8px;
-    }
-
-    /* Toast */
     .toast {
-      position: fixed;
-      top: 76px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 950;
-      border: 1px solid var(--green-bright);
-      background: var(--bg-panel);
-      color: var(--green-bright);
-      padding: 8px 14px;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      box-shadow: 0 0 16px var(--green-glow);
+      position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 950;
+      border: 1px solid var(--green-bright); background: var(--bg-panel); color: var(--green-bright);
+      padding: 8px 14px; font-size: 11px; font-weight: 700; text-transform: uppercase;
     }
   </style>
 </head>
 <body>
 
-  <!-- ==================== LOADING OVERLAY ==================== -->
   <div id="loadingOverlay" class="loading-overlay hidden" role="status" aria-live="polite">
     <div class="loading-box crt-reveal">
       <div class="loading-symbol">
         <span id="loadingIcon" class="loader-icon">🪽</span>
-        <span class="loader-dot">.</span>
-        <span class="loader-dot">.</span>
-        <span class="loader-dot">.</span>
+        <span class="loader-dot">.</span><span class="loader-dot">.</span><span class="loader-dot">.</span>
       </div>
       <div id="loadingText" class="loading-text">SINCRONIZANDO...</div>
     </div>
   </div>
 
-  <!-- ==================== TELA DE LOGIN ==================== -->
   <section id="loginScreen" class="login-screen" aria-label="Autenticação do sistema">
     <div class="login-window crt-reveal">
       <div class="window-titlebar">
         <span>⛧ CELESTIALS.EXE // LOGIN</span>
         <div class="window-controls" aria-hidden="true">
-          <span class="win-ctrl">_</span>
-          <span class="win-ctrl">□</span>
-          <span class="win-ctrl">X</span>
+          <span class="win-ctrl">_</span><span class="win-ctrl">□</span><span class="win-ctrl">X</span>
         </div>
       </div>
-
       <div class="login-body">
         <div class="login-header">
           <div class="pentagram-spin login-emblem" aria-hidden="true">
@@ -1219,17 +380,12 @@
               <option value="Le Ciel">Le Ciel</option>
             </select>
           </div>
-
           <div class="field-group">
             <label for="loginPinInput" class="field-label">Senha / PIN</label>
             <input id="loginPinInput" type="password" inputmode="numeric" placeholder="Digite o PIN do sistema" required />
           </div>
-
           <div id="loginError" class="alert-error hidden"></div>
-
-          <button type="submit" class="btn btn-primary" style="width:100%; padding:13px;">
-            ENTRAR
-          </button>
+          <button type="submit" class="btn btn-primary" style="width:100%; padding:13px;">ENTRAR</button>
         </form>
 
         <div class="login-footer">
@@ -1242,13 +398,10 @@
     </div>
   </section>
 
-  <!-- ==================== APP PRINCIPAL ==================== -->
   <div id="appShell" class="app-shell hidden">
-
-    <!-- Topbar -->
     <header class="topbar">
       <div class="topbar-status">
-        <span>⛧ CELESTIALS // ONLINE</span>
+        <span>⛧ CELESTIALS // <span id="syncStatusText">LOCAL</span></span>
         <span id="loggedSystemBadge">SYS: IX / NIHILITY</span>
       </div>
       <div class="topbar-controls">
@@ -1264,27 +417,16 @@
       </div>
     </header>
 
-    <!-- Conteúdo Principal -->
     <main class="main-content">
-
-      <!-- ABA 1: DESCOBRIR -->
       <section id="tab-discover" class="tab-panel crt-reveal">
         <div id="deckContainer"></div>
-
         <div id="actionButtons" class="deck-actions">
-          <button id="btnPass" type="button" class="btn action-btn" title="Passar">
-            &#10140; PASSAR
-          </button>
-          <button id="btnSuper" type="button" class="btn action-btn" title="Super Like">
-            &#9733; SUPER
-          </button>
-          <button id="btnLike" type="button" class="btn btn-primary action-btn" title="Like">
-            &#9829; LIKE
-          </button>
+          <button id="btnPass" type="button" class="btn action-btn">&#10140; PASSAR</button>
+          <button id="btnSuper" type="button" class="btn action-btn">&#9733; SUPER</button>
+          <button id="btnLike" type="button" class="btn btn-primary action-btn">&#9829; LIKE</button>
         </div>
       </section>
 
-      <!-- ABA 2: MATCHES -->
       <section id="tab-matches" class="tab-panel hidden">
         <div class="section-head">
           <div>
@@ -1296,20 +438,15 @@
         <div id="matchesList" style="display:flex; flex-direction:column; gap:10px;"></div>
       </section>
 
-      <!-- ABA 3: BIBLIOTECA (ISOLADA POR SISTEMA) -->
       <section id="tab-library" class="tab-panel hidden">
         <div class="section-head">
           <div>
             <h2 class="section-title">BIBLIOTECA</h2>
             <p class="section-sub">Somente alters de <strong id="librarySystemName">...</strong></p>
           </div>
-          <button id="openCreateAlterBtn" type="button" class="btn btn-primary btn-sm">
-            + NOVO PERFIL
-          </button>
+          <button id="openCreateAlterBtn" type="button" class="btn btn-primary btn-sm">+ NOVO PERFIL</button>
         </div>
-
         <div id="libraryList" style="display:flex; flex-direction:column; gap:10px;"></div>
-
         <div class="pin-box">
           <div class="field-label">ALTERAR PIN DE <span id="pinSystemLabel"></span></div>
           <div style="display:flex; gap:8px;">
@@ -1320,7 +457,6 @@
       </section>
     </main>
 
-    <!-- Navegação Inferior -->
     <nav class="bottom-nav" aria-label="Navegação principal">
       <button type="button" data-tab="discover" class="nav-btn active">⛧ DESCOBRIR</button>
       <button type="button" data-tab="matches" class="nav-btn">
@@ -1330,45 +466,25 @@
     </nav>
   </div>
 
-  <!-- ==================== MODAL: FILTROS (SEM FILTRO POR SISTEMA) ==================== -->
+  <!-- Modais mantidos -->
   <div id="filterModal" class="modal-backdrop hidden">
     <div class="modal-panel crt-reveal">
       <div class="modal-header">
-        <div>
-          <h3 class="modal-title">FILTROS</h3>
-          <p class="modal-sub">Busca global entre sistemas</p>
-        </div>
+        <div><h3 class="modal-title">FILTROS</h3><p class="modal-sub">Busca global entre sistemas</p></div>
         <button id="closeFilterModalBtn" type="button" class="btn btn-sm">X</button>
       </div>
-
       <div class="modal-body">
         <div class="form-section-box">
           <div class="form-section-title">FAIXA DE IDADE (0 — 100+)</div>
           <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--green-bright); font-weight:700;">
-            <span>INTERVALO ATIVO:</span>
-            <span id="filterAgeLabel">0 — 100+</span>
+            <span>INTERVALO ATIVO:</span><span id="filterAgeLabel">0 — 100+</span>
           </div>
-          <div class="field-group">
-            <label for="filterMinAge" class="field-label">Idade Mínima</label>
-            <input id="filterMinAge" type="range" min="0" max="100" value="0" />
-          </div>
-          <div class="field-group">
-            <label for="filterMaxAge" class="field-label">Idade Máxima (100 = 100+)</label>
-            <input id="filterMaxAge" type="range" min="0" max="100" value="100" />
-          </div>
+          <div class="field-group"><label for="filterMinAge" class="field-label">Idade Mínima</label><input id="filterMinAge" type="range" min="0" max="100" value="0" /></div>
+          <div class="field-group"><label for="filterMaxAge" class="field-label">Idade Máxima (100 = 100+)</label><input id="filterMaxAge" type="range" min="0" max="100" value="100" /></div>
         </div>
-
-        <div class="form-section-box">
-          <div class="form-section-title">GÊNERO</div>
-          <div id="filterGenderChips" class="chip-row"></div>
-        </div>
-
-        <div class="form-section-box">
-          <div class="form-section-title">INTERESSE</div>
-          <div id="filterInterestChips" class="chip-row"></div>
-        </div>
+        <div class="form-section-box"><div class="form-section-title">GÊNERO</div><div id="filterGenderChips" class="chip-row"></div></div>
+        <div class="form-section-box"><div class="form-section-title">INTERESSE</div><div id="filterInterestChips" class="chip-row"></div></div>
       </div>
-
       <div class="modal-footer">
         <button id="clearFiltersBtn" type="button" class="btn" style="flex:1;">LIMPAR</button>
         <button id="applyFiltersBtn" type="button" class="btn btn-primary" style="flex:1;">APLICAR</button>
@@ -1376,33 +492,23 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: VER INFO (5 ABAS LÓGICAS) ==================== -->
   <div id="infoModal" class="modal-backdrop hidden">
     <div class="modal-panel crt-reveal">
       <div class="modal-header">
-        <div>
-          <h3 id="infoModalTitle" class="modal-title">DOSSIÊ</h3>
-          <p id="infoModalSystem" class="modal-sub">SYS:</p>
-        </div>
+        <div><h3 id="infoModalTitle" class="modal-title">DOSSIÊ</h3><p id="infoModalSystem" class="modal-sub">SYS:</p></div>
         <button id="closeInfoModalBtn" type="button" class="btn btn-sm">X</button>
       </div>
-
       <div id="infoSubtabs" class="subtabs-bar"></div>
       <div id="infoModalBody" class="modal-body"></div>
     </div>
   </div>
 
-  <!-- ==================== MODAL: CRIAR / EDITAR PERFIL (5 ABAS ESPAÇADAS) ==================== -->
   <div id="alterFormModal" class="modal-backdrop hidden">
     <div class="modal-panel crt-reveal">
       <div class="modal-header">
-        <div>
-          <h3 id="alterFormTitle" class="modal-title">NOVO PERFIL</h3>
-          <p class="modal-sub">SUBJECT // FICHA ESPAÇADA</p>
-        </div>
+        <div><h3 id="alterFormTitle" class="modal-title">NOVO PERFIL</h3><p class="modal-sub">SUBJECT // FICHA ESPAÇADA</p></div>
         <button id="closeAlterFormBtn" type="button" class="btn btn-sm">X</button>
       </div>
-
       <div id="formSubtabs" class="subtabs-bar">
         <button type="button" data-ftab="sobre" class="subtab-btn active">1. SOBRE</button>
         <button type="button" data-ftab="favs" class="subtab-btn">2. FAVS</button>
@@ -1415,258 +521,112 @@
         <input id="editAlterId" type="hidden" />
         <div id="alterFormError" class="alert-error hidden"></div>
 
-        <!-- PANE 1: SOBRE E APARÊNCIA -->
         <div id="fpane-sobre" class="form-pane crt-reveal">
           <div class="form-section-box">
             <h4 class="form-section-title">FOTOS (MÁX. 2 // GALERIA OU URL)</h4>
             <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-              <span class="field-hint">Sem foto exibirá [ NO_PHOTO // DOSSIER ]</span>
+              <span class="field-hint">Comprimida p/ Firestore (sem Storage pago)</span>
               <label for="fGalleryInput" class="btn btn-sm">+ GALERIA</label>
               <input id="fGalleryInput" type="file" accept="image/*" multiple class="hidden" />
             </div>
             <div id="formPhotosPreview" class="photos-grid"></div>
-            <div class="field-group">
-              <label for="fPhotoUrl1" class="field-label">URL da foto 1 (opcional)</label>
-              <input id="fPhotoUrl1" type="url" placeholder="https://..." />
-            </div>
-            <div class="field-group">
-              <label for="fPhotoUrl2" class="field-label">URL da foto 2 (opcional)</label>
-              <input id="fPhotoUrl2" type="url" placeholder="https://..." />
-            </div>
+            <div class="field-group"><label for="fPhotoUrl1" class="field-label">URL da foto 1 (opcional)</label><input id="fPhotoUrl1" type="url" placeholder="https://..." /></div>
+            <div class="field-group"><label for="fPhotoUrl2" class="field-label">URL da foto 2 (opcional)</label><input id="fPhotoUrl2" type="url" placeholder="https://..." /></div>
           </div>
-
           <div class="form-section-box">
             <h4 class="form-section-title">IDENTIDADE BÁSICA</h4>
             <div class="grid-2">
-              <div class="field-group">
-                <label for="fName" class="field-label">Nome <span class="req">*</span></label>
-                <input id="fName" type="text" placeholder="Ex: Noctis" />
-              </div>
-              <div class="field-group">
-                <label for="fAge" class="field-label">Idade <span class="req">*</span></label>
-                <input id="fAge" type="number" min="0" placeholder="0 a 100+" />
-              </div>
+              <div class="field-group"><label for="fName" class="field-label">Nome <span class="req">*</span></label><input id="fName" type="text" /></div>
+              <div class="field-group"><label for="fAge" class="field-label">Idade <span class="req">*</span></label><input id="fAge" type="number" min="0" /></div>
             </div>
-
             <div class="field-group">
               <label for="fGender" class="field-label">Gênero <span class="req">*</span></label>
-              <select id="fGender">
-                <option value="">Selecione...</option>
-                <option value="Homem">Homem</option>
-                <option value="Mulher">Mulher</option>
-                <option value="Não Binário">Não Binário</option>
-              </select>
+              <select id="fGender"><option value="">Selecione...</option><option value="Homem">Homem</option><option value="Mulher">Mulher</option><option value="Não Binário">Não Binário</option></select>
             </div>
-
             <div class="grid-2">
-              <div class="field-group">
-                <label for="fPronouns" class="field-label">Pronomes</label>
-                <input id="fPronouns" type="text" placeholder="Ex: ele/dele" />
-              </div>
-              <div class="field-group">
-                <label for="fSexuality" class="field-label">Sexualidade</label>
-                <input id="fSexuality" type="text" placeholder="Ex: Bissexual, Queer" />
-              </div>
+              <div class="field-group"><label for="fPronouns" class="field-label">Pronomes</label><input id="fPronouns" type="text" /></div>
+              <div class="field-group"><label for="fSexuality" class="field-label">Sexualidade</label><input id="fSexuality" type="text" /></div>
             </div>
           </div>
-
           <div class="form-section-box">
             <h4 class="form-section-title">FUNÇÃO E FAMÍLIA NO SISTEMA</h4>
-            <div class="field-group">
-              <label for="fSystemRole" class="field-label">Role no sistema</label>
-              <input id="fSystemRole" type="text" placeholder="protector, persecutor, caretaker..." />
-            </div>
-            <div class="field-group">
-              <label for="fSymptomHolder" class="field-label">Symptom holder de algo?</label>
-              <input id="fSymptomHolder" type="text" placeholder="Campo aberto (opcional)" />
-            </div>
+            <div class="field-group"><label for="fSystemRole" class="field-label">Role no sistema</label><input id="fSystemRole" type="text" /></div>
+            <div class="field-group"><label for="fSymptomHolder" class="field-label">Symptom holder de algo?</label><input id="fSymptomHolder" type="text" /></div>
             <div class="grid-2">
-              <div class="field-group">
-                <label for="fHasFamily" class="field-label">Tem família?</label>
-                <select id="fHasFamily">
-                  <option value="Não">Não</option>
-                  <option value="Sim">Sim</option>
-                </select>
-              </div>
-              <div class="field-group">
-                <label for="fFamilyNames" class="field-label">Nome da família</label>
-                <input id="fFamilyNames" type="text" placeholder="Ex: Irmão de Lyra" />
-              </div>
+              <div class="field-group"><label for="fHasFamily" class="field-label">Tem família?</label><select id="fHasFamily"><option value="Não">Não</option><option value="Sim">Sim</option></select></div>
+              <div class="field-group"><label for="fFamilyNames" class="field-label">Nome da família</label><input id="fFamilyNames" type="text" /></div>
             </div>
           </div>
-
           <div class="form-section-box">
             <h4 class="form-section-title">BIO E APARÊNCIA</h4>
-            <div class="field-group">
-              <label for="fBio" class="field-label">Bio (fala sobre você)</label>
-              <textarea id="fBio" placeholder="Escreva uma apresentação..."></textarea>
-            </div>
-            <div class="field-group">
-              <label for="fAppearance" class="field-label">Descrição física</label>
-              <textarea id="fAppearance" placeholder="Essencial para alters sem faceclaim: cabelo, olhos, estilo, altura..."></textarea>
-            </div>
+            <div class="field-group"><label for="fBio" class="field-label">Bio</label><textarea id="fBio"></textarea></div>
+            <div class="field-group"><label for="fAppearance" class="field-label">Descrição física</label><textarea id="fAppearance"></textarea></div>
           </div>
         </div>
 
-        <!-- PANE 2: FAVS -->
         <div id="fpane-favs" class="form-pane hidden">
           <div class="form-section-box">
             <h4 class="form-section-title">COR &amp; PET</h4>
-            <div class="field-group">
-              <label for="fFavColor" class="field-label">Cor favorita</label>
-              <div class="color-row">
-                <input id="fFavColor" type="color" value="#45f76a" />
-                <span id="fFavColorHex" style="font-weight:700; color:var(--green-bright);">#45f76a</span>
-              </div>
-            </div>
-            <div class="field-group">
-              <label for="fPet" class="field-label">Pet favorito</label>
-              <select id="fPet">
-                <option value="Gato">Gato</option>
-                <option value="Cão">Cão</option>
-                <option value="Aves">Aves</option>
-                <option value="Plantas">Plantas</option>
-                <option value="Outros">Outros</option>
-              </select>
-            </div>
+            <div class="field-group"><label for="fFavColor" class="field-label">Cor favorita</label><div class="color-row"><input id="fFavColor" type="color" value="#45f76a" /><span id="fFavColorHex">#45f76a</span></div></div>
+            <div class="field-group"><label for="fPet" class="field-label">Pet favorito</label><select id="fPet"><option value="Gato">Gato</option><option value="Cão">Cão</option><option value="Aves">Aves</option><option value="Plantas">Plantas</option><option value="Outros">Outros</option></select></div>
           </div>
-
           <div class="form-section-box">
             <h4 class="form-section-title">PREFERÊNCIAS &amp; CONFORTO</h4>
-            <div class="field-group">
-              <label for="fSong" class="field-label">Música que te define</label>
-              <input id="fSong" type="text" placeholder="Música — Artista" />
-            </div>
-            <div class="field-group">
-              <label for="fComfort" class="field-label">Conforto imediato</label>
-              <textarea id="fComfort" placeholder="Comida, som, cheiro, lugar ou atividade que te acalma..."></textarea>
-            </div>
-            <div class="field-group">
-              <label for="fPetPeeve" class="field-label">Algo que não suportas nas outras pessoas</label>
-              <textarea id="fPetPeeve" placeholder="Ex: mentira, gritos, falta de respeito..."></textarea>
-            </div>
+            <div class="field-group"><label for="fSong" class="field-label">Música que te define</label><input id="fSong" type="text" /></div>
+            <div class="field-group"><label for="fComfort" class="field-label">Conforto imediato</label><textarea id="fComfort"></textarea></div>
+            <div class="field-group"><label for="fPetPeeve" class="field-label">Algo que não suportas</label><textarea id="fPetPeeve"></textarea></div>
           </div>
         </div>
 
-        <!-- PANE 3: COMUNICAÇÃO, AFETO E RELAÇÕES -->
         <div id="fpane-relacoes" class="form-pane hidden">
           <div class="form-section-box">
             <h4 class="form-section-title">COMUNICAÇÃO E AFETO</h4>
-            <div class="field-group">
-              <label for="fCommPref" class="field-label">Preferência de conversa</label>
-              <select id="fCommPref">
-                <option value="Texto">Texto</option>
-                <option value="Áudio">Áudio</option>
-                <option value="Chamada">Chamada</option>
-                <option value="Depende do dia">Depende do dia</option>
-              </select>
-            </div>
-            <div class="field-group">
-              <label for="fLoveLang" class="field-label">Linguagem de afeto</label>
-              <select id="fLoveLang">
-                <option value="Tempo de qualidade">Tempo de qualidade</option>
-                <option value="Afeto físico">Afeto físico</option>
-                <option value="Afeto verbal">Afeto verbal</option>
-                <option value="Atos de serviço">Atos de serviço</option>
-              </select>
-            </div>
+            <div class="field-group"><label for="fCommPref" class="field-label">Preferência de conversa</label><select id="fCommPref"><option value="Texto">Texto</option><option value="Áudio">Áudio</option><option value="Chamada">Chamada</option><option value="Depende do dia">Depende do dia</option></select></div>
+            <div class="field-group"><label for="fLoveLang" class="field-label">Linguagem de afeto</label><select id="fLoveLang"><option value="Tempo de qualidade">Tempo de qualidade</option><option value="Afeto físico">Afeto físico</option><option value="Afeto verbal">Afeto verbal</option><option value="Atos de serviço">Atos de serviço</option></select></div>
           </div>
-
           <div class="form-section-box">
-            <h4 class="form-section-title">RELAÇÕES INSYS (INTERNAS)</h4>
-            <div class="field-group">
-              <label for="fHasInsys" class="field-label">Possui relações internas?</label>
-              <select id="fHasInsys">
-                <option value="Não">Não</option>
-                <option value="Sim">Sim</option>
-              </select>
-            </div>
-            <div class="field-group">
-              <label for="fInsysDesc" class="field-label">Descrição das relações internas</label>
-              <textarea id="fInsysDesc" placeholder="Filhos, parceiros, irmãos internos..."></textarea>
-            </div>
+            <h4 class="form-section-title">RELAÇÕES INSYS</h4>
+            <div class="field-group"><label for="fHasInsys" class="field-label">Possui relações internas?</label><select id="fHasInsys"><option value="Não">Não</option><option value="Sim">Sim</option></select></div>
+            <div class="field-group"><label for="fInsysDesc" class="field-label">Descrição</label><textarea id="fInsysDesc"></textarea></div>
           </div>
-
           <div class="form-section-box">
             <h4 class="form-section-title">DINÂMICA DE RELAÇÕES</h4>
-            <div class="field-group">
-              <span class="field-label">Mono / N-mono</span>
-              <div id="fMonoChips" class="chip-row"></div>
-            </div>
-            <div class="field-group">
-              <span class="field-label">Preferência de formato</span>
-              <div id="fOpenChips" class="chip-row"></div>
-            </div>
+            <div class="field-group"><span class="field-label">Mono / N-mono</span><div id="fMonoChips" class="chip-row"></div></div>
+            <div class="field-group"><span class="field-label">Preferência de formato</span><div id="fOpenChips" class="chip-row"></div></div>
           </div>
-
           <div class="form-section-box">
             <h4 class="form-section-title">INTERESSES <span class="req">*</span> &amp; LIMITES</h4>
-            <div class="field-group">
-              <span class="field-hint">Selecione pelo menos 1 interesse:</span>
-              <div id="fInterestChips" class="chip-row"></div>
-            </div>
-            <div class="field-group">
-              <label for="fBoundaries" class="field-label">Limites</label>
-              <textarea id="fBoundaries" placeholder="O que é limite para você..."></textarea>
-            </div>
+            <div id="fInterestChips" class="chip-row"></div>
+            <div class="field-group"><label for="fBoundaries" class="field-label">Limites</label><textarea id="fBoundaries"></textarea></div>
           </div>
         </div>
 
-        <!-- PANE 4: ABO / OMEGAVERSE -->
         <div id="fpane-abo" class="form-pane hidden">
           <div class="form-section-box">
             <h4 class="form-section-title">ABO / OMEGAVERSE</h4>
-            <div class="field-group">
-              <span class="field-label">Role (seleção única)</span>
-              <div id="fAboRoleChips" class="chip-row"></div>
-            </div>
-            <div class="field-group">
-              <span class="field-label">Possui cio? (seleção única)</span>
-              <div id="fAboHeatChips" class="chip-row"></div>
-            </div>
+            <div class="field-group"><span class="field-label">Role</span><div id="fAboRoleChips" class="chip-row"></div></div>
+            <div class="field-group"><span class="field-label">Possui cio?</span><div id="fAboHeatChips" class="chip-row"></div></div>
           </div>
         </div>
 
-        <!-- PANE 5: PRIVADO / +18 -->
         <div id="fpane-privado" class="form-pane hidden">
           <div class="form-section-box">
-            <h4 class="form-section-title">PRIVACIDADE DA ABA</h4>
+            <h4 class="form-section-title">PRIVACIDADE</h4>
             <label class="toggle-box" for="fPrivatePublic">
-              <div>
-                <div class="field-label">Mostrar aba Privado / +18 em público?</div>
-                <div class="field-hint">Desativado = apenas seu sistema vê [PRIVADO].</div>
-              </div>
+              <div><div class="field-label">Mostrar aba Privado / +18 em público?</div></div>
               <input id="fPrivatePublic" type="checkbox" />
             </label>
           </div>
-
           <div class="form-section-box">
             <h4 class="form-section-title">🕊️⚰️</h4>
-            <div class="field-hint">Marcar ❌ ou "Estou aberto" bloqueia e limpa as demais opções.</div>
             <div id="fPeaceCoffinChips" class="chip-row"></div>
           </div>
-
           <div class="form-section-box">
             <h4 class="form-section-title">DINÂMICA +18</h4>
-            <div class="field-group">
-              <span class="field-label">Top / Bottom / Flex</span>
-              <div id="fPositionChips" class="chip-row"></div>
-            </div>
-
-            <div class="field-group">
-              <span class="field-label">Vanilla / BDSM</span>
-              <div id="fVanillaChips" class="chip-row"></div>
-            </div>
-
-            <div id="bdsmSubGroup" class="field-group hidden">
-              <span class="field-label">Preferência BDSM (ativo pois BDSM foi selecionado)</span>
-              <div id="fBdsmRoleChips" class="chip-row"></div>
-            </div>
-
-            <div class="field-group">
-              <label for="fAftercare" class="field-label">Aftercare favorito</label>
-              <textarea id="fAftercare" placeholder="O que você precisa depois..."></textarea>
-            </div>
+            <div class="field-group"><span class="field-label">Top / Bottom / Flex</span><div id="fPositionChips" class="chip-row"></div></div>
+            <div class="field-group"><span class="field-label">Vanilla / BDSM</span><div id="fVanillaChips" class="chip-row"></div></div>
+            <div id="bdsmSubGroup" class="field-group hidden"><span class="field-label">Preferência BDSM</span><div id="fBdsmRoleChips" class="chip-row"></div></div>
+            <div class="field-group"><label for="fAftercare" class="field-label">Aftercare</label><textarea id="fAftercare"></textarea></div>
           </div>
         </div>
       </form>
@@ -1678,26 +638,18 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: DEU MATCH ==================== -->
   <div id="matchModal" class="modal-backdrop hidden">
     <div class="modal-panel crt-reveal" style="max-width:340px;">
-      <div class="window-titlebar">
-        <span>⛧ CONEXÃO MÚTUA</span>
-      </div>
+      <div class="window-titlebar"><span>⛧ CONEXÃO MÚTUA</span></div>
       <div style="padding:24px 18px; text-align:center; display:flex; flex-direction:column; gap:14px;">
-        <div style="font-family:var(--font-pixel); font-size:38px; color:var(--green-bright); line-height:1;" class="crt-glow">
-          MATCH!
-        </div>
-        <div id="matchModalText" style="font-size:12px; color:var(--text-main);"></div>
-        <div style="display:flex; flex-direction:column; gap:8px;">
-          <button id="matchOpenChatBtn" type="button" class="btn btn-primary">ABRIR CHAT</button>
-          <button id="closeMatchModalBtn" type="button" class="btn">CONTINUAR</button>
-        </div>
+        <div style="font-family:var(--font-pixel); font-size:38px; color:var(--green-bright);" class="crt-glow">MATCH!</div>
+        <div id="matchModalText" style="font-size:12px;"></div>
+        <button id="matchOpenChatBtn" type="button" class="btn btn-primary">ABRIR CHAT</button>
+        <button id="closeMatchModalBtn" type="button" class="btn">CONTINUAR</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL: CHAT (SEM BARRA DE EMOJIS RÁPIDOS) ==================== -->
   <div id="chatModal" class="modal-backdrop hidden">
     <div class="modal-panel chat-panel crt-reveal">
       <div class="modal-header">
@@ -1710,9 +662,7 @@
         </div>
         <button id="closeChatModalBtn" type="button" class="btn btn-sm">X</button>
       </div>
-
       <div id="chatMessagesContainer" class="chat-messages"></div>
-
       <form id="chatForm" class="chat-form">
         <input id="chatMessageInput" type="text" maxlength="500" placeholder="Digite sua mensagem..." autocomplete="off" />
         <button type="submit" class="btn btn-primary btn-sm">ENVIAR</button>
@@ -1720,27 +670,25 @@
     </div>
   </div>
 
-  <!-- TOAST -->
   <div id="toast" class="toast hidden"></div>
+
+  <!-- Firebase Compat SDK (Firestore no plano Spark gratuito) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 
   <script>
     (function () {
       'use strict';
 
-      /* ===================================================================
-         MÓDULO 1: CONFIGURAÇÃO, CONSTANTES & FIREBASE
-         =================================================================== */
-      // Substitua `null` pelo objeto firebaseConfig para ativar nuvem em tempo real.
-      // Enquanto for `null`, o app opera offline com fallback automático em localStorage.
-        const firebaseConfig = {
-    apiKey: "AIzaSyDHy2gArK7ERj8XZwTaCG_YaT5fsBkWYPo",
-    authDomain: "celestials-ae802.firebaseapp.com",
-    projectId: "celestials-ae802",
-    storageBucket: "celestials-ae802.firebasestorage.app",
-    messagingSenderId: "962092612448",
-    appId: "1:962092612448:web:7787c74bfdda78c5f53c05",
-    measurementId: "G-DBDDQB9TL1"
-  };
+      const firebaseConfig = {
+        apiKey: "AIzaSyDHy2gArK7ERj8XZwTaCG_YaT5fsBkWYPo",
+        authDomain: "celestials-ae802.firebaseapp.com",
+        projectId: "celestials-ae802",
+        storageBucket: "celestials-ae802.firebasestorage.app",
+        messagingSenderId: "962092612448",
+        appId: "1:962092612448:web:7787c74bfdda78c5f53c05",
+        measurementId: "G-DBDDQB9TL1"
+      };
 
       const STORAGE_KEY = 'celestials_crt_v2';
       const SYSTEMS = ['IX / Nihility', 'Corvideus', 'Le Ciel'];
@@ -1758,223 +706,115 @@
       const LOADER_ICONS = ['🪽', '🕯️', '<(￣︶￣)>', '⛧'];
 
       const DEFAULT_DATA = {
-        pins: {
-          'IX / Nihility': '1111',
-          'Corvideus': '2222',
-          'Le Ciel': '3333'
-        },
+        updatedAt: 0,
+        pins: { 'IX / Nihility': '1111', 'Corvideus': '2222', 'Le Ciel': '3333' },
         alters: [
-          {
-            id: 'ix-1',
-            system: 'IX / Nihility',
-            name: 'Noctis',
-            age: 24,
-            gender: 'Homem',
-            pronouns: 'ele/dele',
-            sexuality: 'Bissexual',
-            systemRole: 'Protector',
-            symptomHolder: 'Insônia ocasional',
-            hasFamily: 'Sim',
-            familyNames: 'Irmão de Lyra',
-            bio: 'Noites silenciosas, terminal aberto e café preto.',
-            appearance: 'Cabelo preto bagunçado, olhos escuros, casaco oversized e anéis discretos.',
-            favColor: '#45f76a',
-            pet: 'Gato',
-            song: 'Sweater Weather — The Neighbourhood',
-            comfort: 'Chuva na janela e café quente',
-            petPeeve: 'Falta de respeito com limites',
-            commPref: 'Texto',
-            loveLang: 'Tempo de qualidade',
-            hasInsys: 'Sim',
-            insysDesc: 'Irmão protetor de Lyra',
-            monoType: 'Mono',
-            openType: 'Fechadas',
-            interests: ['Namoro', 'Amizade'],
-            boundaries: 'Ir com calma antes de intimidade.',
-            aboRole: 'Alfa',
-            aboHeat: 'Não',
-            privatePublic: false,
-            peaceCoffin: ['❌'],
-            position: 'Top',
-            vanillaBdsm: 'Vanilla',
-            bdsmRole: 'Nenhum',
-            aftercare: 'Conversa calma e água.',
-            photos: []
-          },
-          {
-            id: 'cor-1',
-            system: 'Corvideus',
-            name: 'Kai',
-            age: 22,
-            gender: 'Não Binário',
-            pronouns: 'elu/delu',
-            sexuality: 'Queer',
-            systemRole: 'Gatekeeper',
-            symptomHolder: '',
-            hasFamily: 'Não',
-            familyNames: '',
-            bio: 'Direto ao ponto e leal com quem confia.',
-            appearance: 'Cabelo curto platinado, olhar sério e jaqueta escura.',
-            favColor: '#34d957',
-            pet: 'Aves',
-            song: 'After Dark — Mr. Kitty',
-            comfort: 'Fone no volume baixo e madrugada fria',
-            petPeeve: 'Gente invasiva',
-            commPref: 'Depende do dia',
-            loveLang: 'Atos de serviço',
-            hasInsys: 'Não',
-            insysDesc: '',
-            monoType: 'N-mono',
-            openType: 'Flexível',
-            interests: ['Amizade', 'Casual / Só sexo'],
-            boundaries: 'Sem apelidos logo de cara.',
-            aboRole: 'Beta',
-            aboHeat: 'Não',
-            privatePublic: true,
-            peaceCoffin: ['🍕', '💀'],
-            position: 'Flex',
-            vanillaBdsm: 'BDSM',
-            bdsmRole: 'Switch',
-            aftercare: 'Silêncio confortável e checar se está tudo bem.',
-            photos: []
-          },
-          {
-            id: 'cie-1',
-            system: 'Le Ciel',
-            name: 'Sol',
-            age: 23,
-            gender: 'Não Binário',
-            pronouns: 'elu/delu • ele/dele',
-            sexuality: 'Bissexual',
-            systemRole: 'Social',
-            symptomHolder: '',
-            hasFamily: 'Sim',
-            familyNames: 'Primo de Céu',
-            bio: 'Vindo do Rio pra trocar ideia com todo mundo.',
-            appearance: 'Cabelo ondulado, estilo urbano e fones sempre no pescoço.',
-            favColor: '#52ff73',
-            pet: 'Cão',
-            song: 'Golden Hour — JVKE',
-            comfort: 'Pôr do sol e suco gelado',
-            petPeeve: 'Ignorar mensagem por birra',
-            commPref: 'Áudio',
-            loveLang: 'Afeto verbal',
-            hasInsys: 'Sim',
-            insysDesc: 'Primo de Céu',
-            monoType: 'N-mono',
-            openType: 'Abertas',
-            interests: ['Amizade', 'Namoro', 'Qualquer um'],
-            boundaries: 'Comunicação clara sempre.',
-            aboRole: 'Ômega',
-            aboHeat: 'Sim, mas tomo bloqueadores',
-            privatePublic: true,
-            peaceCoffin: ['Estou aberto'],
-            position: 'Bottom',
-            vanillaBdsm: 'BDSM',
-            bdsmRole: 'Sub',
-            aftercare: 'Palavras gentis e tempo de descanso.',
-            photos: []
-          }
+          { id: 'ix-1', system: 'IX / Nihility', name: 'Noctis', age: 24, gender: 'Homem', pronouns: 'ele/dele', sexuality: 'Bissexual', systemRole: 'Protector', symptomHolder: 'Insônia ocasional', hasFamily: 'Sim', familyNames: 'Irmão de Lyra', bio: 'Noites silenciosas, terminal aberto e café preto.', appearance: 'Cabelo preto bagunçado.', favColor: '#45f76a', pet: 'Gato', song: '', comfort: '', petPeeve: '', commPref: 'Texto', loveLang: 'Tempo de qualidade', hasInsys: 'Não', insysDesc: '', monoType: 'Mono', openType: 'Fechadas', interests: ['Namoro', 'Amizade'], boundaries: '', aboRole: 'Alfa', aboHeat: 'Não', privatePublic: false, peaceCoffin: ['❌'], position: 'Top', vanillaBdsm: 'Vanilla', bdsmRole: 'Nenhum', aftercare: '', photos: [] },
+          { id: 'cor-1', system: 'Corvideus', name: 'Kai', age: 22, gender: 'Não Binário', pronouns: 'elu/delu', sexuality: 'Queer', systemRole: 'Gatekeeper', symptomHolder: '', hasFamily: 'Não', familyNames: '', bio: 'Direto ao ponto.', appearance: 'Cabelo curto platinado.', favColor: '#34d957', pet: 'Aves', song: '', comfort: '', petPeeve: '', commPref: 'Depende do dia', loveLang: 'Atos de serviço', hasInsys: 'Não', insysDesc: '', monoType: 'N-mono', openType: 'Flexível', interests: ['Amizade', 'Casual / Só sexo'], boundaries: '', aboRole: 'Beta', aboHeat: 'Não', privatePublic: true, peaceCoffin: ['🍕', '💀'], position: 'Flex', vanillaBdsm: 'BDSM', bdsmRole: 'Switch', aftercare: '', photos: [] },
+          { id: 'cie-1', system: 'Le Ciel', name: 'Sol', age: 23, gender: 'Não Binário', pronouns: 'elu/delu • ele/dele', sexuality: 'Bissexual', systemRole: 'Social', symptomHolder: '', hasFamily: 'Sim', familyNames: 'Primo de Céu', bio: 'Vindo do Rio.', appearance: 'Cabelo ondulado.', favColor: '#52ff73', pet: 'Cão', song: '', comfort: '', petPeeve: '', commPref: 'Áudio', loveLang: 'Afeto verbal', hasInsys: 'Não', insysDesc: '', monoType: 'N-mono', openType: 'Abertas', interests: ['Amizade', 'Namoro', 'Qualquer um'], boundaries: '', aboRole: 'Ômega', aboHeat: 'Sim, mas tomo bloqueadores', privatePublic: true, peaceCoffin: ['Estou aberto'], position: 'Bottom', vanillaBdsm: 'BDSM', bdsmRole: 'Sub', aftercare: '', photos: [] }
         ],
-        swipes: {
-          'cor-1': { 'ix-1': 'like' },
-          'cie-1': { 'ix-1': 'like' }
+        swipes: { 'cor-1': { 'ix-1': 'like' }, 'cie-1': { 'ix-1': 'like' } },
+        chats: { 'cie-1__ix-1': [{ senderId: 'cie-1', text: 'Oi! Tudo tranquilo por aí? ⛧', ts: Date.now() - 180000 }] }
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const escapeHtml = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const chatKey = (a, b) => [a, b].sort().join('__');
+
+      let db = null;
+      let isApplyingRemote = false;
+
+      const Cloud = {
+        init() {
+          if (!window.firebase || !firebaseConfig || !firebaseConfig.projectId) return;
+          try {
+            if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+            db = firebase.firestore();
+            $('syncStatusText').textContent = 'FIRESTORE';
+            this.listen();
+          } catch (e) {
+            console.warn('Firebase offline:', e);
+            $('syncStatusText').textContent = 'LOCAL';
+          }
         },
-        chats: {
-          'cie-1__ix-1': [
-            { senderId: 'cie-1', text: 'Oi! Tudo tranquilo por aí? ⛧', ts: Date.now() - 180000 }
-          ]
+        listen() {
+          if (!db) return;
+          db.collection('celestials_state').doc('main').onSnapshot((doc) => {
+            if (!doc.exists) return;
+            const remote = doc.data();
+            if (!remote || !Array.isArray(remote.alters)) return;
+            if ((remote.updatedAt || 0) <= (data.updatedAt || 0)) return;
+
+            isApplyingRemote = true;
+            data.updatedAt = remote.updatedAt || Date.now();
+            data.pins = remote.pins || data.pins;
+            data.alters = remote.alters;
+            data.swipes = remote.swipes || {};
+            data.chats = remote.chats || {};
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            isApplyingRemote = false;
+
+            if (state.loggedSystem) {
+              renderAll();
+              if (! $('chatModal').classList.contains('hidden')) renderChatMessages();
+            }
+          }, (err) => {
+            console.warn('Snapshot erro:', err);
+            $('syncStatusText').textContent = 'ERRO_SYNC';
+          });
+        },
+        async push(payload) {
+          if (!db || isApplyingRemote) return;
+          try {
+            await db.collection('celestials_state').doc('main').set(payload);
+            $('syncStatusText').textContent = 'SYNC_OK';
+          } catch (e) {
+            console.warn('Falha ao salvar no Firestore (talvez documento > 1 MiB):', e);
+            $('syncStatusText').textContent = 'LIMITE_DOC';
+            UI.toast('Firestore cheio/grande: use fotos menores ou URL.');
+          }
         }
       };
 
-      /* ===================================================================
-         MÓDULO 2: PERSISTÊNCIA (LOCALSTORAGE + HOOK FIREBASE)
-         =================================================================== */
       const Storage = {
         load() {
           try {
             const raw = localStorage.getItem(STORAGE_KEY);
             if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
-            const parsed = JSON.parse(raw);
-            if (!parsed.pins || !Array.isArray(parsed.alters)) {
-              return JSON.parse(JSON.stringify(DEFAULT_DATA));
-            }
-            if (!parsed.swipes) parsed.swipes = {};
-            if (!parsed.chats) parsed.chats = {};
-            return parsed;
+            const p = JSON.parse(raw);
+            return {
+              updatedAt: p.updatedAt || 0,
+              pins: p.pins || DEFAULT_DATA.pins,
+              alters: Array.isArray(p.alters) ? p.alters : DEFAULT_DATA.alters,
+              swipes: p.swipes || {},
+              chats: p.chats || {}
+            };
           } catch (_) {
             return JSON.parse(JSON.stringify(DEFAULT_DATA));
           }
         },
         save(payload) {
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-            // Ponto de integração para Firestore quando FIREBASE_CONFIG !== null
-            if (FIREBASE_CONFIG) {
-              // syncToFirestore(payload);
-            }
-          } catch (_) {
-            UI.toast('Armazenamento cheio. Tente fotos menores.');
-          }
+          payload.updatedAt = Date.now();
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch (_) {}
+          Cloud.push(payload);
         }
       };
 
-      /* ===================================================================
-         MÓDULO 3: ESTADO DA APLICAÇÃO
-         =================================================================== */
       const data = Storage.load();
       const state = {
-        loggedSystem: null,
-        frontingId: null,
-        activeTab: 'discover',
-        photoIdx: 0,
-        activeInfoId: null,
-        activeInfoTab: 'sobre',
-        activeFormTab: 'sobre',
-        activeChatPeerId: null,
-        lastMatchedPeerId: null,
-
+        loggedSystem: null, frontingId: null, activeTab: 'discover', photoIdx: 0,
+        activeInfoId: null, activeInfoTab: 'sobre', activeFormTab: 'sobre',
+        activeChatPeerId: null, lastMatchedPeerId: null,
         filters: { minAge: 0, maxAge: 100, gender: 'Todos', interest: 'Todos' },
         draftFilters: { minAge: 0, maxAge: 100, gender: 'Todos', interest: 'Todos' },
-
-        form: {
-          photos: [],
-          monoType: '',
-          openType: '',
-          interests: ['Amizade'],
-          aboRole: 'Beta',
-          aboHeat: 'Não',
-          peaceCoffin: [],
-          position: 'Flex',
-          vanillaBdsm: 'Vanilla',
-          bdsmRole: 'Nenhum'
-        }
+        form: { photos: [], monoType: '', openType: '', interests: ['Amizade'], aboRole: 'Beta', aboHeat: 'Não', peaceCoffin: [], position: 'Flex', vanillaBdsm: 'Vanilla', bdsmRole: 'Nenhum' }
       };
 
-      /* ===================================================================
-         MÓDULO 4: UTILITÁRIOS E AUXILIARES DE DOM
-         =================================================================== */
-      const $ = (id) => document.getElementById(id);
+      const getMyAlters = () => data.alters.filter((a) => a.system === state.loggedSystem);
+      const getAlter = (id) => data.alters.find((a) => a.id === id) || null;
 
-      function escapeHtml(str) {
-        return String(str == null ? '' : str).replace(/[&<>"']/g, (c) => (
-          { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
-        ));
-      }
-
-      function chatKey(a, b) {
-        return [a, b].sort().join('__');
-      }
-
-      function getMyAlters() {
-        return data.alters.filter((a) => a.system === state.loggedSystem);
-      }
-
-      function getAlter(id) {
-        return data.alters.find((a) => a.id === id) || null;
-      }
-
-      function compressImageFile(file, maxSize = 640, quality = 0.72) {
+      // Compressão forte para caber no Firestore sem pagar Storage
+      function compressImageFile(file, maxSize = 360, quality = 0.58) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onerror = () => reject(new Error('Falha ao ler arquivo'));
@@ -1982,18 +822,11 @@
             const img = new Image();
             img.onerror = () => reject(new Error('Imagem inválida'));
             img.onload = () => {
-              let w = img.width;
-              let h = img.height;
-              if (w > h && w > maxSize) {
-                h = Math.round((h * maxSize) / w);
-                w = maxSize;
-              } else if (h >= w && h > maxSize) {
-                w = Math.round((w * maxSize) / h);
-                h = maxSize;
-              }
+              let w = img.width, h = img.height;
+              if (w > h && w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
+              else if (h >= w && h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
               const canvas = document.createElement('canvas');
-              canvas.width = w;
-              canvas.height = h;
+              canvas.width = w; canvas.height = h;
               canvas.getContext('2d').drawImage(img, 0, 0, w, h);
               resolve(canvas.toDataURL('image/jpeg', quality));
             };
@@ -2004,152 +837,83 @@
       }
 
       const UI = {
-        _toastTimer: null,
+        _t: null,
         toast(msg) {
-          const el = $('toast');
-          el.textContent = msg;
-          el.classList.remove('hidden');
-          clearTimeout(this._toastTimer);
-          this._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+          const el = $('toast'); el.textContent = msg; el.classList.remove('hidden');
+          clearTimeout(this._t); this._t = setTimeout(() => el.classList.add('hidden'), 2600);
         },
-        withLoader(msg, task, delay = 360) {
-          const icon = LOADER_ICONS[Math.floor(Math.random() * LOADER_ICONS.length)];
-          $('loadingIcon').textContent = icon;
-          $('loadingText').textContent = msg;
-          $('loadingOverlay').classList.remove('hidden');
-          setTimeout(() => {
-            try {
-              task();
-            } catch (err) {
-              console.error(err);
-              UI.toast('Erro ao processar ação.');
-            } finally {
-              $('loadingOverlay').classList.add('hidden');
-            }
-          }, delay);
+        withLoader(msg, task, delay = 300) {
+          $('loadingIcon').textContent = LOADER_ICONS[Math.floor(Math.random() * LOADER_ICONS.length)];
+          $('loadingText').textContent = msg; $('loadingOverlay').classList.remove('hidden');
+          setTimeout(() => { try { task(); } finally { $('loadingOverlay').classList.add('hidden'); } }, delay);
         },
         renderChips(containerId, options, selectedValue, onSelect, isMulti = false) {
           const box = $(containerId);
           box.innerHTML = options.map((opt) => {
-            const active = isMulti
-              ? Array.isArray(selectedValue) && selectedValue.includes(opt)
-              : selectedValue === opt;
+            const active = isMulti ? Array.isArray(selectedValue) && selectedValue.includes(opt) : selectedValue === opt;
             return `<button type="button" class="chip ${active ? 'active' : ''}" data-val="${escapeHtml(opt)}">${escapeHtml(opt)}</button>`;
           }).join('');
-          box.querySelectorAll('.chip').forEach((btn) => {
-            btn.addEventListener('click', () => onSelect(btn.dataset.val));
-          });
+          box.querySelectorAll('.chip').forEach((btn) => btn.addEventListener('click', () => onSelect(btn.dataset.val)));
         }
       };
 
-      /* ===================================================================
-         MÓDULO 5: AUTENTICAÇÃO E NAVEGAÇÃO
-         =================================================================== */
       function initAuth() {
         $('loginForm').addEventListener('submit', (e) => {
           e.preventDefault();
           const sys = $('loginSystemSelect').value;
           const pin = $('loginPinInput').value.trim();
-          const err = $('loginError');
-
           if (pin !== data.pins[sys]) {
-            err.textContent = 'PIN incorreto para ' + sys + '.';
-            err.classList.remove('hidden');
+            $('loginError').textContent = 'PIN incorreto para ' + sys + '.';
+            $('loginError').classList.remove('hidden');
             return;
           }
-          err.classList.add('hidden');
-
+          $('loginError').classList.add('hidden');
           UI.withLoader('AUTENTICANDO ' + sys + '...', () => {
             state.loggedSystem = sys;
             const mine = getMyAlters();
             state.frontingId = mine.length ? mine[0].id : null;
-            state.photoIdx = 0;
-
             $('loginScreen').classList.add('hidden');
             $('appShell').classList.remove('hidden');
             $('loggedSystemBadge').textContent = 'SYS: ' + sys.toUpperCase();
             $('librarySystemName').textContent = sys;
             $('pinSystemLabel').textContent = sys;
             $('loginPinInput').value = '';
-
             switchTab('discover');
             renderAll();
-            UI.toast('CONECTADO: ' + sys);
-          }, 420);
+          });
         });
-
         $('logoutBtn').addEventListener('click', () => {
-          state.loggedSystem = null;
-          state.frontingId = null;
-          $('appShell').classList.add('hidden');
-          $('loginScreen').classList.remove('hidden');
+          state.loggedSystem = null; state.frontingId = null;
+          $('appShell').classList.add('hidden'); $('loginScreen').classList.remove('hidden');
         });
-
-        $('frontingSelect').addEventListener('change', (e) => {
-          state.frontingId = e.target.value;
-          state.photoIdx = 0;
-          renderAll();
-        });
-
-        document.querySelectorAll('.nav-btn').forEach((btn) => {
-          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-        });
+        $('frontingSelect').addEventListener('change', (e) => { state.frontingId = e.target.value; state.photoIdx = 0; renderAll(); });
+        document.querySelectorAll('.nav-btn').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
       }
 
       function switchTab(tab) {
         state.activeTab = tab;
-        ['discover', 'matches', 'library'].forEach((t) => {
-          const panel = $('tab-' + t);
-          if (t === tab) {
-            panel.classList.remove('hidden');
-            panel.classList.remove('crt-reveal');
-            void panel.offsetWidth;
-            panel.classList.add('crt-reveal');
-          } else {
-            panel.classList.add('hidden');
-          }
-        });
-        document.querySelectorAll('.nav-btn').forEach((btn) => {
-          btn.classList.toggle('active', btn.dataset.tab === tab);
-        });
+        ['discover', 'matches', 'library'].forEach((t) => $(`tab-${t}`).classList.toggle('hidden', t !== tab));
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
         renderAll();
       }
 
-      function renderAll() {
-        renderFrontingSelect();
-        renderDiscover();
-        renderMatches();
-        renderLibrary();
-        updateMatchesBadge();
-      }
+      function renderAll() { renderFrontingSelect(); renderDiscover(); renderMatches(); renderLibrary(); updateMatchesBadge(); }
 
       function renderFrontingSelect() {
         const sel = $('frontingSelect');
         const mine = getMyAlters();
-        if (!mine.length) {
-          sel.innerHTML = '<option value="">SEM ALTERS</option>';
-          $('matchesOwnerName').textContent = state.loggedSystem || '';
-          return;
-        }
-        if (!mine.some((a) => a.id === state.frontingId)) {
-          state.frontingId = mine[0].id;
-        }
-        sel.innerHTML = mine.map((a) => (
-          `<option value="${escapeHtml(a.id)}" ${a.id === state.frontingId ? 'selected' : ''}>${escapeHtml(a.name)} (${escapeHtml(a.age)})</option>`
-        )).join('');
-        const current = getAlter(state.frontingId);
-        $('matchesOwnerName').textContent = current ? current.name : '';
+        if (!mine.length) { sel.innerHTML = '<option value="">SEM ALTERS</option>'; return; }
+        if (!mine.some((a) => a.id === state.frontingId)) state.frontingId = mine[0].id;
+        sel.innerHTML = mine.map((a) => `<option value="${escapeHtml(a.id)}" ${a.id === state.frontingId ? 'selected' : ''}>${escapeHtml(a.name)} (${escapeHtml(a.age)})</option>`).join('');
+        const cur = getAlter(state.frontingId);
+        $('matchesOwnerName').textContent = cur ? cur.name : '';
       }
 
-      /* ===================================================================
-         MÓDULO 6: DESCOBRIR (BARALHO) E FILTROS
-         =================================================================== */
       function getDeckQueue() {
         if (!state.loggedSystem || !state.frontingId) return [];
         const mySwipes = data.swipes[state.frontingId] || {};
         return data.alters.filter((a) => {
-          if (a.system === state.loggedSystem) return false;
-          if (mySwipes[a.id]) return false;
+          if (a.system === state.loggedSystem || mySwipes[a.id]) return false;
           const age = Number(a.age) || 0;
           if (age < state.filters.minAge) return false;
           if (state.filters.maxAge < 100 && age > state.filters.maxAge) return false;
@@ -2160,773 +924,266 @@
       }
 
       function renderDiscover() {
-        const container = $('deckContainer');
-        const queue = getDeckQueue();
-        if (!queue.length) {
-          container.innerHTML = `
-            <div class="empty-box">
-              <div style="font-size:24px; color:var(--green-bright);">⛧</div>
-              <div>NENHUM DOSSIÊ DISPONÍVEL</div>
-              <div>Todos os perfis dos outros sistemas já foram vistos ou não batem com os filtros.</div>
-            </div>`;
+        const c = $('deckContainer'), q = getDeckQueue();
+        if (!q.length) {
+          c.innerHTML = `<div class="empty-box"><div style="font-size:24px;color:var(--green-bright);">⛧</div><div>NENHUM DOSSIÊ DISPONÍVEL</div></div>`;
           return;
         }
-
-        const a = queue[0];
-        const photos = (a.photos || []).filter(Boolean).slice(0, 2);
-        const totalPhotos = Math.max(photos.length, 1);
-        if (state.photoIdx >= totalPhotos) state.photoIdx = 0;
-
-        const bars = Array.from({ length: totalPhotos }).map((_, i) => (
-          `<div class="photo-bar ${i === state.photoIdx ? 'active' : ''}"></div>`
-        )).join('');
-
-        const mediaHtml = photos.length
+        const a = q[0], photos = (a.photos || []).filter(Boolean).slice(0, 2), total = Math.max(photos.length, 1);
+        if (state.photoIdx >= total) state.photoIdx = 0;
+        const bars = Array.from({ length: total }).map((_, i) => `<div class="photo-bar ${i === state.photoIdx ? 'active' : ''}"></div>`).join('');
+        const media = photos.length
           ? `<img src="${escapeHtml(photos[state.photoIdx])}" alt="${escapeHtml(a.name)}" />`
-          : `<div class="no-photo-dossier">
-               <div class="dossier-avatar">${escapeHtml(a.name.charAt(0).toUpperCase())}</div>
-               <div class="dossier-tag">[ NO_PHOTO // DOSSIER ]</div>
-               <div class="dossier-snippet">${escapeHtml(a.appearance || a.bio || 'Sem descrição visual cadastrada.')}</div>
-             </div>`;
-
-        container.innerHTML = `
-          <article class="deck-card crt-reveal">
-            <div class="deck-photo-area">
-              <div class="photo-bars">${bars}</div>
-              <div id="tapPrevPhoto" class="tap-zone left" title="Foto anterior"></div>
-              <div id="tapNextPhoto" class="tap-zone right" title="Próxima foto"></div>
-              ${mediaHtml}
-            </div>
-            <div class="deck-footer">
-              <div style="min-width:0;">
-                <h2 class="deck-name">${escapeHtml(a.name)} ${escapeHtml(a.age)}</h2>
-                <p class="deck-sys">SYS: ${escapeHtml(a.system)}</p>
-              </div>
-              <button id="cardVerInfoBtn" type="button" class="btn btn-sm">VER INFO</button>
-            </div>
-          </article>`;
-
-        $('tapPrevPhoto').addEventListener('click', () => {
-          if (photos.length > 1) {
-            state.photoIdx = (state.photoIdx - 1 + photos.length) % photos.length;
-            renderDiscover();
-          }
-        });
-        $('tapNextPhoto').addEventListener('click', () => {
-          if (photos.length > 1) {
-            state.photoIdx = (state.photoIdx + 1) % photos.length;
-            renderDiscover();
-          }
-        });
-        $('cardVerInfoBtn').addEventListener('click', () => openInfoModal(a.id));
+          : `<div class="no-photo-dossier"><div class="dossier-avatar">${escapeHtml(a.name.charAt(0).toUpperCase())}</div><div class="dossier-tag">[ NO_PHOTO // DOSSIER ]</div><div class="dossier-snippet">${escapeHtml(a.appearance || a.bio || '')}</div></div>`;
+        c.innerHTML = `<article class="deck-card crt-reveal"><div class="deck-photo-area"><div class="photo-bars">${bars}</div><div id="tapPrevPhoto" class="tap-zone left"></div><div id="tapNextPhoto" class="tap-zone right"></div>${media}</div><div class="deck-footer"><div><h2 class="deck-name">${escapeHtml(a.name)} ${escapeHtml(a.age)}</h2><p class="deck-sys">SYS: ${escapeHtml(a.system)}</p></div><button id="cardVerInfoBtn" type="button" class="btn btn-sm">VER INFO</button></div></article>`;
+        $('tapPrevPhoto').onclick = () => { if (photos.length > 1) { state.photoIdx = (state.photoIdx - 1 + photos.length) % photos.length; renderDiscover(); } };
+        $('tapNextPhoto').onclick = () => { if (photos.length > 1) { state.photoIdx = (state.photoIdx + 1) % photos.length; renderDiscover(); } };
+        $('cardVerInfoBtn').onclick = () => openInfoModal(a.id);
       }
 
       function doSwipe(action) {
-        const queue = getDeckQueue();
-        if (!queue.length || !state.frontingId) return;
-        const target = queue[0];
-
+        const q = getDeckQueue();
+        if (!q.length || !state.frontingId) return;
+        const target = q[0];
         if (!data.swipes[state.frontingId]) data.swipes[state.frontingId] = {};
         data.swipes[state.frontingId][target.id] = action === 'pass' ? 'pass' : 'like';
         Storage.save(data);
-
-        const isMatch = action !== 'pass' &&
-          data.swipes[target.id] &&
-          data.swipes[target.id][state.frontingId] === 'like';
-
-        state.photoIdx = 0;
-        renderAll();
-
+        const isMatch = action !== 'pass' && data.swipes[target.id]?.[state.frontingId] === 'like';
+        state.photoIdx = 0; renderAll();
         if (isMatch) {
           const me = getAlter(state.frontingId);
           state.lastMatchedPeerId = target.id;
           $('matchModalText').textContent = `${me ? me.name : ''} e ${target.name} (${target.system}) deram match!`;
           $('matchModal').classList.remove('hidden');
-        } else if (action === 'super') {
-          UI.toast('SUPER LIKE ENVIADO: ' + target.name);
-        } else if (action === 'like') {
-          UI.toast('LIKE ENVIADO: ' + target.name);
         }
       }
 
       function initFilters() {
-        const syncAgeLabel = () => {
-          let minV = Number($('filterMinAge').value);
-          let maxV = Number($('filterMaxAge').value);
-          if (minV > maxV) {
-            maxV = minV;
-            $('filterMaxAge').value = maxV;
-          }
+        const sync = () => {
+          let minV = +$('filterMinAge').value, maxV = +$('filterMaxAge').value;
+          if (minV > maxV) { maxV = minV; $('filterMaxAge').value = maxV; }
           $('filterAgeLabel').textContent = `${minV} — ${maxV >= 100 ? '100+' : maxV}`;
         };
-
-        const renderDraftFilterChips = () => {
-          UI.renderChips('filterGenderChips', ['Todos', ...GENDERS], state.draftFilters.gender, (val) => {
-            state.draftFilters.gender = val;
-            renderDraftFilterChips();
-          });
-          UI.renderChips('filterInterestChips', ['Todos', ...INTERESTS], state.draftFilters.interest, (val) => {
-            state.draftFilters.interest = val;
-            renderDraftFilterChips();
-          });
+        const renderChips = () => {
+          UI.renderChips('filterGenderChips', ['Todos', ...GENDERS], state.draftFilters.gender, (v) => { state.draftFilters.gender = v; renderChips(); });
+          UI.renderChips('filterInterestChips', ['Todos', ...INTERESTS], state.draftFilters.interest, (v) => { state.draftFilters.interest = v; renderChips(); });
         };
-
-        $('filterMinAge').addEventListener('input', syncAgeLabel);
-        $('filterMaxAge').addEventListener('input', syncAgeLabel);
-
-        $('openFilterBtn').addEventListener('click', () => {
-          state.draftFilters = { ...state.filters };
-          $('filterMinAge').value = state.draftFilters.minAge;
-          $('filterMaxAge').value = state.draftFilters.maxAge;
-          syncAgeLabel();
-          renderDraftFilterChips();
-          $('filterModal').classList.remove('hidden');
-        });
-
-        $('closeFilterModalBtn').addEventListener('click', () => $('filterModal').classList.add('hidden'));
-
-        $('applyFiltersBtn').addEventListener('click', () => {
-          state.filters = {
-            minAge: Number($('filterMinAge').value),
-            maxAge: Number($('filterMaxAge').value),
-            gender: state.draftFilters.gender,
-            interest: state.draftFilters.interest
-          };
-          const active = state.filters.minAge > 0 || state.filters.maxAge < 100 ||
-            state.filters.gender !== 'Todos' || state.filters.interest !== 'Todos';
+        $('filterMinAge').oninput = sync; $('filterMaxAge').oninput = sync;
+        $('openFilterBtn').onclick = () => { state.draftFilters = { ...state.filters }; $('filterMinAge').value = state.draftFilters.minAge; $('filterMaxAge').value = state.draftFilters.maxAge; sync(); renderChips(); $('filterModal').classList.remove('hidden'); };
+        $('closeFilterModalBtn').onclick = () => $('filterModal').classList.add('hidden');
+        $('applyFiltersBtn').onclick = () => {
+          state.filters = { minAge: +$('filterMinAge').value, maxAge: +$('filterMaxAge').value, gender: state.draftFilters.gender, interest: state.draftFilters.interest };
+          const active = state.filters.minAge > 0 || state.filters.maxAge < 100 || state.filters.gender !== 'Todos' || state.filters.interest !== 'Todos';
           $('filterActiveDot').classList.toggle('hidden', !active);
-          $('filterModal').classList.add('hidden');
-          state.photoIdx = 0;
-          renderDiscover();
-          UI.toast('FILTROS APLICADOS');
-        });
-
-        $('clearFiltersBtn').addEventListener('click', () => {
+          $('filterModal').classList.add('hidden'); state.photoIdx = 0; renderDiscover();
+        };
+        $('clearFiltersBtn').onclick = () => {
           state.filters = { minAge: 0, maxAge: 100, gender: 'Todos', interest: 'Todos' };
-          $('filterActiveDot').classList.add('hidden');
-          $('filterModal').classList.add('hidden');
-          state.photoIdx = 0;
-          renderDiscover();
-          UI.toast('FILTROS LIMPOS');
-        });
+          $('filterActiveDot').classList.add('hidden'); $('filterModal').classList.add('hidden'); state.photoIdx = 0; renderDiscover();
+        };
       }
 
-      /* ===================================================================
-         MÓDULO 7: MATCHES E CHAT (TEXTO & EMOJIS DO TECLADO APENAS)
-         =================================================================== */
-      function getMatchesForCurrent() {
+      const getMatchesForCurrent = () => {
         if (!state.frontingId) return [];
-        const mySwipes = data.swipes[state.frontingId] || {};
-        return data.alters.filter((a) => (
-          a.id !== state.frontingId &&
-          mySwipes[a.id] === 'like' &&
-          data.swipes[a.id] &&
-          data.swipes[a.id][state.frontingId] === 'like'
-        ));
-      }
-
-      function updateMatchesBadge() {
-        const count = getMatchesForCurrent().length;
-        const badge = $('matchesBadge');
-        badge.textContent = count;
-        badge.classList.toggle('hidden', count === 0);
-      }
+        const my = data.swipes[state.frontingId] || {};
+        return data.alters.filter((a) => a.id !== state.frontingId && my[a.id] === 'like' && data.swipes[a.id]?.[state.frontingId] === 'like');
+      };
+      const updateMatchesBadge = () => { const n = getMatchesForCurrent().length; $('matchesBadge').textContent = n; $('matchesBadge').classList.toggle('hidden', n === 0); };
 
       function renderMatches() {
-        const list = $('matchesList');
-        const matches = getMatchesForCurrent();
-        if (!matches.length) {
-          list.innerHTML = `<div class="empty-box">Nenhum match ainda para este alter. Continue explorando!</div>`;
-          return;
-        }
+        const list = $('matchesList'), matches = getMatchesForCurrent();
+        if (!matches.length) { list.innerHTML = `<div class="empty-box">Nenhum match ainda.</div>`; return; }
         list.innerHTML = matches.map((m) => {
           const msgs = data.chats[chatKey(state.frontingId, m.id)] || [];
-          const last = msgs.length ? msgs[msgs.length - 1].text : 'Toque em CHAT para iniciar';
-          const thumb = (m.photos && m.photos[0])
-            ? `<img src="${escapeHtml(m.photos[0])}" alt="${escapeHtml(m.name)}" />`
-            : escapeHtml(m.name.charAt(0).toUpperCase());
-          return `
-            <div class="item-card">
-              <div class="item-avatar">${thumb}</div>
-              <div class="item-info">
-                <div class="item-name">${escapeHtml(m.name)}, ${escapeHtml(m.age)}</div>
-                <div class="item-meta">SYS: ${escapeHtml(m.system)}</div>
-                <div class="item-last">${escapeHtml(last)}</div>
-              </div>
-              <div class="item-actions">
-                <button type="button" class="btn btn-primary btn-sm open-chat-btn" data-id="${escapeHtml(m.id)}">CHAT</button>
-                <button type="button" class="btn btn-sm open-info-btn" data-id="${escapeHtml(m.id)}">INFO</button>
-              </div>
-            </div>`;
+          const last = msgs.length ? msgs[msgs.length - 1].text : 'Toque em CHAT';
+          const thumb = m.photos?.[0] ? `<img src="${escapeHtml(m.photos[0])}" />` : escapeHtml(m.name.charAt(0).toUpperCase());
+          return `<div class="item-card"><div class="item-avatar">${thumb}</div><div class="item-info"><div class="item-name">${escapeHtml(m.name)}, ${escapeHtml(m.age)}</div><div class="item-meta">SYS: ${escapeHtml(m.system)}</div><div class="item-last">${escapeHtml(last)}</div></div><div class="item-actions"><button type="button" class="btn btn-primary btn-sm open-chat-btn" data-id="${escapeHtml(m.id)}">CHAT</button><button type="button" class="btn btn-sm open-info-btn" data-id="${escapeHtml(m.id)}">INFO</button></div></div>`;
         }).join('');
-
-        list.querySelectorAll('.open-chat-btn').forEach((b) => {
-          b.addEventListener('click', () => openChatModal(b.dataset.id));
-        });
-        list.querySelectorAll('.open-info-btn').forEach((b) => {
-          b.addEventListener('click', () => openInfoModal(b.dataset.id));
-        });
+        list.querySelectorAll('.open-chat-btn').forEach((b) => b.onclick = () => openChatModal(b.dataset.id));
+        list.querySelectorAll('.open-info-btn').forEach((b) => b.onclick = () => openInfoModal(b.dataset.id));
       }
 
       function openChatModal(peerId) {
-        const peer = getAlter(peerId);
-        if (!peer || !state.frontingId) return;
+        const peer = getAlter(peerId); if (!peer || !state.frontingId) return;
         state.activeChatPeerId = peerId;
-        $('chatHeaderName').textContent = peer.name;
-        $('chatHeaderSystem').textContent = 'SYS: ' + peer.system;
-        $('chatHeaderAvatar').innerHTML = (peer.photos && peer.photos[0])
-          ? `<img src="${escapeHtml(peer.photos[0])}" alt="${escapeHtml(peer.name)}" />`
-          : escapeHtml(peer.name.charAt(0).toUpperCase());
-        renderChatMessages();
-        $('chatModal').classList.remove('hidden');
-        $('chatMessageInput').focus();
+        $('chatHeaderName').textContent = peer.name; $('chatHeaderSystem').textContent = 'SYS: ' + peer.system;
+        $('chatHeaderAvatar').innerHTML = peer.photos?.[0] ? `<img src="${escapeHtml(peer.photos[0])}" />` : escapeHtml(peer.name.charAt(0).toUpperCase());
+        renderChatMessages(); $('chatModal').classList.remove('hidden'); $('chatMessageInput').focus();
       }
 
       function renderChatMessages() {
-        const box = $('chatMessagesContainer');
-        const key = chatKey(state.frontingId, state.activeChatPeerId);
-        const msgs = data.chats[key] || [];
-        if (!msgs.length) {
-          box.innerHTML = `<div class="empty-box" style="margin:auto;">Envie a primeira mensagem usando seu teclado!</div>`;
-          return;
-        }
-        box.innerHTML = msgs.map((m) => {
-          const isMe = m.senderId === state.frontingId;
-          const time = new Date(m.ts || Date.now()).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-          return `
-            <div class="chat-bubble ${isMe ? 'me' : 'peer'}">
-              <div>${escapeHtml(m.text)}</div>
-              <div class="chat-time">${time}</div>
-            </div>`;
-        }).join('');
+        const box = $('chatMessagesContainer'), msgs = data.chats[chatKey(state.frontingId, state.activeChatPeerId)] || [];
+        if (!msgs.length) { box.innerHTML = `<div class="empty-box" style="margin:auto;">Envie a primeira mensagem!</div>`; return; }
+        box.innerHTML = msgs.map((m) => `<div class="chat-bubble ${m.senderId === state.frontingId ? 'me' : 'peer'}"><div>${escapeHtml(m.text)}</div><div class="chat-time">${new Date(m.ts || Date.now()).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</div></div>`).join('');
         box.scrollTop = box.scrollHeight;
       }
 
       function initChatAndMatches() {
-        $('btnPass').addEventListener('click', () => doSwipe('pass'));
-        $('btnSuper').addEventListener('click', () => doSwipe('super'));
-        $('btnLike').addEventListener('click', () => doSwipe('like'));
-
-        $('closeMatchModalBtn').addEventListener('click', () => $('matchModal').classList.add('hidden'));
-        $('matchOpenChatBtn').addEventListener('click', () => {
-          $('matchModal').classList.add('hidden');
-          if (state.lastMatchedPeerId) openChatModal(state.lastMatchedPeerId);
-        });
-
-        $('closeChatModalBtn').addEventListener('click', () => {
-          $('chatModal').classList.add('hidden');
-          state.activeChatPeerId = null;
-        });
-
-        $('chatForm').addEventListener('submit', (e) => {
+        $('btnPass').onclick = () => doSwipe('pass');
+        $('btnSuper').onclick = () => doSwipe('super');
+        $('btnLike').onclick = () => doSwipe('like');
+        $('closeMatchModalBtn').onclick = () => $('matchModal').classList.add('hidden');
+        $('matchOpenChatBtn').onclick = () => { $('matchModal').classList.add('hidden'); if (state.lastMatchedPeerId) openChatModal(state.lastMatchedPeerId); };
+        $('closeChatModalBtn').onclick = () => { $('chatModal').classList.add('hidden'); state.activeChatPeerId = null; };
+        $('chatForm').onsubmit = (e) => {
           e.preventDefault();
-          const input = $('chatMessageInput');
-          const text = input.value.trim();
+          const text = $('chatMessageInput').value.trim();
           if (!text || !state.activeChatPeerId || !state.frontingId) return;
-          const key = chatKey(state.frontingId, state.activeChatPeerId);
-          if (!data.chats[key]) data.chats[key] = [];
-          data.chats[key].push({ senderId: state.frontingId, text, ts: Date.now() });
-          Storage.save(data);
-          input.value = '';
-          renderChatMessages();
-          renderMatches();
-        });
+          const k = chatKey(state.frontingId, state.activeChatPeerId);
+          (data.chats[k] = data.chats[k] || []).push({ senderId: state.frontingId, text, ts: Date.now() });
+          Storage.save(data); $('chatMessageInput').value = ''; renderChatMessages(); renderMatches();
+        };
       }
 
-      /* ===================================================================
-         MÓDULO 8: MODAL VER INFO (5 ABAS LÓGICAS)
-         =================================================================== */
-      function infoBlock(label, value, rawHtml = false) {
-        return `
-          <div class="info-block">
-            <div class="info-key">${escapeHtml(label)}</div>
-            <div class="info-val">${rawHtml ? value : escapeHtml(value || 'Não informado')}</div>
-          </div>`;
-      }
+      const infoBlock = (l, v, raw = false) => `<div class="info-block"><div class="info-key">${escapeHtml(l)}</div><div class="info-val">${raw ? v : escapeHtml(v || 'Não informado')}</div></div>`;
 
       function openInfoModal(id) {
-        const a = getAlter(id);
-        if (!a) return;
-        state.activeInfoId = id;
-        state.activeInfoTab = 'sobre';
-        $('infoModalTitle').textContent = `${a.name}, ${a.age}`;
-        $('infoModalSystem').textContent = 'SYS: ' + a.system;
-        renderInfoModal();
-        $('infoModal').classList.remove('hidden');
+        const a = getAlter(id); if (!a) return;
+        state.activeInfoId = id; state.activeInfoTab = 'sobre';
+        $('infoModalTitle').textContent = `${a.name}, ${a.age}`; $('infoModalSystem').textContent = 'SYS: ' + a.system;
+        renderInfoModal(); $('infoModal').classList.remove('hidden');
       }
 
       function renderInfoModal() {
-        const a = getAlter(state.activeInfoId);
-        if (!a) return;
-        const isOwner = a.system === state.loggedSystem;
-        const canSeePrivate = isOwner || !!a.privatePublic;
-
-        const tabs = [
-          { id: 'sobre', label: '1. SOBRE' },
-          { id: 'favs', label: '2. FAVS' },
-          { id: 'relacoes', label: '3. RELAÇÕES' },
-          { id: 'abo', label: '4. ABO' }
-        ];
-        if (canSeePrivate) {
-          tabs.push({ id: 'privado', label: isOwner && !a.privatePublic ? '5. PRIVADO [PRIVADO]' : '5. PRIVADO/+18' });
-        }
-
-        const tabsBox = $('infoSubtabs');
-        tabsBox.innerHTML = tabs.map((t) => (
-          `<button type="button" class="subtab-btn ${state.activeInfoTab === t.id ? 'active' : ''}" data-it="${t.id}">${t.label}</button>`
-        )).join('');
-        tabsBox.querySelectorAll('.subtab-btn').forEach((b) => {
-          b.addEventListener('click', () => {
-            state.activeInfoTab = b.dataset.it;
-            renderInfoModal();
-          });
-        });
-
+        const a = getAlter(state.activeInfoId); if (!a) return;
+        const isOwner = a.system === state.loggedSystem, canSeePrivate = isOwner || !!a.privatePublic;
+        const tabs = [{ id: 'sobre', label: '1. SOBRE' }, { id: 'favs', label: '2. FAVS' }, { id: 'relacoes', label: '3. RELAÇÕES' }, { id: 'abo', label: '4. ABO' }];
+        if (canSeePrivate) tabs.push({ id: 'privado', label: '5. PRIVADO/+18' });
+        $('infoSubtabs').innerHTML = tabs.map((t) => `<button type="button" class="subtab-btn ${state.activeInfoTab === t.id ? 'active' : ''}" data-it="${t.id}">${t.label}</button>`).join('');
+        $('infoSubtabs').querySelectorAll('.subtab-btn').forEach((b) => b.onclick = () => { state.activeInfoTab = b.dataset.it; renderInfoModal(); });
         const body = $('infoModalBody');
-        let html = '';
-
         if (state.activeInfoTab === 'sobre') {
           const photos = (a.photos || []).filter(Boolean).slice(0, 2);
-          const photoHtml = photos.length
-            ? `<div class="photos-grid">${photos.map((p) => `<div class="photo-preview-item"><img src="${escapeHtml(p)}" alt="${escapeHtml(a.name)}" /></div>`).join('')}</div>`
-            : `<div class="info-block" style="text-align:center;"><div class="dossier-tag">[ NO_PHOTO // DOSSIER ]</div></div>`;
-
-          html = `
-            ${photoHtml}
-            <div class="grid-2">
-              ${infoBlock('Nome & Idade', `${a.name}, ${a.age}`)}
-              ${infoBlock('Gênero', a.gender)}
-              ${infoBlock('Pronomes', a.pronouns)}
-              ${infoBlock('Sexualidade', a.sexuality)}
-              ${infoBlock('Role no sistema', a.systemRole)}
-              ${infoBlock('Symptom holder', a.symptomHolder)}
-            </div>
-            ${infoBlock('Tem família?', a.hasFamily === 'Sim' ? `Sim${a.familyNames ? ' — ' + a.familyNames : ''}` : 'Não')}
-            ${infoBlock('Bio', a.bio)}
-            ${infoBlock('Descrição física', a.appearance)}
-          `;
+          body.innerHTML = `${photos.length ? `<div class="photos-grid">${photos.map((p) => `<div class="photo-preview-item"><img src="${escapeHtml(p)}" /></div>`).join('')}</div>` : ''}<div class="grid-2">${infoBlock('Nome', a.name)}${infoBlock('Idade', a.age)}${infoBlock('Gênero', a.gender)}${infoBlock('Pronomes', a.pronouns)}</div>${infoBlock('Bio', a.bio)}${infoBlock('Aparência', a.appearance)}`;
         } else if (state.activeInfoTab === 'favs') {
-          const colorHtml = `<div style="display:flex; align-items:center; gap:8px;">
-            <span style="width:20px; height:20px; border:1px solid var(--green-main); background:${escapeHtml(a.favColor || '#45f76a')}; display:inline-block;"></span>
-            <span>${escapeHtml(a.favColor || '#45f76a')}</span>
-          </div>`;
-          html = `
-            <div class="grid-2">
-              ${infoBlock('Cor favorita', colorHtml, true)}
-              ${infoBlock('Pet', a.pet)}
-            </div>
-            ${infoBlock('Música que te define', a.song)}
-            ${infoBlock('Conforto imediato', a.comfort)}
-            ${infoBlock('Algo que não suportas', a.petPeeve)}
-          `;
+          body.innerHTML = `${infoBlock('Cor', a.favColor)}${infoBlock('Pet', a.pet)}${infoBlock('Música', a.song)}${infoBlock('Conforto', a.comfort)}`;
         } else if (state.activeInfoTab === 'relacoes') {
-          const intHtml = (a.interests || []).map((i) => `<span class="status-tag solid">${escapeHtml(i)}</span>`).join(' ') || 'Não informado';
-          html = `
-            <div class="grid-2">
-              ${infoBlock('Preferência de conversa', a.commPref)}
-              ${infoBlock('Linguagem de afeto', a.loveLang)}
-            </div>
-            ${infoBlock('Relações Insys', a.hasInsys === 'Sim' ? `Sim${a.insysDesc ? ' — ' + a.insysDesc : ''}` : 'Não')}
-            <div class="grid-2">
-              ${infoBlock('Mono / N-mono', a.monoType)}
-              ${infoBlock('Formato', a.openType)}
-            </div>
-            ${infoBlock('Interesses', `<div class="chip-row">${intHtml}</div>`, true)}
-            ${infoBlock('Limites', a.boundaries)}
-          `;
+          body.innerHTML = `${infoBlock('Interesses', (a.interests || []).join(', '))}${infoBlock('Mono/N-mono', a.monoType)}${infoBlock('Limites', a.boundaries)}`;
         } else if (state.activeInfoTab === 'abo') {
-          html = `
-            ${infoBlock('Role ABO / Omegaverse', a.aboRole)}
-            ${infoBlock('Possui cio?', a.aboHeat)}
-          `;
+          body.innerHTML = `${infoBlock('Role', a.aboRole)}${infoBlock('Cio', a.aboHeat)}`;
         } else if (state.activeInfoTab === 'privado' && canSeePrivate) {
-          const pcHtml = (a.peaceCoffin || []).length
-            ? `<div class="chip-row">${a.peaceCoffin.map((c) => `<span class="status-tag solid">${escapeHtml(c)}</span>`).join('')}</div>`
-            : 'Não informado';
-          const badge = isOwner && !a.privatePublic ? '<span class="status-tag">[PRIVADO]</span> ' : '';
-          html = `
-            ${infoBlock('Status de visibilidade', `${badge}${a.privatePublic ? 'Público' : 'Oculto para outros sistemas'}`, true)}
-            ${infoBlock('🕊️⚰️', pcHtml, true)}
-            <div class="grid-2">
-              ${infoBlock('Top / Bottom / Flex', a.position)}
-              ${infoBlock('Vanilla / BDSM', a.vanillaBdsm)}
-            </div>
-            ${a.vanillaBdsm === 'BDSM' ? infoBlock('Preferência BDSM', a.bdsmRole) : ''}
-            ${infoBlock('Aftercare favorito', a.aftercare)}
-          `;
+          body.innerHTML = `${infoBlock('🕊️⚰️', (a.peaceCoffin || []).join(' '))}${infoBlock('Posição', a.position)}${infoBlock('Estilo', a.vanillaBdsm)}${infoBlock('Aftercare', a.aftercare)}`;
         }
-
-        body.innerHTML = html;
       }
 
-      /* ===================================================================
-         MÓDULO 9: BIBLIOTECA E FORMULÁRIO ESPAÇADO (5 ABAS)
-         =================================================================== */
       function renderLibrary() {
-        const list = $('libraryList');
-        const mine = getMyAlters();
-        if (!mine.length) {
-          list.innerHTML = `<div class="empty-box">Nenhum perfil cadastrado em ${escapeHtml(state.loggedSystem)}.</div>`;
-          return;
-        }
-        list.innerHTML = mine.map((a) => {
-          const thumb = (a.photos && a.photos[0])
-            ? `<img src="${escapeHtml(a.photos[0])}" alt="${escapeHtml(a.name)}" />`
-            : escapeHtml(a.name.charAt(0).toUpperCase());
-          return `
-            <div class="item-card">
-              <div class="item-avatar">${thumb}</div>
-              <div class="item-info">
-                <div class="item-name">${escapeHtml(a.name)}, ${escapeHtml(a.age)}</div>
-                <div class="item-meta">${escapeHtml(a.gender)}${a.systemRole ? ' // ' + escapeHtml(a.systemRole) : ''}</div>
-              </div>
-              <div class="item-actions" style="flex-direction:row;">
-                <button type="button" class="btn btn-sm edit-alter-btn" data-id="${escapeHtml(a.id)}">EDITAR</button>
-                <button type="button" class="btn btn-danger btn-sm del-alter-btn" data-id="${escapeHtml(a.id)}">X</button>
-              </div>
-            </div>`;
-        }).join('');
-
-        list.querySelectorAll('.edit-alter-btn').forEach((b) => {
-          b.addEventListener('click', () => openAlterForm(b.dataset.id));
-        });
-        list.querySelectorAll('.del-alter-btn').forEach((b) => {
-          b.addEventListener('click', () => deleteAlter(b.dataset.id));
-        });
+        const list = $('libraryList'), mine = getMyAlters();
+        if (!mine.length) { list.innerHTML = `<div class="empty-box">Nenhum perfil.</div>`; return; }
+        list.innerHTML = mine.map((a) => `<div class="item-card"><div class="item-avatar">${a.photos?.[0] ? `<img src="${escapeHtml(a.photos[0])}" />` : escapeHtml(a.name.charAt(0).toUpperCase())}</div><div class="item-info"><div class="item-name">${escapeHtml(a.name)}, ${escapeHtml(a.age)}</div><div class="item-meta">${escapeHtml(a.gender)}</div></div><div class="item-actions" style="flex-direction:row;"><button type="button" class="btn btn-sm edit-alter-btn" data-id="${escapeHtml(a.id)}">EDITAR</button><button type="button" class="btn btn-danger btn-sm del-alter-btn" data-id="${escapeHtml(a.id)}">X</button></div></div>`).join('');
+        list.querySelectorAll('.edit-alter-btn').forEach((b) => b.onclick = () => openAlterForm(b.dataset.id));
+        list.querySelectorAll('.del-alter-btn').forEach((b) => b.onclick = () => deleteAlter(b.dataset.id));
       }
 
       function switchFormTab(tab) {
         state.activeFormTab = tab;
-        document.querySelectorAll('#formSubtabs .subtab-btn').forEach((btn) => {
-          btn.classList.toggle('active', btn.dataset.ftab === tab);
-        });
-        ['sobre', 'favs', 'relacoes', 'abo', 'privado'].forEach((t) => {
-          const pane = $('fpane-' + t);
-          if (t === tab) {
-            pane.classList.remove('hidden');
-            pane.classList.remove('crt-reveal');
-            void pane.offsetWidth;
-            pane.classList.add('crt-reveal');
-          } else {
-            pane.classList.add('hidden');
-          }
-        });
+        document.querySelectorAll('#formSubtabs .subtab-btn').forEach((b) => b.classList.toggle('active', b.dataset.ftab === tab));
+        ['sobre', 'favs', 'relacoes', 'abo', 'privado'].forEach((t) => $('fpane-' + t).classList.toggle('hidden', t !== tab));
       }
 
       function renderFormDynamicChips() {
-        UI.renderChips('fMonoChips', MONO_OPTS, state.form.monoType, (val) => {
-          state.form.monoType = state.form.monoType === val ? '' : val;
+        UI.renderChips('fMonoChips', MONO_OPTS, state.form.monoType, (v) => { state.form.monoType = state.form.monoType === v ? '' : v; renderFormDynamicChips(); });
+        UI.renderChips('fOpenChips', OPEN_OPTS, state.form.openType, (v) => { state.form.openType = state.form.openType === v ? '' : v; renderFormDynamicChips(); });
+        UI.renderChips('fInterestChips', INTERESTS, state.form.interests, (v) => { state.form.interests = state.form.interests.includes(v) ? state.form.interests.filter((x) => x !== v) : [...state.form.interests, v]; renderFormDynamicChips(); }, true);
+        UI.renderChips('fAboRoleChips', ABO_ROLES, state.form.aboRole, (v) => { state.form.aboRole = v; renderFormDynamicChips(); });
+        UI.renderChips('fAboHeatChips', ABO_HEATS, state.form.aboHeat, (v) => { state.form.aboHeat = v; renderFormDynamicChips(); });
+        UI.renderChips('fPositionChips', POSITION_OPTS, state.form.position, (v) => { state.form.position = v; renderFormDynamicChips(); });
+        UI.renderChips('fVanillaChips', VANILLA_OPTS, state.form.vanillaBdsm, (v) => { state.form.vanillaBdsm = v; if (v !== 'BDSM') state.form.bdsmRole = 'Nenhum'; renderFormDynamicChips(); });
+        UI.renderChips('fBdsmRoleChips', BDSM_ROLE_OPTS, state.form.bdsmRole, (v) => { state.form.bdsmRole = v; renderFormDynamicChips(); });
+        const pcBox = $('fPeaceCoffinChips'), allPc = [...PEACE_COFFIN_MULTI, ...PEACE_COFFIN_EXCLUSIVE], ex = state.form.peaceCoffin.find((x) => PEACE_COFFIN_EXCLUSIVE.includes(x));
+        pcBox.innerHTML = allPc.map((opt) => `<button type="button" class="chip ${state.form.peaceCoffin.includes(opt) ? 'active' : ''}" data-pc="${escapeHtml(opt)}" ${ex && opt !== ex ? 'disabled' : ''}>${escapeHtml(opt)}</button>`).join('');
+        pcBox.querySelectorAll('.chip').forEach((b) => b.onclick = () => {
+          const val = b.dataset.pc;
+          if (PEACE_COFFIN_EXCLUSIVE.includes(val)) state.form.peaceCoffin = state.form.peaceCoffin.includes(val) ? [] : [val];
+          else state.form.peaceCoffin = state.form.peaceCoffin.includes(val) ? state.form.peaceCoffin.filter((x) => x !== val) : [...state.form.peaceCoffin.filter((x) => !PEACE_COFFIN_EXCLUSIVE.includes(x)), val];
           renderFormDynamicChips();
         });
-        UI.renderChips('fOpenChips', OPEN_OPTS, state.form.openType, (val) => {
-          state.form.openType = state.form.openType === val ? '' : val;
-          renderFormDynamicChips();
-        });
-        UI.renderChips('fInterestChips', INTERESTS, state.form.interests, (val) => {
-          if (state.form.interests.includes(val)) {
-            state.form.interests = state.form.interests.filter((x) => x !== val);
-          } else {
-            state.form.interests.push(val);
-          }
-          renderFormDynamicChips();
-        }, true);
-        UI.renderChips('fAboRoleChips', ABO_ROLES, state.form.aboRole, (val) => {
-          state.form.aboRole = val;
-          renderFormDynamicChips();
-        });
-        UI.renderChips('fAboHeatChips', ABO_HEATS, state.form.aboHeat, (val) => {
-          state.form.aboHeat = val;
-          renderFormDynamicChips();
-        });
-        UI.renderChips('fPositionChips', POSITION_OPTS, state.form.position, (val) => {
-          state.form.position = val;
-          renderFormDynamicChips();
-        });
-        UI.renderChips('fVanillaChips', VANILLA_OPTS, state.form.vanillaBdsm, (val) => {
-          state.form.vanillaBdsm = val;
-          if (val !== 'BDSM') state.form.bdsmRole = 'Nenhum';
-          $('bdsmSubGroup').classList.toggle('hidden', val !== 'BDSM');
-          renderFormDynamicChips();
-        });
-        UI.renderChips('fBdsmRoleChips', BDSM_ROLE_OPTS, state.form.bdsmRole, (val) => {
-          state.form.bdsmRole = val;
-          renderFormDynamicChips();
-        });
-
-        // Lógica de bloqueio mútuo para 🕊️⚰️
-        const pcBox = $('fPeaceCoffinChips');
-        const allPc = [...PEACE_COFFIN_MULTI, ...PEACE_COFFIN_EXCLUSIVE];
-        const exclusiveActive = state.form.peaceCoffin.find((x) => PEACE_COFFIN_EXCLUSIVE.includes(x));
-        pcBox.innerHTML = allPc.map((opt) => {
-          const active = state.form.peaceCoffin.includes(opt);
-          const disabled = !!exclusiveActive && opt !== exclusiveActive;
-          return `<button type="button" class="chip ${active ? 'active' : ''}" data-pc="${escapeHtml(opt)}" ${disabled ? 'disabled' : ''}>${escapeHtml(opt)}</button>`;
-        }).join('');
-        pcBox.querySelectorAll('.chip').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const val = btn.dataset.pc;
-            if (PEACE_COFFIN_EXCLUSIVE.includes(val)) {
-              state.form.peaceCoffin = state.form.peaceCoffin.includes(val) ? [] : [val];
-            } else {
-              if (state.form.peaceCoffin.includes(val)) {
-                state.form.peaceCoffin = state.form.peaceCoffin.filter((x) => x !== val);
-              } else {
-                state.form.peaceCoffin = [...state.form.peaceCoffin.filter((x) => !PEACE_COFFIN_EXCLUSIVE.includes(x)), val];
-              }
-            }
-            renderFormDynamicChips();
-          });
-        });
-
         $('bdsmSubGroup').classList.toggle('hidden', state.form.vanillaBdsm !== 'BDSM');
       }
 
       function renderFormPhotosPreview() {
-        const box = $('formPhotosPreview');
-        if (!state.form.photos.length) {
-          box.innerHTML = '';
-          return;
-        }
-        box.innerHTML = state.form.photos.map((src, i) => `
-          <div class="photo-preview-item">
-            <img src="${escapeHtml(src)}" alt="Foto ${i + 1}" />
-            <button type="button" class="photo-rm-btn" data-idx="${i}">X</button>
-          </div>
-        `).join('');
-        box.querySelectorAll('.photo-rm-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.form.photos.splice(Number(btn.dataset.idx), 1);
-            renderFormPhotosPreview();
-          });
-        });
+        $('formPhotosPreview').innerHTML = state.form.photos.map((src, i) => `<div class="photo-preview-item"><img src="${escapeHtml(src)}" /><button type="button" class="photo-rm-btn" data-idx="${i}">X</button></div>`).join('');
+        $('formPhotosPreview').querySelectorAll('.photo-rm-btn').forEach((b) => b.onclick = () => { state.form.photos.splice(+b.dataset.idx, 1); renderFormPhotosPreview(); });
       }
 
       function openAlterForm(editId) {
-        $('alterForm').reset();
-        $('alterFormError').classList.add('hidden');
-        state.form.photos = [];
-
+        $('alterForm').reset(); $('alterFormError').classList.add('hidden'); state.form.photos = [];
         if (editId) {
-          const a = getAlter(editId);
-          if (!a || a.system !== state.loggedSystem) return;
-          $('alterFormTitle').textContent = 'EDITAR PERFIL';
-          $('editAlterId').value = a.id;
-          $('fName').value = a.name || '';
-          $('fAge').value = a.age ?? 0;
-          $('fGender').value = a.gender || '';
-          $('fPronouns').value = a.pronouns || '';
-          $('fSexuality').value = a.sexuality || '';
-          $('fSystemRole').value = a.systemRole || '';
-          $('fSymptomHolder').value = a.symptomHolder || '';
-          $('fHasFamily').value = a.hasFamily || 'Não';
-          $('fFamilyNames').value = a.familyNames || '';
-          $('fBio').value = a.bio || '';
-          $('fAppearance').value = a.appearance || '';
-          $('fFavColor').value = a.favColor || '#45f76a';
-          $('fFavColorHex').textContent = a.favColor || '#45f76a';
-          $('fPet').value = a.pet || 'Gato';
-          $('fSong').value = a.song || '';
-          $('fComfort').value = a.comfort || '';
-          $('fPetPeeve').value = a.petPeeve || '';
-          $('fCommPref').value = a.commPref || 'Texto';
-          $('fLoveLang').value = a.loveLang || 'Tempo de qualidade';
-          $('fHasInsys').value = a.hasInsys || 'Não';
-          $('fInsysDesc').value = a.insysDesc || '';
-          $('fBoundaries').value = a.boundaries || '';
-          $('fPrivatePublic').checked = !!a.privatePublic;
-          $('fAftercare').value = a.aftercare || '';
-          $('fPhotoUrl1').value = '';
-          $('fPhotoUrl2').value = '';
-
+          const a = getAlter(editId); if (!a || a.system !== state.loggedSystem) return;
+          $('alterFormTitle').textContent = 'EDITAR PERFIL'; $('editAlterId').value = a.id;
+          $('fName').value = a.name || ''; $('fAge').value = a.age ?? 0; $('fGender').value = a.gender || '';
+          $('fPronouns').value = a.pronouns || ''; $('fSexuality').value = a.sexuality || ''; $('fSystemRole').value = a.systemRole || '';
+          $('fSymptomHolder').value = a.symptomHolder || ''; $('fHasFamily').value = a.hasFamily || 'Não'; $('fFamilyNames').value = a.familyNames || '';
+          $('fBio').value = a.bio || ''; $('fAppearance').value = a.appearance || ''; $('fFavColor').value = a.favColor || '#45f76a';
+          $('fFavColorHex').textContent = a.favColor || '#45f76a'; $('fPet').value = a.pet || 'Gato'; $('fSong').value = a.song || '';
+          $('fComfort').value = a.comfort || ''; $('fPetPeeve').value = a.petPeeve || ''; $('fCommPref').value = a.commPref || 'Texto';
+          $('fLoveLang').value = a.loveLang || 'Tempo de qualidade'; $('fHasInsys').value = a.hasInsys || 'Não'; $('fInsysDesc').value = a.insysDesc || '';
+          $('fBoundaries').value = a.boundaries || ''; $('fPrivatePublic').checked = !!a.privatePublic; $('fAftercare').value = a.aftercare || '';
           state.form.photos = (a.photos || []).filter(Boolean).slice(0, 2);
-          state.form.monoType = a.monoType || '';
-          state.form.openType = a.openType || '';
-          state.form.interests = Array.isArray(a.interests) ? [...a.interests] : [];
-          state.form.aboRole = a.aboRole || 'Beta';
-          state.form.aboHeat = a.aboHeat || 'Não';
-          state.form.peaceCoffin = Array.isArray(a.peaceCoffin) ? [...a.peaceCoffin] : [];
-          state.form.position = a.position || 'Flex';
-          state.form.vanillaBdsm = a.vanillaBdsm || 'Vanilla';
-          state.form.bdsmRole = a.bdsmRole || 'Nenhum';
+          state.form.monoType = a.monoType || ''; state.form.openType = a.openType || '';
+          state.form.interests = [...(a.interests || [])]; state.form.aboRole = a.aboRole || 'Beta'; state.form.aboHeat = a.aboHeat || 'Não';
+          state.form.peaceCoffin = [...(a.peaceCoffin || [])]; state.form.position = a.position || 'Flex'; state.form.vanillaBdsm = a.vanillaBdsm || 'Vanilla'; state.form.bdsmRole = a.bdsmRole || 'Nenhum';
         } else {
-          $('alterFormTitle').textContent = 'NOVO PERFIL';
-          $('editAlterId').value = '';
-          $('fFavColor').value = '#45f76a';
-          $('fFavColorHex').textContent = '#45f76a';
-          $('fPrivatePublic').checked = false;
-          state.form.monoType = '';
-          state.form.openType = '';
-          state.form.interests = ['Amizade'];
-          state.form.aboRole = 'Beta';
-          state.form.aboHeat = 'Não';
-          state.form.peaceCoffin = [];
-          state.form.position = 'Flex';
-          state.form.vanillaBdsm = 'Vanilla';
-          state.form.bdsmRole = 'Nenhum';
+          $('alterFormTitle').textContent = 'NOVO PERFIL'; $('editAlterId').value = '';
+          state.form = { photos: [], monoType: '', openType: '', interests: ['Amizade'], aboRole: 'Beta', aboHeat: 'Não', peaceCoffin: [], position: 'Flex', vanillaBdsm: 'Vanilla', bdsmRole: 'Nenhum' };
         }
-
-        renderFormDynamicChips();
-        renderFormPhotosPreview();
-        switchFormTab('sobre');
-        $('alterFormModal').classList.remove('hidden');
+        renderFormDynamicChips(); renderFormPhotosPreview(); switchFormTab('sobre'); $('alterFormModal').classList.remove('hidden');
       }
 
       function saveAlterForm() {
-        const err = $('alterFormError');
-        const name = $('fName').value.trim();
-        const ageRaw = $('fAge').value.trim();
-        const gender = $('fGender').value;
-
-        if (!name) {
-          switchFormTab('sobre');
-          err.textContent = 'NOME é obrigatório.';
-          err.classList.remove('hidden');
-          $('fName').focus();
-          return;
+        const name = $('fName').value.trim(), ageRaw = $('fAge').value.trim(), gender = $('fGender').value;
+        if (!name || ageRaw === '' || !gender || !state.form.interests.length) {
+          $('alterFormError').textContent = 'Preencha Nome, Idade, Gênero e ao menos 1 Interesse.';
+          $('alterFormError').classList.remove('hidden'); return;
         }
-        if (ageRaw === '' || isNaN(Number(ageRaw)) || Number(ageRaw) < 0) {
-          switchFormTab('sobre');
-          err.textContent = 'IDADE válida (0+) é obrigatória.';
-          err.classList.remove('hidden');
-          $('fAge').focus();
-          return;
-        }
-        if (!gender) {
-          switchFormTab('sobre');
-          err.textContent = 'GÊNERO é obrigatório.';
-          err.classList.remove('hidden');
-          $('fGender').focus();
-          return;
-        }
-        if (!state.form.interests.length) {
-          switchFormTab('relacoes');
-          err.textContent = 'Selecione pelo menos 1 INTERESSE.';
-          err.classList.remove('hidden');
-          return;
-        }
-
-        err.classList.add('hidden');
         const urls = [$('fPhotoUrl1').value.trim(), $('fPhotoUrl2').value.trim()].filter(Boolean);
-        const photos = [...state.form.photos, ...urls].slice(0, 2);
         const editId = $('editAlterId').value;
-
         const payload = {
-          id: editId || ('alt-' + Date.now()),
-          system: state.loggedSystem,
-          name,
-          age: Number(ageRaw),
-          gender,
-          pronouns: $('fPronouns').value.trim(),
-          sexuality: $('fSexuality').value.trim(),
-          systemRole: $('fSystemRole').value.trim(),
-          symptomHolder: $('fSymptomHolder').value.trim(),
-          hasFamily: $('fHasFamily').value,
-          familyNames: $('fFamilyNames').value.trim(),
-          bio: $('fBio').value.trim(),
-          appearance: $('fAppearance').value.trim(),
-          favColor: $('fFavColor').value,
-          pet: $('fPet').value,
-          song: $('fSong').value.trim(),
-          comfort: $('fComfort').value.trim(),
-          petPeeve: $('fPetPeeve').value.trim(),
-          commPref: $('fCommPref').value,
-          loveLang: $('fLoveLang').value,
-          hasInsys: $('fHasInsys').value,
-          insysDesc: $('fInsysDesc').value.trim(),
-          monoType: state.form.monoType,
-          openType: state.form.openType,
-          interests: [...state.form.interests],
-          boundaries: $('fBoundaries').value.trim(),
-          aboRole: state.form.aboRole,
-          aboHeat: state.form.aboHeat,
-          privatePublic: $('fPrivatePublic').checked,
-          peaceCoffin: [...state.form.peaceCoffin],
-          position: state.form.position,
-          vanillaBdsm: state.form.vanillaBdsm,
-          bdsmRole: state.form.vanillaBdsm === 'BDSM' ? state.form.bdsmRole : 'Nenhum',
-          aftercare: $('fAftercare').value.trim(),
-          photos
+          id: editId || ('alt-' + Date.now()), system: state.loggedSystem, name, age: +ageRaw, gender,
+          pronouns: $('fPronouns').value.trim(), sexuality: $('fSexuality').value.trim(), systemRole: $('fSystemRole').value.trim(),
+          symptomHolder: $('fSymptomHolder').value.trim(), hasFamily: $('fHasFamily').value, familyNames: $('fFamilyNames').value.trim(),
+          bio: $('fBio').value.trim(), appearance: $('fAppearance').value.trim(), favColor: $('fFavColor').value, pet: $('fPet').value,
+          song: $('fSong').value.trim(), comfort: $('fComfort').value.trim(), petPeeve: $('fPetPeeve').value.trim(),
+          commPref: $('fCommPref').value, loveLang: $('fLoveLang').value, hasInsys: $('fHasInsys').value, insysDesc: $('fInsysDesc').value.trim(),
+          monoType: state.form.monoType, openType: state.form.openType, interests: [...state.form.interests], boundaries: $('fBoundaries').value.trim(),
+          aboRole: state.form.aboRole, aboHeat: state.form.aboHeat, privatePublic: $('fPrivatePublic').checked,
+          peaceCoffin: [...state.form.peaceCoffin], position: state.form.position, vanillaBdsm: state.form.vanillaBdsm,
+          bdsmRole: state.form.vanillaBdsm === 'BDSM' ? state.form.bdsmRole : 'Nenhum', aftercare: $('fAftercare').value.trim(),
+          photos: [...state.form.photos, ...urls].slice(0, 2)
         };
-
-        if (editId) {
-          const idx = data.alters.findIndex((a) => a.id === editId);
-          if (idx !== -1) data.alters[idx] = payload;
-          UI.toast('PERFIL ATUALIZADO');
-        } else {
-          data.alters.push(payload);
-          if (!state.frontingId) state.frontingId = payload.id;
-          UI.toast('PERFIL CRIADO');
-        }
-        Storage.save(data);
-        $('alterFormModal').classList.add('hidden');
-        renderAll();
+        if (editId) { const i = data.alters.findIndex((a) => a.id === editId); if (i !== -1) data.alters[i] = payload; }
+        else { data.alters.push(payload); if (!state.frontingId) state.frontingId = payload.id; }
+        Storage.save(data); $('alterFormModal').classList.add('hidden'); renderAll(); UI.toast('SALVO');
       }
 
       function deleteAlter(id) {
-        if (getMyAlters().length <= 1) {
-          UI.toast('Mantenha ao menos 1 perfil.');
-          return;
-        }
+        if (getMyAlters().length <= 1) { UI.toast('Mantenha ao menos 1 perfil.'); return; }
         data.alters = data.alters.filter((a) => a.id !== id);
-        if (state.frontingId === id) {
-          const rem = getMyAlters();
-          state.frontingId = rem.length ? rem[0].id : null;
-        }
-        Storage.save(data);
-        renderAll();
-        UI.toast('PERFIL REMOVIDO');
+        Storage.save(data); renderAll(); UI.toast('REMOVIDO');
       }
 
       function initLibraryAndModals() {
-        $('openCreateAlterBtn').addEventListener('click', () => openAlterForm(null));
-        $('closeAlterFormBtn').addEventListener('click', () => $('alterFormModal').classList.add('hidden'));
-        $('cancelAlterFormBtn').addEventListener('click', () => $('alterFormModal').classList.add('hidden'));
-        $('submitAlterFormBtn').addEventListener('click', saveAlterForm);
-        $('closeInfoModalBtn').addEventListener('click', () => $('infoModal').classList.add('hidden'));
-
-        document.querySelectorAll('#formSubtabs .subtab-btn').forEach((btn) => {
-          btn.addEventListener('click', () => switchFormTab(btn.dataset.ftab));
-        });
-
-        $('fFavColor').addEventListener('input', (e) => {
-          $('fFavColorHex').textContent = e.target.value;
-        });
-
-        $('fGalleryInput').addEventListener('change', async (e) => {
-          const files = Array.from(e.target.files || []);
-          if (!files.length) return;
-          for (const file of files) {
-            if (state.form.photos.length >= 2) {
-              UI.toast('MÁXIMO DE 2 FOTOS POR PERFIL');
-              break;
-            }
-            try {
-              const dataUrl = await compressImageFile(file);
-              state.form.photos.push(dataUrl);
-            } catch (_) {
-              UI.toast('Erro ao comprimir imagem.');
-            }
+        $('openCreateAlterBtn').onclick = () => openAlterForm(null);
+        $('closeAlterFormBtn').onclick = () => $('alterFormModal').classList.add('hidden');
+        $('cancelAlterFormBtn').onclick = () => $('alterFormModal').classList.add('hidden');
+        $('submitAlterFormBtn').onclick = saveAlterForm;
+        $('closeInfoModalBtn').onclick = () => $('infoModal').classList.add('hidden');
+        document.querySelectorAll('#formSubtabs .subtab-btn').forEach((b) => b.onclick = () => switchFormTab(b.dataset.ftab));
+        $('fFavColor').oninput = (e) => $('fFavColorHex').textContent = e.target.value;
+        $('fGalleryInput').onchange = async (e) => {
+          for (const file of Array.from(e.target.files || [])) {
+            if (state.form.photos.length >= 2) break;
+            state.form.photos.push(await compressImageFile(file));
           }
-          e.target.value = '';
-          renderFormPhotosPreview();
-        });
-
-        $('savePinBtn').addEventListener('click', () => {
+          e.target.value = ''; renderFormPhotosPreview();
+        };
+        $('savePinBtn').onclick = () => {
           const next = $('newSystemPinInput').value.trim();
-          if (next.length < 3) {
-            UI.toast('Use no mínimo 3 dígitos.');
-            return;
-          }
-          data.pins[state.loggedSystem] = next;
-          Storage.save(data);
-          $('newSystemPinInput').value = '';
-          UI.toast('PIN ATUALIZADO');
-        });
+          if (next.length < 3) { UI.toast('Mínimo 3 dígitos.'); return; }
+          data.pins[state.loggedSystem] = next; Storage.save(data); $('newSystemPinInput').value = ''; UI.toast('PIN ATUALIZADO');
+        };
       }
 
-      /* ===================================================================
-         INICIALIZAÇÃO
-         =================================================================== */
+      Cloud.init();
       initAuth();
       initFilters();
       initChatAndMatches();
