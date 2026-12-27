@@ -380,6 +380,10 @@
     .audio-painel{padding:8px 12px;display:flex;flex-direction:column;gap:6px;font-size:10px;border-top:1px solid var(--green-border)}
     .audio-lista{display:flex;flex-direction:column;gap:4px;padding:0 12px;max-height:90px;overflow-y:auto;flex-shrink:0}
     .audio-lista:not(:empty){padding:6px 12px}
+    .chat-form textarea{min-height:44px;resize:none;flex:1}
+    .chat-bubble>div:first-child{white-space:pre-wrap}
+    .quiz-oculto{display:none!important}
+    #quizBarra{padding:14px 16px;border-bottom:1px solid var(--green-border);font-family:var(--font-pixel);font-size:22px;color:var(--green-bright);min-height:78px}
   </style>
 </head>
 <body>
@@ -469,6 +473,10 @@
           </div>
           <span class="status-tag">STATUS: SYNC</span>
         </div>
+        <div class="pin-box">
+          <div class="field-label">SEU HUMOR AGORA</div><input id="meuHumor" type="text" maxlength="40" placeholder="Escreva como você está" />
+          <div class="field-label">RECADO</div><select id="meuRecado"><option value="">—</option><option>AFK</option><option>Troquei de front</option><option>Respondo depois</option><option>Ocupade</option><option>Indo dormir</option><option>Pode chamar</option></select>
+        </div>
         <div id="matchesList" style="display:flex; flex-direction:column; gap:10px;"></div>
       </section>
 
@@ -484,23 +492,26 @@
       </section>
 
       <section id="tab-mural" class="tab-panel hidden">
-        <span class="status-tag" style="align-self:flex-end">VERSÃO 17</span>
+        <span class="status-tag" style="align-self:flex-end">VERSÃO 1.14</span>
         <div id="contadores" class="post" style="font-size:11px"></div>
                 <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px"><button type="button" class="btn btn-sm btn-primary" data-sec="posts">POSTS</button><button type="button" class="btn btn-sm" data-sec="jogo">QUIZ</button><button type="button" class="btn btn-sm" data-sec="arcade">JOGOS</button><button type="button" class="btn btn-sm" data-sec="ranking">RANKING</button></div>
         <div id="sec-posts" style="display:flex;flex-direction:column;gap:10px">
         <form id="postForm" class="pin-box">
           <textarea id="postText" maxlength="280" placeholder="No que você está pensando?"></textarea>
+          <input id="postFoto" type="url" placeholder="Link da foto (opcional)" />
+          <label class="field-hint">Dura <select id="postDur" style="width:auto"><option value="12">12 horas</option><option value="8">8 horas</option><option value="6">6 horas</option></select></label>
           <button type="submit" class="btn btn-primary btn-sm">PUBLICAR</button>
         </form>
         <div id="feed" style="display:flex;flex-direction:column;gap:10px"></div>
         </div>
         <div id="sec-jogo" class="hidden" style="display:flex;flex-direction:column;gap:10px"></div>
         <div id="sec-arcade" class="hidden" style="display:flex;flex-direction:column;gap:10px"></div>
+        <div id="sec-semana" class="hidden" style="display:flex;flex-direction:column;gap:10px"></div>
         <div id="sec-ranking" class="hidden" style="display:flex;flex-direction:column;gap:10px"></div>
       </section>
 
       <section id="tab-settings" class="tab-panel hidden">
-        <div class="section-head"><span class="status-tag">VERSÃO 17</span></div>
+        <div class="section-head"><span class="status-tag">VERSÃO 1.14</span></div>
         <div class="pin-box">
           <div class="field-label">COR DA INTERFACE (SÓ NESTE APARELHO)</div>
           <div id="themeList" class="theme-grid"></div>
@@ -629,9 +640,9 @@
               <div class="field-group"><label for="fSexTipo" class="field-label">Sexualidade <span class="req">*</span></label><select id="fSexTipo"><option value="">Selecione...</option><option>Multi</option><option>Homossexual</option><option>Hetero</option><option>Outro</option></select><input id="fSexuality" type="text" class="hidden" placeholder="Descreva" /></div>
             </div>
             <div class="grid-2"><div class="field-group"><label for="fAltura" class="field-label">Altura</label><input id="fAltura" type="text" maxlength="12" placeholder="1,70 m" /></div><div class="field-group"><label for="fEspTipo" class="field-label">Espécie</label><select id="fEspTipo"><option value="">Selecione...</option><option>Humano</option><option>Não humano</option></select><input id="fEspecie" type="text" maxlength="30" class="hidden" placeholder="Elfo, anjo..." /></div></div>
-          <div class="field-group"><span class="field-label">Línguas</span><div id="fLinguas" class="chip-row"></div><input id="fLinguaOutra" type="text" maxlength="60" class="hidden" placeholder="Quais outras?" /></div>
-          <div class="field-group"><span class="field-label">Gostos</span><div id="fGostos" class="chip-row"></div></div>
-          <div class="field-group"><label for="fXeno" class="field-label">Xeno?</label><select id="fXeno"><option>Não</option><option>Sim</option></select><input id="fXenoDesc" type="text" class="hidden" placeholder="Descreva" /></div>
+          <div class="field-group"><span class="field-label">Línguas que fala ou está aprendendo</span><div id="fLinguas" class="chip-row"></div><input id="fLinguaOutra" type="text" maxlength="60" class="hidden" placeholder="Quais outras?" /></div>
+          <div class="field-group"><span class="field-label">Gostos</span><div id="fGostos" class="chip-row"></div><input id="fGostoOutro" type="text" maxlength="80" placeholder="Outros gostos" /></div>
+          <div class="field-group"><label for="fXeno" class="field-label">Xenogêneros?</label><select id="fXeno"><option>Não</option><option>Sim</option></select><input id="fXenoDesc" type="text" class="hidden" placeholder="Descreva" /></div>
           </div>
           <div class="form-section-box">
             <h4 class="form-section-title">BIO E APARÊNCIA</h4>
@@ -651,14 +662,14 @@
 
         <div id="fpane-favs" class="form-pane hidden">
           <div class="form-section-box">
-            <h4 class="form-section-title">COR &amp; PET</h4>
+            <h4 class="form-section-title">PREFERÊNCIAS</h4>
             <div class="field-group"><label for="fFavColor" class="field-label">Cor favorita</label><div class="color-row"><input id="fFavColor" type="color" value="#93ba94" /><span id="fFavColorHex">#93ba94</span></div></div>
             <div class="field-group"><label for="fPet" class="field-label">Pet favorito</label><select id="fPet"><option value="Gato">Gato</option><option value="Cão">Cão</option><option value="Aves">Aves</option><option value="Plantas">Plantas</option><option value="Outros">Outros</option></select></div>
-          </div>
-          <div class="form-section-box">
-            <h4 class="form-section-title">PREFERÊNCIAS &amp; CONFORTO</h4>
             <div class="field-group"><label for="fSong" class="field-label">Música que te define</label><input id="fSong" type="text" /></div>
             <div class="field-group"><label for="fSongUrl" class="field-label">Link do Spotify (opcional)</label><input id="fSongUrl" type="url" placeholder="https://open.spotify.com/track/..." /></div>
+          </div>
+          <div class="form-section-box">
+            <h4 class="form-section-title">CONFORTO &amp; LIMITES</h4>
             <div class="field-group"><label for="fComfort" class="field-label">Coisas que me regulam em crises</label><textarea id="fComfort"></textarea></div>
             <div class="field-group"><label for="fPetPeeve" class="field-label">Algo que não suportas</label><textarea id="fPetPeeve"></textarea></div>
             <div class="field-group"><label for="fBoundaries" class="field-label">Limites</label><textarea id="fBoundaries"></textarea></div>
@@ -668,7 +679,7 @@
         <div id="fpane-relacoes" class="form-pane hidden">
           <div class="form-section-box">
             <h4 class="form-section-title">COMUNICAÇÃO E AFETO</h4>
-            <div class="field-group"><label for="fCommPref" class="field-label">Preferência de conversa</label><select id="fCommPref"><option value="Texto">Texto</option><option value="Áudio">Áudio</option><option value="Chamada">Chamada</option><option value="Depende do dia">Depende do dia</option></select></div>
+            <div class="field-group"><label for="fCommPref" class="field-label">Preferência de conversa</label><select id="fCommPref"><option value="Texto">Texto</option><option value="Áudio">Áudio</option><option value="Chamada">Chamada</option><option value="Depende do dia">Depende do dia</option><option value="Tanto faz">Tanto faz</option></select></div>
             <div class="field-group"><label for="fLoveLang" class="field-label">Linguagem de afeto</label><select id="fLoveLang"><option>Tempo de qualidade</option><option>Toque físico</option><option>Presentes</option><option>Atos de serviço</option><option>Palavras de afirmação</option></select></div>
           </div>
           <div class="form-section-box">
@@ -683,7 +694,7 @@
           </div>
           <div class="form-section-box">
             <h4 class="form-section-title">INTERESSES <span class="req">*</span></h4>
-            <div id="fInterestChips" class="chip-row"></div>
+            <div class="field-group"><div id="fInterestChips" class="chip-row"></div></div>
           </div>
         </div>
 
@@ -692,6 +703,7 @@
             <h4 class="form-section-title">ABO / OMEGAVERSE</h4>
             <div class="field-group"><span class="field-label">Role</span><div id="fAboRoleChips" class="chip-row"></div><input id="fAboOutro" type="text" maxlength="40" class="hidden" placeholder="Qual?" /></div>
             <div class="field-group"><span class="field-label">Possui cio?</span><div id="fAboHeatChips" class="chip-row"></div></div>
+            <div class="field-group"><label for="fAboHomo" class="field-label">Aceita relação entre mesmo role (alfa x alfa...)?</label><select id="fAboHomo"><option value="">Selecione...</option><option>Sim</option><option>Não</option><option>Depende</option></select></div>
           </div>
         </div>
 
@@ -705,14 +717,16 @@
           </div>
           <div class="form-section-box">
             <h4 class="form-section-title">🕊️⚰️</h4>
-            <div id="fPeaceCoffinChips" class="chip-row"></div>
+            <div class="field-group"><div id="fPeaceCoffinChips" class="chip-row"></div></div>
           </div>
           <div class="form-section-box">
             <h4 class="form-section-title">DINÂMICA +18</h4>
             <div class="field-group"><span class="field-label">Top / Bottom / Flex</span><div id="fPositionChips" class="chip-row"></div></div>
             <div class="field-group"><span class="field-label">Vanilla / BDSM</span><div id="fVanillaChips" class="chip-row"></div></div>
-            <div id="bdsmSubGroup" class="field-group hidden"><span class="field-label">Preferência BDSM</span><div id="fBdsmRoleChips" class="chip-row"></div></div>
-            <div class="field-group"><label for="fAftercare" class="field-label">Aftercare</label><textarea id="fAftercare"></textarea></div>
+            <div id="bdsmSubGroup" class="field-group hidden"><span class="field-label">Preferência BDSM</span><div id="fBdsmRoleChips" class="chip-row"></div><input id="fBdsmOutro" type="text" maxlength="40" class="hidden" placeholder="Qual?" /></div>
+            <div class="field-group"><label for="fDinTexto" class="field-label">Dinâmicas de relacionamento que prefere</label><textarea id="fDinTexto" maxlength="300"></textarea></div>
+            <div class="field-group"><label for="fFetiches" class="field-label">Fetiches</label><textarea id="fFetiches" maxlength="300"></textarea></div>
+            <div class="field-group"><label for="fAfterSim" class="field-label">Aftercare</label><select id="fAfterSim"><option>Não</option><option>Sim</option></select><textarea id="fAftercare"></textarea></div>
           </div>
         </div>
       </form>
@@ -749,22 +763,13 @@
         <button id="btnDesfazer" type="button" class="btn btn-danger btn-sm" style="margin-left:auto">DESFAZER</button>
         <button id="closeChatModalBtn" type="button" class="btn btn-sm">X</button>
       </div>
-      <div class="humor-bar"><span id="humorOutro"></span><label>Meu humor <select id="meuHumor"><option value="">—</option><option>ESTÁVEL</option><option>CANSADO</option><option>AFK</option><option>MODO NOTURNO</option></select></label></div>
-      <div class="humor-bar"><input id="meuRecado" type="text" maxlength="80" placeholder="Meu recado de saída (ex.: troquei de front)" /></div>
-      <div class="humor-bar"><span>Mensagens somem em 48h</span><button type="button" id="btnLimpar" class="btn btn-danger btn-sm">APAGAR MENSAGENS</button></div>
+      <div class="humor-bar"><span id="humorOutro"></span></div>
+      <div class="humor-bar"><span>Mensagens somem em 5 dias</span><button type="button" id="btnLimpar" class="btn btn-danger btn-sm">APAGAR MENSAGENS</button></div>
       <div id="recadoOutro" class="digitando hidden"></div>
       <div id="chatMessagesContainer" class="chat-messages"></div>
-      <div id="audioLista" class="audio-lista"></div>
-      <div id="audioPainel" class="audio-painel hidden">
-        <div class="chip-row" id="vozes"></div>
-        <label>Tom (grave ↔ agudo) <input id="vTom" type="range" min="0.6" max="1.9" step="0.01" value="1" /></label>
-        <label>Timbre (encorpado ↔ fino) <input id="vTimbre" type="range" min="0.8" max="1.3" step="0.01" value="1" /></label>
-        <div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn btn-sm" id="aGravar">● GRAVAR</button><button type="button" class="btn btn-sm" id="aPrevia" disabled>▶ PRÉVIA</button><button type="button" class="btn btn-primary btn-sm" id="aEnviar" disabled>ENVIAR ÁUDIO</button></div>
-        <div class="field-hint" id="aStatus">Até 30 s. Só a voz modificada é enviada, e toca uma vez.</div>
-      </div>
       <form id="chatForm" class="chat-form">
-        <button type="button" id="btnAudio" class="btn btn-sm" aria-label="Gravar áudio">🎙</button>
-        <input id="chatMessageInput" type="text" maxlength="500" placeholder="Digite sua mensagem..." autocomplete="off" />
+        
+        <textarea id="chatMessageInput" rows="2" maxlength="500" placeholder="Digite sua mensagem..."></textarea>
         <button type="submit" class="btn btn-primary btn-sm">ENVIAR</button>
       </form>
     </div>
@@ -802,14 +807,14 @@
     'NXdS8hK9ATMaZu2nefYjjxS5i4J2': 'Corvideus',
     'cLJvvhSfqlMFXSe5euKV2XYwaeB2': 'Le Ciel'
   };
-  const PRIV = ['peaceCoffin', 'position', 'vanillaBdsm', 'bdsmRole', 'aftercare'];
+  const PRIV = ['peaceCoffin', 'position', 'vanillaBdsm', 'bdsmRole', 'aftercare', 'bdsmOutro', 'dinamicas', 'dinamicaTexto', 'fetiches'];
   const menor = (a) => !!a && Number(a.age) < 18;
   window.ehMenor = menor;
 
   function limpar(a) {
     if (!menor(a)) return a;
     const ok = (a.interests || []).filter((i) => i === 'Amizade' || i === 'Família');
-    const c = { ...a, interests: ok.length ? ok : ['Amizade'], monoType: '', openType: '', aboRole: '', aboOutro: '', aboHeat: '', privatePublic: false };
+    const c = { ...a, interests: ok.length ? ok : ['Amizade'], monoType: '', openType: '', aboRole: '', aboOutro: '', aboHeat: '', aboHomo: '', privatePublic: false };
     PRIV.forEach((k) => delete c[k]);
     return c;
   }
@@ -819,7 +824,7 @@
   let db, uid, data, avisar, erro, subs = [], fila = Promise.resolve();
   let alters = {}, privados = {}, swipes = {}, chats = {}, msgs = {}, subPriv = {}, subMsg = {};
 
-  const VALIDADE = 48 * 3600 * 1000;
+  const VALIDADE = 5 * 24 * 3600 * 1000;
   setInterval(() => {
     let mudou = false;
     Object.keys(msgs).forEach((k) => {
@@ -921,9 +926,11 @@
         !(msgs[k] || []).some((x) => x.ts === m.ts && x.senderId === m.senderId));
       if (!novas.length) continue;
       const ref = db.doc('chats/' + k);
-      if (!chats[k]) await tentar(() => ref.set({ alterA, alterB, uids: [A.ownerUid, B.ownerUid] }));
+      if (!chats[k]) await ref.set({ alterA, alterB, uids: [A.ownerUid, B.ownerUid] }).catch(() => {});
       for (const m of novas) {
-        await tentar(() => ref.collection('messages').doc(m.ts + '_' + m.senderId).set({ senderId: m.senderId, text: m.text, ts: m.ts }));
+        const doc = ref.collection('messages').doc(m.ts + '_' + m.senderId);
+        try { await doc.set({ senderId: m.senderId, text: m.text, ts: m.ts }); }
+        catch (e) { if (!(await doc.get().then((d) => d.exists).catch(() => false))) { console.warn(e); falha = e; } }
       }
     }
     if (falha) throw falha;
@@ -976,7 +983,7 @@
 
       const SYSTEMS = ['IX / Nihility', 'Corvideus', 'Le Ciel'];
       const GENDERS = ['Homem', 'Mulher', 'Não Binário'];
-      const INTERESTS = ['Amizade', 'Família', 'Namoro', 'Casual / Só sexo', 'Qualquer um'];
+      const INTERESTS = ['Amizade', 'Família', 'Namoro', 'Algo casual', 'Ficante fixo', 'Só sexo', 'Qualquer um'];
       const MONO_OPTS = ['Mono', 'N-mono'];
       const OPEN_OPTS = ['Fechadas', 'Abertas', 'Flexível', 'Marmita', 'Couple x Couple'];
       const ABO_ROLES = ['Alfa', 'Beta', 'Ômega', 'Outros'];
@@ -985,7 +992,8 @@
       const PEACE_COFFIN_EXCLUSIVE = ['❌'];
       const POSITION_OPTS = ['Top', 'Bottom', 'Flex'];
       const VANILLA_OPTS = ['Vanilla', 'BDSM'];
-      const BDSM_ROLE_OPTS = ['Dom', 'Sub', 'Switch', 'Nenhum'];
+      const BDSM_ROLE_OPTS = ['Dom', 'Sub', 'Switch', 'Nenhum', 'Outros'];
+      const DINAMICAS = ['Bondage', 'Shibari', 'Disciplina', 'Brat / Tamer', 'Praise', 'Degradação', 'Impact play', 'Sensation play', 'Service', 'Pet play', 'Roleplay adulto', 'Master / Slave'];
       const LOADER_ICONS = ['🪽', '🕯️', '<(￣︶￣)>', '⛧'];
 
       const $ = (id) => document.getElementById(id);
@@ -1065,7 +1073,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
           try {
             const sys = await Nuvem.entrar($('loginEmail').value.trim(), $('loginPinInput').value);
             state.loggedSystem = sys;
-            firebase.firestore().doc('limites/' + firebase.auth().currentUser.uid).get().then((d) => { superes = d.data()?.supers || []; }).catch(() => {});
+            firebase.firestore().doc('limites/' + firebase.auth().currentUser.uid).get().then((d) => { superes = d.data()?.porPerfil || {}; }).catch(() => {});
             aplicarTema(lerTema());
             $('syncStatusText').textContent = 'FIRESTORE';
             $('loginError').classList.add('hidden');
@@ -1131,8 +1139,8 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         state.activeTab = tab;
         const ABAS = {
           discover: ['DESCOBRIR', 'Conheça perfis de outros sistemas e escolha passar ou curtir.'],
-          matches: ['MATCHES', 'Quem curtiu e foi curtido por quem está na frente. Aqui ficam os chats.'],
-          mural: ['POMBAL', 'Posts anônimos: cada um é um emoji secreto. Somem em 12 horas. Quiz e jogos são entre matches.'],
+          matches: ['MATCHES', 'Quem curtiu e foi curtido por quem está na frente. Aqui ficam os chats, que duram 5 dias.'],
+          mural: ['POMBAL', 'Posts anônimos: cada um é um emoji secreto. Somem em até 12 horas. Quiz e jogos são entre matches.'],
           library: ['BIBLIOTECA', 'Os perfis do seu sistema: crie, edite ou apague.'],
           settings: ['AJUSTES', 'Cores, som, backup e conta.']
         };
@@ -1196,24 +1204,25 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         $('cardVerInfoBtn').onclick = () => openInfoModal(a.id);
       }
 
-      let superes = [];
+      let superes = {};
 
       function doSwipe(action) {
         const q = getDeckQueue();
         if (!q.length || !state.frontingId) return;
         const target = q[0];
         if (action === 'super') {
-          const chave = 'celestials_super_' + state.loggedSystem;
-          const usados = superes.filter((t) => t > Date.now() - 48 * 3600000);
-          if (usados.length >= 2) { UI.toast('Só 2 super likes a cada 2 dias.'); return; }
-          superes = [...usados, Date.now()];
-          firebase.firestore().doc('limites/' + firebase.auth().currentUser.uid).set({ supers: superes }).catch(() => {});
-          UI.toast('SUPER LIKE! Resta ' + (2 - superes.length));
+          const eu = state.frontingId, max = 5 + (window.bonusSuper?.(eu) || 0);
+          const usados = (superes[eu] || []).filter((t) => t > Date.now() - 48 * 3600000);
+          if (usados.length >= max) { UI.toast(`Só ${max} super likes a cada 2 dias.`); return; }
+          superes[eu] = [...usados, Date.now()];
+          firebase.firestore().doc('limites/' + firebase.auth().currentUser.uid).set({ porPerfil: { [eu]: superes[eu] } }, { merge: true }).catch(() => {});
+          UI.toast('SUPER LIKE! Restam ' + (max - superes[eu].length));
         }
         if (action !== 'pass') {
           const de = state.frontingId;
           firebase.firestore().doc('fama/' + target.id).set({ autor: de, de: { [de]: action === 'super' ? 'supers' : 'likes' } }, { merge: true }).catch(() => {});
         }
+        if (action !== 'pass') window.registrar?.((w) => { w.dados[target.id] = { t: Date.now(), s: action === 'super' }; });
         if (!data.swipes[state.frontingId]) data.swipes[state.frontingId] = {};
         data.swipes[state.frontingId][target.id] = action === 'pass' ? 'pass' : 'like';
         firebase.firestore().doc('swipes/' + state.frontingId + '__' + target.id).set({ de: state.frontingId, para: target.id, acao: action === 'pass' ? 'pass' : 'like', fromUid: firebase.auth().currentUser.uid, toUid: target.ownerUid })
@@ -1322,6 +1331,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
           if (!text || !state.activeChatPeerId || !state.frontingId) return;
           const k = chatKey(state.frontingId, state.activeChatPeerId);
           (data.chats[k] = data.chats[k] || []).push({ senderId: state.frontingId, text, ts: Date.now() });
+          window.registrar?.((w) => { w.msgs++; w.para[state.activeChatPeerId] = (w.para[state.activeChatPeerId] || 0) + 1; });
           Storage.save(data); $('chatMessageInput').value = ''; renderChatMessages(); renderMatches();
         };
       }
@@ -1350,7 +1360,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         const body = $('infoModalBody');
         if (state.activeInfoTab === 'sobre') {
           const photos = (a.photos || []).filter(Boolean).slice(0, 2);
-          body.innerHTML = `<div class="ficha-topo">${photos.length ? `<div class="ficha-fotos">${photos.map((p) => `<img referrerpolicy="no-referrer" src="${escapeHtml(p)}" style="${moldura(a)}" />`).join('')}</div>` : ''}<div class="ficha-dados">${infoBlock('Nome', a.name)}${infoBlock('Idade', a.age)}${infoBlock('Gênero', a.gender)}${infoBlock('Pronomes', a.pronouns)}${infoBlock('Sexualidade', a.sexuality)}</div></div>${infoBlock('Altura', a.altura)}${infoBlock('Espécie', a.especie)}${infoBlock('Línguas', (a.linguas || []).map((l) => l === 'Outros' && a.linguaOutra ? a.linguaOutra : l).join(', '))}${infoBlock('Gostos', (a.gostos || []).join(', '))}${infoBlock('Bio', a.bio)}${infoBlock('Aparência', a.appearance)}${infoBlock('Xeno', a.xeno === 'Sim' ? a.xenoDesc || 'Sim' : '')}${infoBlock('Aniversário', a.niver ? a.niver.slice(5).split('-').reverse().join('/') : '')}${infoBlock('Role no sistema', a.systemRole)}${infoBlock('Symptom holder', a.symptomHolder)}${infoBlock('Família', a.hasFamily === 'Sim' ? a.familyNames || 'Sim' : '')}`;
+          body.innerHTML = `<div class="ficha-topo">${photos.length ? `<div class="ficha-fotos">${photos.map((p) => `<img referrerpolicy="no-referrer" src="${escapeHtml(p)}" style="${moldura(a)}" />`).join('')}</div>` : ''}<div class="ficha-dados">${infoBlock('Nome', a.name)}${infoBlock('Idade', a.age)}${infoBlock('Gênero', a.gender)}${infoBlock('Pronomes', a.pronouns)}${infoBlock('Sexualidade', a.sexuality)}</div></div>${infoBlock('Altura', a.altura)}${infoBlock('Espécie', a.especie)}${infoBlock('Línguas', (a.linguas || []).map((l) => l === 'Outros' && a.linguaOutra ? a.linguaOutra : l).join(', '))}${infoBlock('Gostos', [...(a.gostos || []), a.gostoOutro].filter(Boolean).join(', '))}${infoBlock('Bio', a.bio)}${infoBlock('Aparência', a.appearance)}${infoBlock('Xeno', a.xeno === 'Sim' ? a.xenoDesc || 'Sim' : '')}${infoBlock('Aniversário', a.niver ? a.niver.slice(5).split('-').reverse().join('/') : '')}${infoBlock('Role no sistema', a.systemRole)}${infoBlock('Symptom holder', a.symptomHolder)}${infoBlock('Família', a.hasFamily === 'Sim' ? a.familyNames || 'Sim' : '')}`;
         } else if (state.activeInfoTab === 'favs') {
           body.innerHTML = `${infoBlock('Cor', a.favColor ? `<span style="font-size:42px;line-height:1;color:${cor(a)}">★</span>` : '', true)}${infoBlock('Pet', a.pet)}${infoBlock('Música', a.song)}${infoBlock('Me regula em crises', a.comfort)}${infoBlock('Não suporta', a.petPeeve)}${infoBlock('Limites', a.boundaries)}`;
           const sp = String(a.songUrl || '').match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist)\/([A-Za-z0-9]+)/);
@@ -1358,9 +1368,9 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         } else if (state.activeInfoTab === 'relacoes') {
           body.innerHTML = `${infoBlock('Interesses', (a.interests || []).join(', '))}${infoBlock('Mono/N-mono', a.monoType)}${infoBlock('Conversa', a.commPref)}${infoBlock('Afeto', amor(a.loveLang))}${infoBlock('Relações insys', a.hasInsys === 'Sim' ? a.insysDesc || 'Sim' : '')}${infoBlock('Formato', a.monoType === 'N-mono' ? a.openType : '')}`;
         } else if (state.activeInfoTab === 'abo') {
-          body.innerHTML = `${infoBlock('Role', a.aboRole === 'Outros' && a.aboOutro ? a.aboOutro : a.aboRole)}${infoBlock('Cio', a.aboHeat)}`;
+          body.innerHTML = `${infoBlock('Role', a.aboRole === 'Outros' && a.aboOutro ? a.aboOutro : a.aboRole)}${infoBlock('Cio', a.aboHeat)}${infoBlock('Mesmo role', a.aboHomo)}`;
         } else if (state.activeInfoTab === 'privado' && canSeePrivate) {
-          body.innerHTML = `${infoBlock('🕊️⚰️', (a.peaceCoffin || []).join(' '))}${infoBlock('Posição', a.position)}${infoBlock('Estilo', a.vanillaBdsm)}${infoBlock('Aftercare', a.vanillaBdsm === 'BDSM' ? a.aftercare : '')}`;
+          body.innerHTML = `${infoBlock('🕊️⚰️', (a.peaceCoffin || []).join(' '))}${infoBlock('Posição', a.position)}${infoBlock('Estilo', a.vanillaBdsm)}${infoBlock('Papel', a.vanillaBdsm === 'BDSM' ? (a.bdsmRole === 'Outros' ? a.bdsmOutro : a.bdsmRole) : '')}${infoBlock('Dinâmicas', a.dinamicaTexto || (a.dinamicas || []).join(', '))}${infoBlock('Fetiches', a.fetiches)}${infoBlock('Aftercare', a.vanillaBdsm === 'BDSM' ? a.aftercare : '')}`;
         }
       }
 
@@ -1380,7 +1390,8 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
 
       function renderFormDynamicChips() {
         UI.renderChips('fMonoChips', MONO_OPTS, state.form.monoType, (v) => { state.form.monoType = state.form.monoType === v ? '' : v; renderFormDynamicChips(); });
-        UI.renderChips('fOpenChips', OPEN_OPTS, state.form.openType, (v) => { state.form.openType = state.form.openType === v ? '' : v; renderFormDynamicChips(); });
+        const abertos = state.form.openType ? state.form.openType.split(', ') : [];
+        UI.renderChips('fOpenChips', OPEN_OPTS, abertos.filter(Boolean), (v) => { state.form.openType = (abertos.includes(v) ? abertos.filter((x) => x !== v) : [...abertos, v]).join(', '); renderFormDynamicChips(); }, true);
         UI.renderChips('fInterestChips', INTERESTS, state.form.interests, (v) => { state.form.interests = state.form.interests.includes(v) ? state.form.interests.filter((x) => x !== v) : [...state.form.interests, v]; renderFormDynamicChips(); }, true);
         $('fAboOutro').classList.toggle('hidden', state.form.aboRole !== 'Outros');
         UI.renderChips('fAboRoleChips', ABO_ROLES, state.form.aboRole, (v) => { state.form.aboRole = v; renderFormDynamicChips(); });
@@ -1397,6 +1408,8 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
           renderFormDynamicChips();
         });
         $('bdsmSubGroup').classList.toggle('hidden', state.form.vanillaBdsm !== 'BDSM');
+        $('fBdsmOutro').classList.toggle('hidden', state.form.bdsmRole !== 'Outros');
+        $('fAftercare').classList.toggle('hidden', $('fAfterSim').value !== 'Sim');
         $('fAftercare').parentElement.classList.toggle('hidden', state.form.vanillaBdsm !== 'BDSM');
         $('fOpenChips').parentElement.classList.toggle('hidden', state.form.monoType !== 'N-mono');
       }
@@ -1415,6 +1428,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
       ['fSexTipo', 'fXeno', 'fHasFamily', 'fHasInsys'].forEach((i) => $(i).addEventListener('change', condicionais));
 
       const GOSTOS = ['Jogos de tabuleiro', 'Videogames', 'Filmes', 'Séries', 'Música', 'Redes sociais', 'Atualidades', 'Livros', 'Animes', 'Arte', 'Religiosidade', 'Bruxaria', 'RPG', 'Mitologia', 'Astrologia', 'Terror', 'Cosplay', 'Escrita', 'Fotografia', 'Dança', 'Artesanato', 'Moda', 'Culinária', 'Animais', 'Natureza', 'Esportes', 'Tecnologia', 'Ciência', 'História', 'Viagens'];
+      $('fAfterSim').addEventListener('change', () => $('fAftercare').classList.toggle('hidden', $('fAfterSim').value !== 'Sim'));
       let linguas = [];
       const desenharLinguas = () => { UI.renderChips('fLinguas', ['PT-BR', 'Inglês', 'Outros'], linguas, (v) => { linguas = linguas.includes(v) ? linguas.filter((x) => x !== v) : [...linguas, v]; desenharLinguas(); }, true); $('fLinguaOutra').classList.toggle('hidden', !linguas.includes('Outros')); };
       let gostos = [];
@@ -1458,6 +1472,10 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         $('fEspecie').classList.toggle('hidden', $('fEspTipo').value !== 'Não humano');
         $('fAboOutro').value = atual?.aboOutro || '';
         if (state.form.aboHeat === 'Sim, mas tomo bloqueadores') state.form.aboHeat = 'Sim, tomo bloqueadores';
+        $('fGostoOutro').value = atual?.gostoOutro || ''; $('fAboHomo').value = atual?.aboHomo || ''; $('fBdsmOutro').value = atual?.bdsmOutro || '';
+        $('fAfterSim').value = atual?.aftercare ? 'Sim' : 'Não';
+        $('fDinTexto').value = atual?.dinamicaTexto || (atual?.dinamicas || []).join(', '); $('fFetiches').value = atual?.fetiches || '';
+        state.form.interests = state.form.interests.map((x) => x === 'Casual / Só sexo' ? 'Algo casual' : x);
         linguas = [...(atual?.linguas || [])]; $('fLinguaOutra').value = atual?.linguaOutra || ''; desenharLinguas();
         gostos = [...(atual?.gostos || [])]; desenharGostos();
         renderFormDynamicChips(); renderFormPhotosPreview(); switchFormTab('sobre'); $('alterFormModal').classList.remove('hidden');
@@ -1482,7 +1500,8 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
           monoType: state.form.monoType, openType: state.form.monoType === 'N-mono' ? state.form.openType : '', interests: [...state.form.interests], boundaries: $('fBoundaries').value.trim(),
           aboRole: state.form.aboRole, aboOutro: state.form.aboRole === 'Outros' ? $('fAboOutro').value.trim() : '', aboHeat: state.form.aboHeat, privatePublic: $('fPrivatePublic').checked,
           peaceCoffin: [...state.form.peaceCoffin], position: state.form.position, vanillaBdsm: state.form.vanillaBdsm,
-          bdsmRole: state.form.vanillaBdsm === 'BDSM' ? state.form.bdsmRole : 'Nenhum', aftercare: state.form.vanillaBdsm === 'BDSM' ? $('fAftercare').value.trim() : '',
+          bdsmRole: state.form.vanillaBdsm === 'BDSM' ? state.form.bdsmRole : 'Nenhum', aftercare: state.form.vanillaBdsm === 'BDSM' && $('fAfterSim').value === 'Sim' ? $('fAftercare').value.trim() || 'Sim' : '',
+          gostoOutro: $('fGostoOutro').value.trim(), aboHomo: $('fAboHomo').value, bdsmOutro: state.form.bdsmRole === 'Outros' ? $('fBdsmOutro').value.trim() : '', dinamicaTexto: $('fDinTexto').value.trim(), fetiches: $('fFetiches').value.trim(),
           photos: urls
         };
         if (editId) { const i = data.alters.findIndex((a) => a.id === editId); if (i !== -1) data.alters[i] = payload; }
@@ -1642,8 +1661,28 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
     if (chave) chats.add(chave);
     chats.forEach((k) => firebase.firestore().doc(`chats/${k}/status/${eu()}`).set(dados, { merge: true }).catch(() => {}));
   };
-  $('meuRecado').addEventListener('change', (e) => paraChats({ recado: e.target.value.trim() }));
-  $('meuHumor').addEventListener('change', (e) => paraChats({ humor: e.target.value }));
+  const chaveEstado = () => 'celestials_estado_' + window.CEL.state.frontingId;
+  const lerEstado = () => { try { return JSON.parse(localStorage.getItem(chaveEstado())) || {}; } catch (_) { return {}; } };
+  const salvarEstado = () => {
+    const d = { humor: $('meuHumor').value.trim(), recado: $('meuRecado').value };
+    try { localStorage.setItem(chaveEstado(), JSON.stringify(d)); } catch (_) {}
+    const { state, data } = window.CEL, me = state.frontingId, sw = data.swipes;
+    data.alters.filter((a) => sw[me]?.[a.id] === 'like' && sw[a.id]?.[me] === 'like').forEach(async (a) => {
+      const k = [me, a.id].sort().join('__'), dono = (id) => data.alters.find((x) => x.id === id)?.ownerUid, [alterA, alterB] = k.split('__');
+      await firebase.firestore().doc('chats/' + k).set({ alterA, alterB, uids: [dono(alterA), dono(alterB)] }).catch(() => {});
+      firebase.firestore().doc(`chats/${k}/status/${eu()}`).set(d, { merge: true }).catch(() => {});
+    });
+  };
+  $('meuRecado').addEventListener('change', salvarEstado);
+  $('meuHumor').addEventListener('change', salvarEstado);
+  let deQuem = null;
+  setInterval(() => {
+    const id = window.CEL.state.frontingId;
+    if (!id || id === deQuem) return;
+    deQuem = id;
+    const d = lerEstado();
+    $('meuHumor').value = d.humor || ''; $('meuRecado').value = d.recado || '';
+  }, 1000);
 
   // não lidas e som
   const lidos = {}, ouvindo = {}, vistas = new Set(), inicio = Date.now();
@@ -1695,18 +1734,15 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
     if (nova !== chave) {
       if (parar) parar();
       chave = nova; parar = null; outroLido = 0; digitouEm = 0; ultimoSinal = null; meuLido = 0;
-      $('humorOutro').textContent = ''; $('meuHumor').value = ''; $('meuRecado').value = '';
+      $('humorOutro').textContent = '';
+      if (chave) gravar(lerEstado());
       $('recadoOutro').textContent = ''; $('recadoOutro').classList.add('hidden');
       if (chave && !mensagens().length) criarChat();
     }
     if (chave && !parar && eu()) {
       parar = firebase.firestore().collection(`chats/${chave}/status`).onSnapshot((q) => {
         q.forEach((d) => {
-          if (d.id === eu()) {
-            $('meuHumor').value = v0(d).humor || '';
-            if (document.activeElement !== $('meuRecado')) $('meuRecado').value = v0(d).recado || '';
-            return;
-          }
+          if (d.id === eu()) return;
           const v = d.data();
           $('recadoOutro').textContent = v.recado ? 'RECADO: ' + v.recado : '';
           $('recadoOutro').classList.toggle('hidden', !v.recado);
@@ -1740,6 +1776,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
     const $ = (id) => document.getElementById(id);
     const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
     const DOZE = 12 * 3600 * 1000;
+    const fim = (p) => p.ts + (p.dur || 12) * 3600000;
     let parar = null, posts = [], marca = '';
     const eu = () => firebase.apps.length && firebase.auth().currentUser?.uid;
     const col = () => firebase.firestore().collection('posts');
@@ -1774,19 +1811,20 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
       const meu = window.CEL.state.frontingId;
       const eumesmo = alter(meu);
       const ids = window.CEL.data.alters.filter((a) => ehMenor(a) === ehMenor(eumesmo)).map((a) => a.id);
-      const lista = posts.filter((p) => p.ts > Date.now() - DOZE && ids.includes(p.alter) && alter(p.alter));
+      const lista = posts.filter((p) => fim(p) > Date.now() && ids.includes(p.alter) && alter(p.alter));
       const rascunho = {}, foco = document.activeElement?.closest('.post')?.dataset.id;
       $('feed').querySelectorAll('.post input').forEach((i) => { rascunho[i.closest('.post').dataset.id] = i.value; });
-      $('feed').innerHTML = lista.map((p) => `<article class="post" data-id="${esc(p.id)}">
+      $('feed').innerHTML = lista.map((p) => `<article class="post" data-id="${esc(p.id)}" data-fim="${fim(p)}">
         <div class="item-meta"><span style="font-size:22px">${rosto(p.alter)}</span> ${p.alter === meu ? '(você) ' : ''}• ${new Date(p.ts).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</div>
-        <p>${esc(p.text)}</p>
-        <div class="field-hint">some em ${Math.floor((p.ts + DOZE - Date.now()) / 3600000)}h ${Math.floor((p.ts + DOZE - Date.now()) / 60000) % 60}min</div>
+        ${p.text ? `<p>${esc(p.text)}</p>` : ''}
+        ${p.img ? `<img referrerpolicy="no-referrer" loading="lazy" src="${esc(p.img)}" alt="Foto do post" style="width:100%;max-height:360px;object-fit:contain" />` : ''}
+        <div class="field-hint">some em ${Math.floor((fim(p) - Date.now()) / 3600000)}h ${Math.floor((fim(p) - Date.now()) / 60000) % 60}min</div>
         <div style="display:flex;gap:8px">
           <button type="button" class="btn btn-sm ${p.likes.includes(meu) ? 'btn-primary' : ''}" data-acao="like">&#9829; ${p.likes.length}</button>
           ${p.ownerUid === eu() ? '<button type="button" class="btn btn-danger btn-sm" data-acao="apagar">APAGAR</button>' : ''}
         </div>
-        ${Object.entries(p.comments || {}).filter(([id]) => ids.includes(id) && alter(id)).map(([id, t]) => `<div class="item-last" style="white-space:normal">↳ <b>${rosto(id)}</b> ${esc(t)}${id === meu ? ' <button type="button" class="btn btn-sm" data-acao="descomentar">X</button>' : ''}</div>`).join('')}
-        ${p.comments?.[meu] ? '' : '<div style="display:flex;gap:6px"><input type="text" maxlength="200" placeholder="Seu comentário (1 por post)" /><button type="button" class="btn btn-sm" data-acao="comentar">↳</button></div>'}
+        ${Object.entries(p.comments || {}).filter(([id]) => ids.includes(id) && alter(id)).map(([id, t]) => `<div class="item-last" style="white-space:normal">↳ <b>${rosto(id)}</b> ${[].concat(t).map(esc).join('<br>↳ ')}${id === meu ? ' <button type="button" class="btn btn-sm" data-acao="descomentar">X</button>' : ''}</div>`).join('')}
+        <div style="display:flex;gap:6px"><input type="text" maxlength="200" placeholder="Comentar" /><button type="button" class="btn btn-sm" data-acao="comentar">↳</button></div>
         </article>`).join('') || '<div class="empty-box">Nada por aqui ainda.</div>';
       $('feed').querySelectorAll('.post').forEach((el) => {
         const i = el.querySelector('input');
@@ -1804,12 +1842,14 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
       if (b.dataset.acao === 'comentar' || b.dataset.acao === 'descomentar') {
         const texto = b.dataset.acao === 'comentar' ? b.parentElement.querySelector('input').value.trim() : null;
         if (texto === '') return;
-        col().doc(p.id).update({ autor: meu, ['comments.' + meu]: texto === null ? firebase.firestore.FieldValue.delete() : texto })
+        if (texto !== null) window.registrar?.((w) => { w.comentou[p.alter] = (w.comentou[p.alter] || 0) + 1; });
+        col().doc(p.id).update({ autor: meu, ['comments.' + meu]: texto === null ? firebase.firestore.FieldValue.delete() : [...[].concat(p.comments?.[meu] || []), texto].slice(-200) })
           .catch((err) => { console.warn(err); alert('Não foi possível comentar.'); });
       } else if (b.dataset.acao === 'apagar') {
         if (confirm('Apagar este post?')) col().doc(p.id).delete();
       } else {
         const F = firebase.firestore.FieldValue;
+        window.registrar?.((w) => { w.curtiu[p.alter] = p.likes.includes(meu) ? 0 : 1; });
         col().doc(p.id).update({ likes: p.likes.includes(meu) ? F.arrayRemove(meu) : F.arrayUnion(meu) });
       }
     });
@@ -1817,18 +1857,21 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
     $('postForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const text = $('postText').value.trim(), meu = window.CEL.state.frontingId;
-      if (!text || !meu || !eu()) return;
+      const img = $('postFoto').value.trim(), dur = +$('postDur').value;
+      if ((!text && !img) || !meu || !eu()) return;
+      if (img && !/^https?:\/\//i.test(img)) { alert('O link da foto precisa começar com http.'); return; }
       const ts = Date.now();
       // id invertido: os mais novos vêm primeiro, sem precisar criar índice
-      col().doc((1e13 - ts) + '_' + meu).set({ alter: meu, ownerUid: eu(), text, ts, likes: [] })
+      col().doc((1e13 - ts) + '_' + meu).set({ alter: meu, ownerUid: eu(), text, ts, dur, img, likes: [] })
         .catch((err) => { console.warn(err); alert('Não foi possível publicar.'); $('postText').value = text; });
-      $('postText').value = '';
+      window.registrar?.((w) => { w.posts++; });
+      $('postText').value = ''; $('postFoto').value = '';
     });
 
     setInterval(() => {
       if (!eu() || $('tab-mural').classList.contains('hidden')) return;
       if (!parar) parar = col().limit(50).onSnapshot((q) => {
-        q.docs.filter((d) => d.data().ts <= Date.now() - DOZE).forEach((d) => d.ref.delete().catch(() => {}));
+        q.docs.filter((d) => fim(d.data()) <= Date.now()).forEach((d) => d.ref.delete().catch(() => {}));
         posts = q.docs.map((d) => ({ id: d.id, ...d.data() }));
         marca = '';
       }, (err) => { console.warn(err); parar = null; });
@@ -1866,6 +1909,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
     const mostrar = (q) => {
       secao = q;
       ['posts', 'jogo', 'arcade', 'ranking'].forEach((s) => $('sec-' + s).classList.toggle('hidden', s !== q));
+      $('sec-semana').classList.toggle('hidden', q !== 'ranking');
       document.querySelectorAll('[data-sec]').forEach((b) => b.classList.toggle('btn-primary', b.dataset.sec === q));
       marca = '';
     };
@@ -2433,7 +2477,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         parar.forEach((p) => p()); chave = nova; supers = []; placar = {}; quiz = false;
         const erro = () => { chave = ''; };
         parar = [
-          db.doc('limites/' + uid).onSnapshot((d) => { supers = d.data()?.supers || []; }, erro),
+          db.doc('limites/' + uid).onSnapshot((d) => { supers = d.data()?.porPerfil?.[id] || []; }, erro),
           db.doc('placar/' + id).onSnapshot((d) => { placar = d.data() || {}; }, erro),
           db.collection('jogos').where('uids', 'array-contains', uid).onSnapshot((q) => { quiz = q.docs.some((d) => d.id === id + '_' + diaQuiz); }, erro)
         ];
@@ -2442,172 +2486,17 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
       const amanha = new Date(); amanha.setHours(24, 0, 0, 0);
       const amanhaUtc = new Date(); amanhaUtc.setUTCHours(24, 0, 0, 0);
       const usos = placar.dia === new Date().toLocaleDateString('sv-SE') ? placar.usos || {} : {};
-      const somem = [...document.querySelectorAll('#feed .post')].map((p) => 1e13 - parseInt(p.dataset.id, 10) + 12 * 3600000);
+      const somem = [...document.querySelectorAll('#feed .post')].map((p) => +p.dataset.fim);
       $('contadores').innerHTML = `<div class="field-label">SEUS CONTADORES</div>
-        <div>⌛ Posts: ${somem.length ? 'o próximo some em ' + falta(Math.min(...somem)) : 'cada um dura 12h'}</div>
-        <div>★ Super like: restam ${2 - ativos.length}${ativos.length ? ' • volta 1 em ' + falta(ativos[0] + 48 * 3600000) : ''}</div>
+        <div>⌛ Posts: ${somem.length ? 'o próximo some em ' + falta(Math.min(...somem)) : 'duram até 12h'}</div>
+        <div>★ Super like: restam ${Math.max(0, 5 + (window.bonusSuper?.(id) || 0) - ativos.length)}${window.bonusSuper?.(id) ? ' (bônus +' + window.bonusSuper(id) + ')' : ''}${ativos.length ? ' • volta 1 em ' + falta(ativos[0] + 48 * 3600000) : ''}</div>
         <div>? Quiz: resta ${quiz ? 0 : 1} • renova em ${falta(amanhaUtc.getTime())}</div>
         <div>▦ Partidas restantes: ${[['paciencia', 'Paciência'], ['tetris', 'Tetris'], ['minado', 'Minado'], ['damas', 'Damas']].map(([j, n]) => `${n} ${Math.max(0, 3 - (usos[j] || 0))}`).join(' • ')}</div>
         <div class="field-hint">Partidas renovam em ${falta(amanha.getTime())}</div>`;
     }, 1000);
   })();
   </script>
-  <script>
-  (function () {
-    const $ = (id) => document.getElementById(id);
-    // muda tom e timbre separadamente (TD-PSOLA simplificado)
-    function modular(x, sr, tom, timbre) {
-      const r = new Float32Array(Math.floor(x.length / timbre));
-      for (let i = 0; i < r.length; i++) { const p = i * timbre, a = p | 0; r[i] = x[a] + ((x[a + 1] ?? x[a]) - x[a]) * (p - a); }
-      const min = Math.floor(sr / 500), max = Math.floor(sr / 65), padrao = Math.floor(sr / 100);
-      const marcas = [];
-      for (let m = 0; m < r.length;) {
-        let melhor = 0, T = 0;
-        const n = Math.min(max * 2, r.length - m - max);
-        const cs = [];
-        for (let l = min; l <= max && n > 0; l++) {
-          let s = 0, e1 = 0, e2 = 0;
-          for (let i = 0; i < n; i += 2) { const a = r[m + i], b = r[m + i + l]; s += a * b; e1 += a * a; e2 += b * b; }
-          const c = s / Math.sqrt(e1 * e2 + 1e-9);
-          cs[l] = c; if (c > melhor) melhor = c;
-        }
-        // menor período quase tão bom quanto o melhor, para não pegar o dobro
-        for (let l = min + 1; l < max; l++) if (cs[l] > melhor * 0.9 && cs[l] >= cs[l - 1] && cs[l] >= cs[l + 1]) { T = l; break; }
-        const voz = melhor > 0.35 && T > 0;
-        marcas.push({ m, T: voz ? T : padrao, voz });
-        m += voz ? T : padrao;
-      }
-      const y = new Float32Array(x.length), peso = new Float32Array(x.length);
-      let k = 0;
-      for (let o = 0; o < y.length && marcas.length;) {
-        const alvo = o / y.length * r.length;
-        while (k < marcas.length - 1 && marcas[k + 1].m <= alvo) k++;
-        const { m, T, voz } = marcas[k], base = Math.round(o);
-        for (let i = -T; i < T; i++) {
-          const j = base + i, v = r[m + i];
-          if (j < 0 || j >= y.length || v === undefined) continue;
-          const w = 0.5 + 0.5 * Math.cos(Math.PI * i / T);
-          y[j] += v * w; peso[j] += w;
-        }
-        o += voz ? Math.max(8, T * timbre / tom) : T;
-      }
-      let pico = 0.01;
-      for (let i = 0; i < y.length; i++) { if (peso[i] > 1e-3) y[i] /= peso[i]; pico = Math.max(pico, Math.abs(y[i])); }
-      for (let i = 0; i < y.length; i++) y[i] *= 0.9 / pico;
-      return y;
-    }
-    // 8 bits por amostra (mu-law) para ocupar pouco
-    const comprimir = (y) => Uint8Array.from(y, (v) => Math.round((Math.sign(v) * Math.log1p(255 * Math.min(1, Math.abs(v))) / Math.log(256) + 1) * 127.5));
-    const abrir = (b) => Float32Array.from(b, (n) => { const v = n / 127.5 - 1; return Math.sign(v) * (Math.pow(256, Math.abs(v)) - 1) / 255; });
-    const SR = 16000, MAX = 30, VALIDADE = 48 * 3600000;
-    const eu = () => firebase.apps.length && firebase.auth().currentUser?.uid;
-    let chave = null, parar = null, gravador = null, cru = null, ctx = null, fonte = null;
-    const audioCtx = () => { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); return ctx; };
-    function tocar(amostras) {
-      const c = audioCtx(), buf = c.createBuffer(1, amostras.length, SR);
-      buf.getChannelData(0).set(amostras);
-      if (fonte) fonte.stop();
-      fonte = c.createBufferSource(); fonte.buffer = buf; fonte.connect(c.destination);
-      fonte.onended = () => { fonte = null; }; fonte.start();
-    }
-    const status = (t) => { $('aStatus').textContent = t; };
-    const pronto = () => { $('aPrevia').disabled = $('aEnviar').disabled = !cru; };
-    const voz = () => modular(cru, SR, +$('vTom').value, +$('vTimbre').value);
-
-    const VOZES = [['Original', 1, 1], ['Feminina', 1.55, 1.15], ['Masculina', 0.72, 0.88], ['Grave', 0.82, 0.93], ['Aguda', 1.3, 1.06]];
-    const chaveVoz = () => 'celestials_voz_' + window.CEL.state.frontingId;
-    const guardar = () => { try { localStorage.setItem(chaveVoz(), JSON.stringify([$('vTom').value, $('vTimbre').value])); } catch (_) {} };
-    $('vozes').innerHTML = VOZES.map((v, i) => `<button type="button" class="chip" data-v="${i}">${v[0]}</button>`).join('');
-    $('vozes').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-v]');
-      if (!b) return;
-      [, $('vTom').value, $('vTimbre').value] = VOZES[+b.dataset.v]; guardar();
-    });
-    $('vTom').addEventListener('change', guardar); $('vTimbre').addEventListener('change', guardar);
-
-    $('btnAudio').addEventListener('click', () => {
-      $('audioPainel').classList.toggle('hidden');
-      try { const [a, b] = JSON.parse(localStorage.getItem(chaveVoz())) || [1, 1]; $('vTom').value = a; $('vTimbre').value = b; } catch (_) {}
-    });
-
-    const pararGravacao = () => { if (gravador?.state === 'recording') gravador.stop(); };
-    $('aGravar').addEventListener('click', async () => {
-      if (gravador?.state === 'recording') return pararGravacao();
-      const daqui = chave;
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const partes = [];
-        gravador = new MediaRecorder(stream);
-        gravador.ondataavailable = (e) => partes.push(e.data);
-        const limite = setTimeout(pararGravacao, MAX * 1000);
-        gravador.onstop = async () => {
-          clearTimeout(limite); stream.getTracks().forEach((t) => t.stop());
-          $('aGravar').textContent = '● GRAVAR';
-          if (daqui !== chave) return;
-          try {
-            const dados = await audioCtx().decodeAudioData(await new Blob(partes).arrayBuffer());
-            const off = new OfflineAudioContext(1, Math.ceil(Math.min(dados.duration, MAX) * SR), SR);
-            const f = off.createBufferSource(); f.buffer = dados; f.connect(off.destination); f.start();
-            cru = (await off.startRendering()).getChannelData(0);
-            status('Gravado: ' + (cru.length / SR).toFixed(0) + ' s. Ouça a prévia.');
-          } catch (e) { console.warn(e); status('Não deu para processar o áudio.'); }
-          pronto();
-        };
-        gravador.start(); $('aGravar').textContent = '■ PARAR'; status('Gravando...');
-      } catch (e) { console.warn(e); status('Sem acesso ao microfone.'); }
-    });
-    $('aPrevia').addEventListener('click', () => { if (cru) tocar(voz()); });
-    $('aEnviar').addEventListener('click', async () => {
-      const { state, data } = window.CEL;
-      if (!cru || !chave) return;
-      $('aEnviar').disabled = true; status('Enviando...');
-      try {
-        const [alterA, alterB] = chave.split('__');
-        const dono = (id) => data.alters.find((a) => a.id === id)?.ownerUid;
-        const ref = firebase.firestore().doc('chats/' + chave);
-        await ref.set({ alterA, alterB, uids: [dono(alterA), dono(alterB)] }).catch(() => {});
-        await ref.collection('audios').add({ de: state.frontingId, ts: Date.now(), dados: firebase.firestore.Blob.fromUint8Array(comprimir(voz())) });
-        cru = null; status('Áudio enviado.');
-      } catch (e) { console.warn(e); status('Não enviou: ' + (e.code || 'erro')); }
-      pronto();
-    });
-
-    function desenhar(docs) {
-      const meu = window.CEL.state.frontingId;
-      $('audioLista').innerHTML = '';
-      docs.forEach((d) => {
-        const a = d.data();
-        if (a.ts < Date.now() - VALIDADE) { d.ref.delete().catch(() => {}); return; }
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'btn btn-sm';
-        b.textContent = a.de === meu ? '🎙 Seu áudio ainda não foi ouvido (toque para apagar)' : '▶ Ouvir áudio (uma vez)';
-        b.onclick = async () => {
-          b.disabled = true;
-          if (a.de === meu) { d.ref.delete().catch(() => {}); return; }
-          audioCtx();
-          const amostras = abrir(a.dados.toUint8Array());
-          try { await d.ref.delete(); tocar(amostras); } catch (e) { console.warn(e); b.disabled = false; }
-        };
-        $('audioLista').appendChild(b);
-      });
-    }
-
-    setInterval(() => {
-      const s = window.CEL.state;
-      const aberto = eu() && !$('chatModal').classList.contains('hidden') && s.activeChatPeerId;
-      const nova = aberto ? [s.frontingId, s.activeChatPeerId].sort().join('__') : null;
-      if (nova !== chave) {
-        if (parar) parar();
-        chave = nova; parar = null; cru = null; pararGravacao(); pronto();
-        $('audioLista').innerHTML = ''; $('audioPainel').classList.add('hidden');
-      }
-      // só escuta depois que o chat existe no banco
-      if (chave && !parar) {
-        parar = firebase.firestore().collection(`chats/${chave}/audios`).onSnapshot((q) => desenhar(q.docs), () => { parar = null; });
-      }
-    }, 1000);
-  })();
-  </script>
+  
   <script>
   document.getElementById('btnTeste').addEventListener('click', async () => {
     const saida = document.getElementById('testeSaida');
@@ -2661,6 +2550,139 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
       new MutationObserver(() => { if (!document.getElementById('alterFormModal').classList.contains('hidden')) testar(); })
         .observe(document.getElementById('alterFormModal'), { attributes: true });
     });
+  })();
+  </script>
+  <script>
+  // criação de perfil em forma de conversa: uma pergunta por vez, usando os mesmos campos
+  (function () {
+    const $ = (id) => document.getElementById(id);
+    const form = $('alterForm'), modal = $('alterFormModal');
+    const menor = () => $('fAge').value !== '' && +$('fAge').value < 18;
+    const P = [
+      ['fName', 'Oi! Qual é o seu nome?'], ['fAge', 'Quantos anos você tem?'], ['fNiver', 'Quando é seu aniversário?', 1],
+      ['fGender', 'Qual o seu gênero?'], ['fPronouns', 'Quais pronomes você usa?', 1], ['fSexTipo', 'E a sua sexualidade?'],
+      ['fAltura', 'Qual a sua altura?', 1], ['fEspTipo', 'Você é humano ou não humano?', 1], ['fLinguas', 'Que línguas você fala ou está aprendendo?', 1],
+      ['fGostos', 'Do que você gosta?', 1], ['fXeno', 'Você tem xenogêneros?', 1], ['fBio', 'Fale um pouco sobre você.', 1],
+      ['fAppearance', 'Como você é fisicamente?', 1], ['fSystemRole', 'Qual a sua função no sistema?', 1], ['fSymptomHolder', 'Você é symptom holder de algo?', 1],
+      ['fHasFamily', 'Faz parte de alguma família?'], ['fFamilyNames', 'Qual família?'],
+      ['fFavColor', 'Qual a sua cor favorita?'], ['fPet', 'Cachorro, gato, passarinho, plantas ou outros?'], ['fSong', 'Que música te define?', 1], ['fSongUrl', 'Quer linkar ela do Spotify?', 1],
+      ['fComfort', 'O que te regula em crises?', 1], ['fPetPeeve', 'O que você não suporta em pessoas ou no mundo?', 1], ['fBoundaries', () => menor() ? 'Quais são os seus limites físicos e emocionais?' : 'Quais são os seus limites físicos, emocionais e sexuais?', 1],
+      ['fCommPref', 'Como prefere conversar?'], ['fLoveLang', 'Qual a sua linguagem de afeto?'], ['fHasInsys', 'Você tem relações internas?'], ['fInsysDesc', 'Conta como são.', 1],
+      ['fInterestChips', 'O que você está procurando?'], ['fMonoChips', 'Mono ou não mono?', 1, 1], ['fOpenChips', 'Que formatos você prefere?', 1, 1],
+      ['fAboRoleChips', 'Alfa, beta, ômega ou outro?', 0, 1], ['fAboHeatChips', 'Você tem cio?', 0, 1], ['fAboHomo', 'Aceita relação entre mesmo role?', 1, 1],
+      ['fPeaceCoffinChips', '🕊️⚰️', 1, 1], ['fPositionChips', 'Top, bottom ou flex?', 1, 1], ['fVanillaChips', 'Vanilla ou BDSM?', 1, 1],
+      ['fBdsmRoleChips', 'Dom, sub, switch, nenhum ou outro?', 1, 1], ['fDinTexto', 'Quais dinâmicas de relacionamento você prefere?', 1, 1], ['fFetiches', 'Tem algum fetiche que queira contar?', 1, 1], ['fAfterSim', 'Precisa de aftercare?', 1, 1],
+      ['fPrivatePublic', 'Quer mostrar a parte +18 para os outros?', 0, 1]
+    ];
+    const grupo = (id) => $(id).closest('.field-group') || $(id).closest('.toggle-box');
+    const escondido = (el) => el.classList.contains('hidden') || (el.id === 'bdsmSubGroup' && el.classList.contains('hidden'));
+    const vale = (i) => !(P[i][3] && menor()) && !escondido(grupo(P[i][0]));
+    let ativo = false, n = 0, timer = null;
+    const barra = document.createElement('div');
+    barra.id = 'quizBarra';
+    barra.className = 'hidden';
+    $('formSubtabs').before(barra);
+    const nav = document.createElement('div');
+    nav.className = 'modal-footer hidden';
+    nav.innerHTML = '<button type="button" class="btn btn-sm" data-q="voltar">←</button><button type="button" class="btn btn-sm" data-q="nao">NÃO SEI / PULAR</button><button type="button" class="btn btn-primary" data-q="ok" style="flex:1">PRÓXIMA</button>';
+    form.after(nav);
+    const rodape = $('submitAlterFormBtn').parentElement;
+
+    function mostrar() {
+      const [id, texto, pode] = P[n], g = grupo(id);
+      form.querySelectorAll('.field-group, .toggle-box, .form-section-box, .form-section-title').forEach((e) => e.classList.add('quiz-oculto'));
+      const pane = g.closest('.form-pane');
+      form.querySelectorAll('.form-pane').forEach((p) => p.classList.toggle('hidden', p !== pane));
+      g.classList.remove('quiz-oculto'); g.closest('.form-section-box')?.classList.remove('quiz-oculto');
+      const frase = typeof texto === 'function' ? texto() : texto;
+      clearInterval(timer);
+      let k = 0;
+      barra.textContent = '> ';
+      const letras = [...frase];
+      timer = setInterval(() => { barra.textContent += letras[k++] || ''; if (k >= letras.length) clearInterval(timer); }, 22);
+      nav.querySelector('[data-q="nao"]').classList.toggle('hidden', !pode);
+      nav.querySelector('[data-q="ok"]').textContent = P.some((_, i) => i > n && vale(i)) ? 'PRÓXIMA' : 'CRIAR PERFIL';
+    }
+    function ir(passo) {
+      let i = n + passo;
+      while (i >= 0 && i < P.length && !vale(i)) i += passo;
+      if (i < 0) return;
+      if (i >= P.length) { $('submitAlterFormBtn').click(); return; }
+      n = i; som('aba'); mostrar();
+    }
+    nav.addEventListener('click', (e) => {
+      const q = e.target.closest('[data-q]')?.dataset.q;
+      if (!q) return;
+      const id = P[n][0];
+      if (q === 'voltar') return ir(-1);
+      if (q === 'nao') { if ('value' in $(id) && !['fPet', 'fXeno', 'fAfterSim'].includes(id)) $(id).value = ''; return ir(1); }
+      const obrigatorio = ['fName', 'fAge', 'fGender', 'fSexTipo'];
+      if (obrigatorio.includes(id) && !$(id).value.trim()) return;
+      if (id === 'fAge' && menor()) form.querySelector('#fInterestChips')?.querySelectorAll('.chip').forEach((c) => c.classList.toggle('quiz-oculto', !['Amizade', 'Família'].includes(c.dataset.val)));
+      if (id === 'fInterestChips' && !$(id).querySelector('.chip.active')) return;
+      ir(1);
+    });
+    form.addEventListener('submit', (e) => { e.preventDefault(); });
+    form.addEventListener('keydown', (e) => { if (ativo && e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); nav.querySelector('[data-q="ok"]').click(); } });
+
+    function ligar(sim) {
+      ativo = sim;
+      barra.classList.toggle('hidden', !sim); nav.classList.toggle('hidden', !sim);
+      $('formSubtabs').classList.toggle('quiz-oculto', sim); rodape.classList.toggle('quiz-oculto', sim);
+      if (!sim) { clearInterval(timer); form.querySelectorAll('.quiz-oculto').forEach((e) => e.classList.remove('quiz-oculto')); }
+    }
+    $('openCreateAlterBtn').addEventListener('click', () => { ligar(true); n = 0; mostrar(); });
+    new MutationObserver(() => { if (modal.classList.contains('hidden') && ativo) { ligar(false); } }).observe(modal, { attributes: true });
+  })();
+  </script>
+  <script>
+  // estatísticas da semana e rankings
+  (function () {
+    const $ = (id) => document.getElementById(id);
+    const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+    const semana = () => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.toLocaleDateString('sv-SE'); };
+    let todos = {}, parar = null;
+    window.registrar = (fn) => {
+      const id = window.CEL.state.frontingId;
+      if (!id) return;
+      const ref = firebase.firestore().doc('placar/' + id);
+      firebase.firestore().runTransaction(async (t) => {
+        const p = (await t.get(ref)).data() || {};
+        const w = p.s?.semana === semana() ? p.s : { semana: semana() };
+        Object.assign(w, { msgs: w.msgs || 0, posts: w.posts || 0, dados: w.dados || {}, para: w.para || {}, curtiu: w.curtiu || {}, comentou: w.comentou || {} });
+        fn(w); p.s = w; t.set(ref, p);
+      }).catch((e) => console.warn(e));
+    };
+    function calcular() {
+      const { data, state } = window.CEL, eu = data.alters.find((a) => a.id === state.frontingId);
+      const lista = data.alters.filter((a) => eu && ehMenor(a) === ehMenor(eu));
+      const S = (id) => todos[id]?.s?.semana === semana() ? todos[id].s : null;
+      const hoje = new Date().setHours(0, 0, 0, 0);
+      return lista.map((a) => {
+        let diario = 0, pop = 0;
+        lista.forEach((b) => {
+          const w = S(b.id);
+          if (!w || b.id === a.id) return;
+          const l = w.dados?.[a.id];
+          if (l) { pop += l.s ? 3 : 2; if (l.t >= hoje) diario++; if (S(a.id)?.dados?.[b.id]) pop += 3; }
+          pop += Math.min(w.para?.[a.id] || 0, 20) * 0.2 + (w.curtiu?.[a.id] || 0) + (w.comentou?.[a.id] || 0);
+        });
+        const w = S(a.id);
+        return { a, diario, pop: Math.round(pop + (w?.posts || 0) * 0.5), msgs: w?.msgs || 0, posts: w?.posts || 0 };
+      });
+    }
+    window.bonusSuper = (id) => {
+      const top = calcular().filter((x) => x.pop > 0).sort((a, b) => b.pop - a.pop).slice(0, 3).map((x) => x.a.id);
+      return [5, 3, 1][top.indexOf(id)] || 0;
+    };
+    const bloco = (titulo, chave, lista) => `<div class="post"><div class="field-label">${titulo}</div>${lista.filter((x) => x[chave] > 0).sort((a, b) => b[chave] - a[chave]).slice(0, 5).map((x, i) => `<div>${['🥇', '🥈', '🥉'][i] || i + 1 + 'º'} ${esc(x.a.name)} • ${x[chave]}</div>`).join('') || '<div class="field-hint">Ninguém ainda.</div>'}</div>`;
+    setInterval(() => {
+      if (!firebase.apps.length || !firebase.auth().currentUser) return;
+      if (!parar) parar = firebase.firestore().collection('placar').onSnapshot((q) => { todos = {}; q.docs.forEach((d) => { todos[d.id] = d.data(); }); }, () => { parar = null; });
+      if ($('sec-semana').classList.contains('hidden')) return;
+      const l = calcular();
+      $('sec-semana').innerHTML = bloco('LIKES DE HOJE', 'diario', l) + bloco('POPULARIDADE DA SEMANA (top 3: +5, +3, +1 super)', 'pop', l) + bloco('MENSAGENS DA SEMANA', 'msgs', l) + bloco('POSTS DA SEMANA', 'posts', l) + '<div class="field-label">DE SEMPRE</div>';
+    }, 2000);
   })();
   </script>
 </body>
