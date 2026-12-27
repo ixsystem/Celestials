@@ -248,7 +248,7 @@
     }
     .nav-btn {
       min-width: 0; letter-spacing: 0 !important;
-      font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+      font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
       text-transform: uppercase; padding: 10px 6px; border: 1px solid var(--green-border);
       background: var(--bg-panel); color: var(--text-muted); cursor: pointer;
       display: flex; align-items: center; justify-content: center; gap: 5px;
@@ -377,6 +377,9 @@
     .cartas>div{display:flex;flex-direction:column;min-width:0}
     .carta{min-width:0;height:36px;padding:0;font:700 12px var(--font-mono);background:var(--bg-panel);border:1px solid var(--green-sage);color:#fff}
     .carta.vermelha{color:#ff8a9a}
+    .audio-painel{padding:8px 12px;display:flex;flex-direction:column;gap:6px;font-size:10px;border-top:1px solid var(--green-border)}
+    .audio-lista{display:flex;flex-direction:column;gap:4px;padding:0 12px;max-height:90px;overflow-y:auto;flex-shrink:0}
+    .audio-lista:not(:empty){padding:6px 12px}
   </style>
 </head>
 <body>
@@ -461,6 +464,7 @@
       <section id="tab-matches" class="tab-panel hidden">
         <div class="section-head">
           <div>
+            
             <p class="section-sub">Conexões mútuas de <strong id="matchesOwnerName">...</strong></p>
           </div>
           <span class="status-tag">STATUS: SYNC</span>
@@ -471,6 +475,7 @@
       <section id="tab-library" class="tab-panel hidden">
         <div class="section-head">
           <div>
+            
             <p class="section-sub">Somente alters de <strong id="librarySystemName">...</strong></p>
           </div>
           <button id="openCreateAlterBtn" type="button" class="btn btn-primary btn-sm">+ NOVO PERFIL</button>
@@ -479,18 +484,15 @@
       </section>
 
       <section id="tab-mural" class="tab-panel hidden">
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px">
-          <button type="button" class="btn btn-sm btn-primary" data-sec="posts">POSTS</button>
-          <button type="button" class="btn btn-sm" data-sec="jogo">QUIZ</button>
-          <button type="button" class="btn btn-sm" data-sec="arcade">JOGOS</button>
-          <button type="button" class="btn btn-sm" data-sec="ranking">RANKING</button>
-        </div>
+        <span class="status-tag" style="align-self:flex-end">VERSÃO 13</span>
+        <div id="contadores" class="post" style="font-size:11px"></div>
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px"><button type="button" class="btn btn-sm btn-primary" data-sec="posts">POSTS</button><button type="button" class="btn btn-sm" data-sec="jogo">QUIZ</button><button type="button" class="btn btn-sm" data-sec="arcade">JOGOS</button><button type="button" class="btn btn-sm" data-sec="ranking">RANKING</button></div>
         <div id="sec-posts" style="display:flex;flex-direction:column;gap:10px">
-          <form id="postForm" class="pin-box">
-            <textarea id="postText" maxlength="280" placeholder="No que você está pensando?"></textarea>
-            <button type="submit" class="btn btn-primary btn-sm">PUBLICAR</button>
-          </form>
-          <div id="feed" style="display:flex;flex-direction:column;gap:10px"></div>
+        <form id="postForm" class="pin-box">
+          <textarea id="postText" maxlength="280" placeholder="No que você está pensando?"></textarea>
+          <button type="submit" class="btn btn-primary btn-sm">PUBLICAR</button>
+        </form>
+        <div id="feed" style="display:flex;flex-direction:column;gap:10px"></div>
         </div>
         <div id="sec-jogo" class="hidden" style="display:flex;flex-direction:column;gap:10px"></div>
         <div id="sec-arcade" class="hidden" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -498,7 +500,7 @@
       </section>
 
       <section id="tab-settings" class="tab-panel hidden">
-        <div class="section-head"><span class="status-tag">VERSÃO 7</span></div>
+        <div class="section-head"><span class="status-tag">VERSÃO 13</span></div>
         <div class="pin-box">
           <div class="field-label">COR DA INTERFACE (SÓ NESTE APARELHO)</div>
           <div id="themeList" class="theme-grid"></div>
@@ -526,15 +528,16 @@
           <button type="button" id="btnSenha" class="btn btn-sm">TROCAR SENHA</button>
         </div>
         <button type="button" id="btnAntigo" class="btn btn-sm">BAIXAR DADOS ANTIGOS DESTE APARELHO</button>
+        <button type="button" id="btnApagarTudo" class="btn btn-danger btn-sm">⚠ APAGAR TODOS OS DADOS DESTE SISTEMA</button>
       </section>
     </main>
 
     <nav class="bottom-nav" aria-label="Navegação principal">
-      <button type="button" data-tab="discover" class="nav-btn active" aria-label="Descobrir"><svg viewBox="0 0 9 9" width="24" height="24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h1v1h-1zM4 1h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM1 8h1v1h-1zM7 8h1v1h-1z"/></svg></button>
-      <button type="button" data-tab="matches" class="nav-btn" aria-label="Matches"><svg viewBox="0 0 9 9" width="24" height="24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 1h1v1h-1zM2 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM4 8h1v1h-1z"/></svg> <span id="matchesBadge" class="nav-badge hidden">0</span></button>
-      <button type="button" data-tab="mural" class="nav-btn" aria-label="Pombal"><svg viewBox="0 0 9 9" width="24" height="24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 1h1v1h-1zM1 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM0 7h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1z"/></svg></button>
-      <button type="button" data-tab="library" class="nav-btn" aria-label="Biblioteca"><svg viewBox="0 0 9 9" width="24" height="24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 1h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM8 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM8 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM8 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM8 6h1v1h-1zM0 7h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1z"/></svg></button>
-      <button type="button" data-tab="settings" class="nav-btn" aria-label="Ajustes"><svg viewBox="0 0 9 9" width="24" height="24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM7 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM8 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM1 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM7 7h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1z"/></svg></button>
+      <button type="button" data-tab="discover" class="nav-btn active" aria-label="Descobrir"><svg viewBox="0 -0.5 13 13" width="26" height="26" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M6 0h1v1h-1zM6 1h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM9 6h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM2 11h1v1h-1zM10 11h1v1h-1z"/></svg></button>
+      <button type="button" data-tab="matches" class="nav-btn" aria-label="Matches"><svg viewBox="0 -1.0 13 13" width="26" height="26" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM7 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM12 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM12 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM9 6h1v1h-1zM10 6h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM6 10h1v1h-1z"/></svg> <span id="matchesBadge" class="nav-badge hidden">0</span></button>
+      <button type="button" data-tab="mural" class="nav-btn" aria-label="Pombal"><svg viewBox="0 -1.0 13 13" width="26" height="26" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h1v1h-1zM3 0h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM9 6h1v1h-1zM10 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM5 10h1v1h-1zM7 10h1v1h-1z"/></svg></button>
+      <button type="button" data-tab="library" class="nav-btn" aria-label="Biblioteca"><svg viewBox="0 -1.0 13 13" width="26" height="26" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM5 2h1v1h-1zM7 2h1v1h-1zM12 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM6 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM12 3h1v1h-1zM0 4h1v1h-1zM6 4h1v1h-1zM12 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1zM12 6h1v1h-1zM0 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM6 7h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM0 8h1v1h-1zM6 8h1v1h-1zM12 8h1v1h-1zM0 9h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM6 10h1v1h-1z"/></svg></button>
+      <button type="button" data-tab="settings" class="nav-btn" aria-label="Ajustes"><svg viewBox="0 -1.0 13 13" width="26" height="26" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM9 6h1v1h-1zM10 6h1v1h-1zM11 6h1v1h-1zM12 6h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1z"/></svg></button>
     </nav>
   </div>
 
@@ -603,6 +606,7 @@
               <label for="fGalleryInput" class="btn btn-sm">+ GALERIA</label>
               <input id="fGalleryInput" type="file" accept="image/*" multiple class="hidden" />
             </div>
+            
             <div id="formPhotosPreview" class="photos-grid hidden"></div>
             <div class="field-group"><label for="fPhotoUrl1" class="field-label">URL da foto 1 (opcional)</label><input id="fPhotoUrl1" type="url" placeholder="https://..." /></div>
             <div class="field-group"><label for="fPhotoUrl2" class="field-label">URL da foto 2 (opcional)</label><input id="fPhotoUrl2" type="url" placeholder="https://..." /></div>
@@ -623,9 +627,9 @@
               <div class="field-group"><label for="fSexTipo" class="field-label">Sexualidade <span class="req">*</span></label><select id="fSexTipo"><option value="">Selecione...</option><option>Multi</option><option>Homossexual</option><option>Hetero</option><option>Outro</option></select><input id="fSexuality" type="text" class="hidden" placeholder="Descreva" /></div>
             </div>
             <div class="grid-2"><div class="field-group"><label for="fAltura" class="field-label">Altura</label><input id="fAltura" type="text" maxlength="12" placeholder="1,70 m" /></div><div class="field-group"><label for="fEspTipo" class="field-label">Espécie</label><select id="fEspTipo"><option value="">Selecione...</option><option>Humano</option><option>Não humano</option></select><input id="fEspecie" type="text" maxlength="30" class="hidden" placeholder="Elfo, anjo..." /></div></div>
-            <div class="field-group"><span class="field-label">Línguas</span><div id="fLinguas" class="chip-row"></div><input id="fLinguaOutra" type="text" maxlength="60" class="hidden" placeholder="Quais outras?" /></div>
-            <div class="field-group"><span class="field-label">Gostos</span><div id="fGostos" class="chip-row"></div></div>
-            <div class="field-group"><label for="fXeno" class="field-label">Xeno?</label><select id="fXeno"><option>Não</option><option>Sim</option></select><input id="fXenoDesc" type="text" class="hidden" placeholder="Descreva" /></div>
+          <div class="field-group"><span class="field-label">Línguas</span><div id="fLinguas" class="chip-row"></div><input id="fLinguaOutra" type="text" maxlength="60" class="hidden" placeholder="Quais outras?" /></div>
+          <div class="field-group"><span class="field-label">Gostos</span><div id="fGostos" class="chip-row"></div></div>
+          <div class="field-group"><label for="fXeno" class="field-label">Xeno?</label><select id="fXeno"><option>Não</option><option>Sim</option></select><input id="fXenoDesc" type="text" class="hidden" placeholder="Descreva" /></div>
           </div>
           <div class="form-section-box">
             <h4 class="form-section-title">BIO E APARÊNCIA</h4>
@@ -748,7 +752,16 @@
       <div class="humor-bar"><span>Mensagens somem em 48h</span><button type="button" id="btnLimpar" class="btn btn-danger btn-sm">APAGAR MENSAGENS</button></div>
       <div id="recadoOutro" class="digitando hidden"></div>
       <div id="chatMessagesContainer" class="chat-messages"></div>
+      <div id="audioLista" class="audio-lista"></div>
+      <div id="audioPainel" class="audio-painel hidden">
+        <div class="chip-row" id="vozes"></div>
+        <label>Tom (grave ↔ agudo) <input id="vTom" type="range" min="0.6" max="1.9" step="0.01" value="1" /></label>
+        <label>Timbre (encorpado ↔ fino) <input id="vTimbre" type="range" min="0.8" max="1.3" step="0.01" value="1" /></label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn btn-sm" id="aGravar">● GRAVAR</button><button type="button" class="btn btn-sm" id="aPrevia" disabled>▶ PRÉVIA</button><button type="button" class="btn btn-primary btn-sm" id="aEnviar" disabled>ENVIAR ÁUDIO</button></div>
+        <div class="field-hint" id="aStatus">Até 30 s. Só a voz modificada é enviada, e toca uma vez.</div>
+      </div>
       <form id="chatForm" class="chat-form">
+        <button type="button" id="btnAudio" class="btn btn-sm" aria-label="Gravar áudio">🎙</button>
         <input id="chatMessageInput" type="text" maxlength="500" placeholder="Digite sua mensagem..." autocomplete="off" />
         <button type="submit" class="btn btn-primary btn-sm">ENVIAR</button>
       </form>
@@ -757,7 +770,7 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <!-- Som opcional via WebAudio -->
+  <!-- Firebase Compat SDK (Firestore no plano Spark gratuito) -->
   <script>
     (function () {
       let ctx = null;
@@ -865,7 +878,9 @@
 
   async function gravar(snap) {
     const meus = snap.alters.filter((a) => a.system === UIDS[uid]);
+    let falha = null;
     for (const original of meus) {
+     try {
       const a = limpar(original);
       const pub = { ...a, ownerUid: uid, age: Number(a.age) };
       const priv = {};
@@ -879,6 +894,7 @@
       else if (Object.keys(priv).length && estavel(priv) !== estavel(privados[a.id])) {
         await ref.set(priv); privados[a.id] = priv;
       }
+     } catch (e) { console.warn(e); falha = e; }
     }
     for (const id of Object.keys(alters)) {
       if (alters[id].ownerUid !== uid || meus.some((a) => a.id === id)) continue;
@@ -886,7 +902,7 @@
       await db.doc('alters/' + id).delete();
       delete alters[id];
     }
-    const tentar = async (p) => { try { await p(); return true; } catch (e) { console.warn(e); return false; } };
+    const tentar = async (p) => { try { await p(); return true; } catch (e) { console.warn(e); falha = e; return false; } };
     for (const [de, alvos] of Object.entries(snap.swipes)) {
       if (alters[de]?.ownerUid !== uid) continue;
       for (const [para, acao] of Object.entries(alvos)) {
@@ -908,17 +924,20 @@
         await tentar(() => ref.collection('messages').doc(m.ts + '_' + m.senderId).set({ senderId: m.senderId, text: m.text, ts: m.ts }));
       }
     }
+    if (falha) throw falha;
   }
 
   window.Nuvem = {
     async limparChat(k) {
-      const q = await db.collection(`chats/${k}/messages`).get();
-      await Promise.all(q.docs.map((d) => d.ref.delete()));
+      for (const sub of ['messages', 'audios']) {
+        const q = await db.collection(`chats/${k}/${sub}`).get();
+        await Promise.all(q.docs.map((d) => d.ref.delete()));
+      }
     },
     iniciar(config, dados, aoMudar, aoErrar) {
       if (!firebase.apps.length) firebase.initializeApp(config);
       db = firebase.firestore();
-      data = dados; avisar = aoMudar; erro = (e) => { console.warn(e); aoErrar(e); };
+      data = dados; let espera = null; avisar = () => { clearTimeout(espera); espera = setTimeout(aoMudar, 150); }; erro = (e) => { console.warn(e); aoErrar(e); };
     },
     async entrar(email, senha) {
       await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.NONE);
@@ -928,6 +947,7 @@
       ouvir();
       return UIDS[uid];
     },
+    pendente() { return fila.then(() => db.waitForPendingWrites()); },
     salvar(dados) {
       const snap = JSON.parse(JSON.stringify(dados));
       fila = fila.then(() => gravar(snap)).catch(erro);
@@ -935,6 +955,7 @@
     }
   };
 })();
+
   </script>
 
   <script>
@@ -954,7 +975,6 @@
       const SYSTEMS = ['IX / Nihility', 'Corvideus', 'Le Ciel'];
       const GENDERS = ['Homem', 'Mulher', 'Não Binário'];
       const INTERESTS = ['Amizade', 'Família', 'Namoro', 'Casual / Só sexo', 'Qualquer um'];
-      const GOSTOS = ['Jogos de tabuleiro', 'Videogames', 'Filmes', 'Séries', 'Música', 'Redes sociais', 'Atualidades', 'Livros', 'Animes', 'Arte', 'Religiosidade', 'Bruxaria'];
       const MONO_OPTS = ['Mono', 'N-mono'];
       const OPEN_OPTS = ['Fechadas', 'Abertas', 'Flexível', 'Marmita', 'Couple x Couple'];
       const ABO_ROLES = ['Alfa', 'Beta', 'Ômega', 'Outros'];
@@ -971,7 +991,7 @@
       const chatKey = (a, b) => [a, b].sort().join('__');
 
       const data = { pins: {}, alters: [], swipes: {}, chats: {} };
-      const Storage = { save: (d) => Nuvem.salvar(d) };
+const Storage = { save: (d) => Nuvem.salvar(d) };
       const state = {
         loggedSystem: null, frontingId: null, activeTab: 'discover', photoIdx: 0,
         activeInfoId: null, activeInfoTab: 'sobre', activeFormTab: 'sobre',
@@ -981,14 +1001,12 @@
         form: { photos: [], monoType: '', openType: '', interests: ['Amizade'], aboRole: 'Beta', aboHeat: 'Não', peaceCoffin: [], position: 'Flex', vanillaBdsm: 'Vanilla', bdsmRole: 'Nenhum' }
       };
 
-      let extra = { sex: 'Todas', gosto: 'Todos' };
-      let rasc = { ...extra };
-
       window.CEL = { state, data };
 
       const getMyAlters = () => data.alters.filter((a) => a.system === state.loggedSystem);
       const getAlter = (id) => data.alters.find((a) => a.id === id) || null;
 
+      // Compressão forte para caber no Firestore sem pagar Storage
       function compressImageFile(file, maxSize = 360, quality = 0.58) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
@@ -1059,8 +1077,12 @@
             $('loginError').textContent = 'E-mail ou senha incorretos.';
             $('loginError').classList.remove('hidden');
           }
+});
+        $('logoutBtn').addEventListener('click', async () => {
+          UI.toast('SALVANDO ANTES DE SAIR...');
+          const ok = await Promise.race([Nuvem.pendente().then(() => true), new Promise((r) => setTimeout(() => r(false), 8000))]);
+          if (ok || confirm('Ainda há dados não salvos. Sair mesmo assim?')) location.reload();
         });
-        $('logoutBtn').addEventListener('click', () => location.reload());
         $('frontingSelect').addEventListener('change', (e) => { state.frontingId = e.target.value; state.photoIdx = 0; renderAll(); });
         document.querySelectorAll('.nav-btn').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
       }
@@ -1108,13 +1130,12 @@
         const ABAS = {
           discover: ['DESCOBRIR', 'Conheça perfis de outros sistemas e escolha passar ou curtir.'],
           matches: ['MATCHES', 'Quem curtiu e foi curtido por quem está na frente. Aqui ficam os chats.'],
-          mural: ['POMBAL', 'Pensamentos curtos para quem deu match. Cada post some em 12 horas.'],
+          mural: ['POMBAL', 'Posts anônimos: cada um é um emoji secreto. Somem em 12 horas. Quiz e jogos são entre matches.'],
           library: ['BIBLIOTECA', 'Os perfis do seu sistema: crie, edite ou apague.'],
           settings: ['AJUSTES', 'Cores, som, backup e conta.']
         };
         $('abaTitulo').textContent = ABAS[tab][0];
-        $('abaTitulo').insertAdjacentHTML('afterbegin', document.querySelector(`.nav-btn[data-tab="${tab}"] svg`).outerHTML + ' ');
-        $('abaAjuda').textContent = ABAS[tab][1]; $('abaAjuda').classList.add('hidden');
+        $('abaTitulo').insertAdjacentHTML('afterbegin', document.querySelector(`.nav-btn[data-tab="${tab}"] svg`).outerHTML + ' '); $('abaAjuda').textContent = ABAS[tab][1]; $('abaAjuda').classList.add('hidden');
         const area = document.querySelector('.main-content');
         area.classList.remove('glitch'); void area.offsetWidth; area.classList.add('glitch');
         if (tab === 'settings') { $('contaEmail').textContent = firebase.auth().currentUser?.email || ''; renderThemes(); }
@@ -1128,7 +1149,7 @@
       function renderFrontingSelect() {
         const sel = $('frontingSelect');
         const mine = getMyAlters();
-        if (!mine.length) { sel.innerHTML = '<option value="">SEM ALTERS</option>'; state.frontingId = null; return; }
+        if (!mine.length) { sel.innerHTML = '<option value="">SEM ALTERS</option>'; return; }
         if (!mine.some((a) => a.id === state.frontingId)) state.frontingId = mine[0].id;
         sel.innerHTML = mine.map((a) => `<option value="${escapeHtml(a.id)}" ${a.id === state.frontingId ? 'selected' : ''}>${escapeHtml(a.name)} (${escapeHtml(a.age)})</option>`).join('');
         const cur = getAlter(state.frontingId);
@@ -1141,7 +1162,7 @@
         if (!me) return [];
         const mySwipes = data.swipes[state.frontingId] || {};
         return data.alters.filter((a) => {
-          if (ehMenor(a) !== ehMenor(me)) return false;
+          if (ehMenor(a) !== ehMenor(getAlter(state.frontingId))) return false;
           if (a.system === state.loggedSystem || mySwipes[a.id]) return false;
           const age = Number(a.age) || 0;
           if (age < state.filters.minAge) return false;
@@ -1180,6 +1201,7 @@
         if (!q.length || !state.frontingId) return;
         const target = q[0];
         if (action === 'super') {
+          const chave = 'celestials_super_' + state.loggedSystem;
           const usados = superes.filter((t) => t > Date.now() - 48 * 3600000);
           if (usados.length >= 2) { UI.toast('Só 2 super likes a cada 2 dias.'); return; }
           superes = [...usados, Date.now()];
@@ -1187,10 +1209,13 @@
           UI.toast('SUPER LIKE! Resta ' + (2 - superes.length));
         }
         if (action !== 'pass') {
-          firebase.firestore().doc('fama/' + target.id).set({ [action === 'super' ? 'supers' : 'likes']: firebase.firestore.FieldValue.increment(1) }, { merge: true }).catch(() => {});
+          const de = state.frontingId;
+          firebase.firestore().doc('fama/' + target.id).set({ autor: de, de: { [de]: action === 'super' ? 'supers' : 'likes' } }, { merge: true }).catch(() => {});
         }
         if (!data.swipes[state.frontingId]) data.swipes[state.frontingId] = {};
         data.swipes[state.frontingId][target.id] = action === 'pass' ? 'pass' : 'like';
+        firebase.firestore().doc('swipes/' + state.frontingId + '__' + target.id).set({ de: state.frontingId, para: target.id, acao: action === 'pass' ? 'pass' : 'like', fromUid: firebase.auth().currentUser.uid, toUid: target.ownerUid })
+          .catch((e) => { console.warn(e); UI.toast('NÃO SALVOU: ' + (e.code || 'erro')); });
         Storage.save(data);
         const isMatch = action !== 'pass' && data.swipes[target.id]?.[state.frontingId] === 'like';
         state.photoIdx = 0; renderAll();
@@ -1201,6 +1226,8 @@
           $('matchModal').classList.remove('hidden');
         }
       }
+
+      let extra = { sex: 'Todas', gosto: 'Todos' }, rasc = { ...extra };
 
       function initFilters() {
         const sync = () => {
@@ -1233,10 +1260,8 @@
 
       const getMatchesForCurrent = () => {
         if (!state.frontingId) return [];
-        const me = getAlter(state.frontingId);
-        if (!me) return [];
         const my = data.swipes[state.frontingId] || {};
-        return data.alters.filter((a) => a.id !== state.frontingId && ehMenor(a) === ehMenor(me) && my[a.id] === 'like' && data.swipes[a.id]?.[state.frontingId] === 'like');
+        return data.alters.filter((a) => a.id !== state.frontingId && ehMenor(a) === ehMenor(getAlter(state.frontingId)) && my[a.id] === 'like' && data.swipes[a.id]?.[state.frontingId] === 'like');
       };
       const updateMatchesBadge = () => { const n = getMatchesForCurrent().length; $('matchesBadge').textContent = n; $('matchesBadge').classList.toggle('hidden', n === 0); };
 
@@ -1246,7 +1271,7 @@
         list.innerHTML = matches.map((m) => {
           const msgs = data.chats[chatKey(state.frontingId, m.id)] || [];
           const last = msgs.length ? msgs[msgs.length - 1].text : 'Toque em CHAT';
-          const thumb = m.photos?.[0] ? `<img src="${escapeHtml(m.photos[0])}" />` : escapeHtml(m.name.charAt(0).toUpperCase());
+          const thumb = m.photos?.[0] ? `<img loading="lazy" decoding="async" src="${escapeHtml(m.photos[0])}" />` : escapeHtml(m.name.charAt(0).toUpperCase());
           return `<div class="item-card"><div class="item-avatar" style="${moldura(m)}">${thumb}</div><div class="item-info"><div class="item-name">${escapeHtml(m.name)}, ${escapeHtml(m.age)}${niver(m)}</div><div class="item-meta">SYS: ${escapeHtml(m.system)}</div><div class="item-last">${escapeHtml(last)}</div></div><div class="item-actions"><button type="button" class="btn btn-primary btn-sm open-chat-btn" data-id="${escapeHtml(m.id)}">CHAT</button><button type="button" class="btn btn-sm open-info-btn" data-id="${escapeHtml(m.id)}">INFO</button></div></div>`;
         }).join('');
         list.querySelectorAll('.open-chat-btn').forEach((b) => b.onclick = () => openChatModal(b.dataset.id));
@@ -1263,9 +1288,7 @@
       }
 
       function renderChatMessages() {
-        const box = $('chatMessagesContainer');
-        if (!state.frontingId || !state.activeChatPeerId) { box.innerHTML = ''; return; }
-        const msgs = data.chats[chatKey(state.frontingId, state.activeChatPeerId)] || [];
+        const box = $('chatMessagesContainer'), msgs = data.chats[chatKey(state.frontingId, state.activeChatPeerId)] || [];
         if (!msgs.length) { box.innerHTML = `<div class="empty-box" style="margin:auto;">Envie a primeira mensagem!</div>`; return; }
         box.innerHTML = msgs.map((m) => `<div class="chat-bubble ${m.senderId === state.frontingId ? 'me' : 'peer'}"><div>${escapeHtml(m.text)}</div><div class="chat-time">${new Date(m.ts || Date.now()).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</div></div>`).join('');
         box.scrollTop = box.scrollHeight;
@@ -1287,7 +1310,6 @@
           renderAll(); UI.toast('MATCH DESFEITO');
         };
         $('btnLimpar').onclick = async () => {
-          if (!state.frontingId || !state.activeChatPeerId) return;
           if (!confirm('Apagar todas as mensagens deste chat, para os dois lados?')) return;
           try { await Nuvem.limparChat(chatKey(state.frontingId, state.activeChatPeerId)); UI.toast('MENSAGENS APAGADAS'); }
           catch (e) { console.warn(e); UI.toast('Não foi possível apagar.'); }
@@ -1343,7 +1365,7 @@
       function renderLibrary() {
         const list = $('libraryList'), mine = getMyAlters();
         if (!mine.length) { list.innerHTML = `<div class="empty-box">Nenhum perfil.</div>`; return; }
-        list.innerHTML = mine.map((a) => `<div class="item-card"><div class="item-avatar">${a.photos?.[0] ? `<img src="${escapeHtml(a.photos[0])}" />` : escapeHtml(a.name.charAt(0).toUpperCase())}</div><div class="item-info"><div class="item-name">${escapeHtml(a.name)}, ${escapeHtml(a.age)}</div><div class="item-meta">${escapeHtml(a.gender)}</div></div><div class="item-actions" style="flex-direction:row;"><button type="button" class="btn btn-sm edit-alter-btn" data-id="${escapeHtml(a.id)}">EDITAR</button><button type="button" class="btn btn-danger btn-sm del-alter-btn" data-id="${escapeHtml(a.id)}">X</button></div></div>`).join('');
+        list.innerHTML = mine.map((a) => `<div class="item-card"><div class="item-avatar">${a.photos?.[0] ? `<img loading="lazy" decoding="async" src="${escapeHtml(a.photos[0])}" />` : escapeHtml(a.name.charAt(0).toUpperCase())}</div><div class="item-info"><div class="item-name">${escapeHtml(a.name)}, ${escapeHtml(a.age)}</div><div class="item-meta">${escapeHtml(a.gender)}</div></div><div class="item-actions" style="flex-direction:row;"><button type="button" class="btn btn-sm edit-alter-btn" data-id="${escapeHtml(a.id)}">EDITAR</button><button type="button" class="btn btn-danger btn-sm del-alter-btn" data-id="${escapeHtml(a.id)}">X</button></div></div>`).join('');
         list.querySelectorAll('.edit-alter-btn').forEach((b) => b.onclick = () => openAlterForm(b.dataset.id));
         list.querySelectorAll('.del-alter-btn').forEach((b) => b.onclick = () => deleteAlter(b.dataset.id));
       }
@@ -1389,6 +1411,7 @@
       }
       ['fSexTipo', 'fXeno', 'fHasFamily', 'fHasInsys'].forEach((i) => $(i).addEventListener('change', condicionais));
 
+      const GOSTOS = ['Jogos de tabuleiro', 'Videogames', 'Filmes', 'Séries', 'Música', 'Redes sociais', 'Atualidades', 'Livros', 'Animes', 'Arte', 'Religiosidade', 'Bruxaria', 'RPG', 'Mitologia', 'Astrologia', 'Terror', 'Cosplay', 'Escrita', 'Fotografia', 'Dança', 'Artesanato', 'Moda', 'Culinária', 'Animais', 'Natureza', 'Esportes', 'Tecnologia', 'Ciência', 'História', 'Viagens'];
       let linguas = [];
       const desenharLinguas = () => { UI.renderChips('fLinguas', ['PT-BR', 'Inglês', 'Outros'], linguas, (v) => { linguas = linguas.includes(v) ? linguas.filter((x) => x !== v) : [...linguas, v]; desenharLinguas(); }, true); $('fLinguaOutra').classList.toggle('hidden', !linguas.includes('Outros')); };
       let gostos = [];
@@ -1487,11 +1510,10 @@
       }
 
       Nuvem.iniciar(firebaseConfig, data, () => {
-        if (!state.loggedSystem) return;
-        renderAll();
-        if (!$('chatModal').classList.contains('hidden')) renderChatMessages();
-      }, () => UI.toast('Erro ao sincronizar'));
-
+  if (!state.loggedSystem) return;
+  renderAll();
+  if (!$('chatModal').classList.contains('hidden')) renderChatMessages();
+}, (e) => UI.toast('NÃO SALVOU: ' + (e?.code || 'erro')));
       async function mudarConta(acao, ok) {
         try {
           const user = firebase.auth().currentUser;
@@ -1514,7 +1536,7 @@
       initFilters();
       initChatAndMatches();
       initLibraryAndModals();
-
+            // Backup JSON (compatível com celestials_crt_v2 + Firestore)
       const btnExportJson = $('btnExportJson');
       const btnImportJson = $('btnImportJson');
       const inputImportJson = $('inputImportJson');
@@ -1580,129 +1602,130 @@
   </script>
   <script>
   (function () {
-    const $ = (id) => document.getElementById(id);
-    const aviso = document.createElement('div');
-    aviso.className = 'digitando hidden';
-    aviso.innerHTML = 'digitando<i>.</i><i>.</i><i>.</i>';
-    $('chatForm').before(aviso);
+  const $ = (id) => document.getElementById(id);
+  const aviso = document.createElement('div');
+  aviso.className = 'digitando hidden';
+  aviso.innerHTML = 'digitando<i>.</i><i>.</i><i>.</i>';
+  $('chatForm').before(aviso);
 
-    let chave = null, parar = null, outroLido = 0, digitouEm = 0, ultimoSinal = null, meuEnvio = 0, meuLido = 0;
-    const eu = () => firebase.apps.length && firebase.auth().currentUser?.uid;
-    const gravar = (dados) => {
-      if (chave && eu()) firebase.firestore().doc(`chats/${chave}/status/${eu()}`)
-        .set(dados, { merge: true }).catch(() => {});
-    };
-    const mensagens = () => window.CEL?.data.chats[chave] || [];
+  let chave = null, parar = null, outroLido = 0, digitouEm = 0, ultimoSinal = null, meuEnvio = 0, meuLido = 0;
+  const eu = () => firebase.apps.length && firebase.auth().currentUser?.uid;
+  const gravar = (dados) => {
+    if (chave && eu()) firebase.firestore().doc(`chats/${chave}/status/${eu()}`)
+      .set(dados, { merge: true }).catch(() => {});
+  };
+  const mensagens = () => window.CEL?.data.chats[chave] || [];
 
-    function estrelas() {
-      const lista = mensagens();
-      $('chatMessagesContainer').querySelectorAll('.chat-bubble').forEach((b, i) => {
-        if (!b.classList.contains('me') || !lista[i] || lista[i].ts > outroLido || b.querySelector('.visto')) return;
-        b.querySelector('.chat-time').insertAdjacentHTML('beforeend', '<span class="visto" title="Visto">★</span>');
-      });
-    }
-    new MutationObserver(estrelas).observe($('chatMessagesContainer'), { childList: true });
-
-    const v0 = (d) => d.data();
-    function criarChat() {
-      const [alterA, alterB] = chave.split('__');
-      const dono = (id) => window.CEL.data.alters.find((a) => a.id === id)?.ownerUid;
-      firebase.firestore().doc('chats/' + chave).set({ alterA, alterB, uids: [dono(alterA), dono(alterB)] }).catch(() => {});
-    }
-    const paraChats = (dados) => {
-      const { state, data } = window.CEL;
-      const chats = new Set(Object.keys(data.chats).filter((k) => k.split('__').includes(state.frontingId)));
-      if (chave) chats.add(chave);
-      chats.forEach((k) => firebase.firestore().doc(`chats/${k}/status/${eu()}`).set(dados, { merge: true }).catch(() => {}));
-    };
-    $('meuRecado').addEventListener('change', (e) => paraChats({ recado: e.target.value.trim() }));
-    $('meuHumor').addEventListener('change', (e) => paraChats({ humor: e.target.value }));
-
-    const lidos = {}, ouvindo = {}, vistas = new Set(), inicio = Date.now();
-    const somLigado = () => { try { return localStorage.getItem('celestials_som') === '1'; } catch (_) { return false; } };
-    const rotulo = () => { $('btnSom').textContent = 'SOM: ' + (somLigado() ? 'LIGADO' : 'DESLIGADO'); };
-    $('btnSom').addEventListener('click', () => {
-      try { localStorage.setItem('celestials_som', somLigado() ? '0' : '1'); } catch (_) {}
-      rotulo(); som('novo');
+  function estrelas() {
+    const lista = mensagens();
+    $('chatMessagesContainer').querySelectorAll('.chat-bubble').forEach((b, i) => {
+      if (!b.classList.contains('me') || !lista[i] || lista[i].ts > outroLido || b.querySelector('.visto')) return;
+      b.querySelector('.chat-time').insertAdjacentHTML('beforeend', '<span class="visto" title="Visto">★</span>');
     });
-    rotulo();
+  }
+  new MutationObserver(estrelas).observe($('chatMessagesContainer'), { childList: true });
 
-    setInterval(() => {
-      if (!eu()) return;
-      const { state, data } = window.CEL;
-      const meus = data.alters.filter((a) => a.system === state.loggedSystem).map((a) => a.id);
-      let tocar = false;
-      Object.entries(data.chats).forEach(([k, lista]) => {
-        if (!ouvindo[k]) ouvindo[k] = firebase.firestore().doc(`chats/${k}/status/${eu()}`)
-          .onSnapshot((d) => { lidos[k] = d.data()?.lido || 0; }, () => { delete ouvindo[k]; });
-        lista.forEach((m) => {
-          const id = k + m.ts + m.senderId;
-          if (vistas.has(id)) return;
-          vistas.add(id);
-          if (m.ts > inicio && !meus.includes(m.senderId)) tocar = true;
+  const v0 = (d) => d.data();
+  function criarChat() {
+    const [alterA, alterB] = chave.split('__');
+    const dono = (id) => window.CEL.data.alters.find((a) => a.id === id)?.ownerUid;
+    firebase.firestore().doc('chats/' + chave).set({ alterA, alterB, uids: [dono(alterA), dono(alterB)] }).catch(() => {});
+  }
+  const paraChats = (dados) => {
+    const { state, data } = window.CEL;
+    const chats = new Set(Object.keys(data.chats).filter((k) => k.split('__').includes(state.frontingId)));
+    if (chave) chats.add(chave);
+    chats.forEach((k) => firebase.firestore().doc(`chats/${k}/status/${eu()}`).set(dados, { merge: true }).catch(() => {}));
+  };
+  $('meuRecado').addEventListener('change', (e) => paraChats({ recado: e.target.value.trim() }));
+  $('meuHumor').addEventListener('change', (e) => paraChats({ humor: e.target.value }));
+
+  // não lidas e som
+  const lidos = {}, ouvindo = {}, vistas = new Set(), inicio = Date.now();
+  const somLigado = () => { try { return localStorage.getItem('celestials_som') === '1'; } catch (_) { return false; } };
+  const rotulo = () => { $('btnSom').textContent = 'SOM: ' + (somLigado() ? 'LIGADO' : 'DESLIGADO'); };
+  $('btnSom').addEventListener('click', () => {
+    try { localStorage.setItem('celestials_som', somLigado() ? '0' : '1'); } catch (_) {}
+    rotulo(); som('novo');
+  });
+  rotulo();
+
+  setInterval(() => {
+    if (!eu()) return;
+    const { state, data } = window.CEL;
+    const meus = data.alters.filter((a) => a.system === state.loggedSystem).map((a) => a.id);
+    let tocar = false;
+    Object.entries(data.chats).forEach(([k, lista]) => {
+      if (!ouvindo[k]) ouvindo[k] = firebase.firestore().doc(`chats/${k}/status/${eu()}`)
+        .onSnapshot((d) => { lidos[k] = d.data()?.lido || 0; }, () => { delete ouvindo[k]; });
+      lista.forEach((m) => {
+        const id = k + m.ts + m.senderId;
+        if (vistas.has(id)) return;
+        vistas.add(id);
+        if (m.ts > inicio && !meus.includes(m.senderId)) tocar = true;
+      });
+    });
+    if (tocar) som('msg');
+    let algum = false;
+    $('matchesList').querySelectorAll('.open-chat-btn').forEach((b) => {
+      const k = [state.frontingId, b.dataset.id].sort().join('__');
+      const ultima = (data.chats[k] || []).filter((m) => m.senderId === b.dataset.id).pop();
+      const nova = !!ultima && lidos[k] !== undefined && ultima.ts > lidos[k];
+      algum = algum || nova;
+      const nome = b.closest('.item-card').querySelector('.item-name');
+      const ponto = nome.querySelector('.nao-lida');
+      if (nova && !ponto) nome.insertAdjacentHTML('beforeend', '<span class="nao-lida" title="Não lida"></span>');
+      if (!nova && ponto) ponto.remove();
+    });
+    const aba = document.querySelector('.nav-btn[data-tab="matches"]');
+    const marca = aba.querySelector('.nao-lida');
+    if (algum && !marca) aba.insertAdjacentHTML('beforeend', '<span class="nao-lida"></span>');
+    if (!algum && marca) marca.remove();
+  }, 1000);
+
+  setInterval(() => {
+    const s = window.CEL?.state;
+    const aberto = s && !$('chatModal').classList.contains('hidden') && s.activeChatPeerId;
+    const nova = aberto ? [s.frontingId, s.activeChatPeerId].sort().join('__') : null;
+    if (nova !== chave) {
+      if (parar) parar();
+      chave = nova; parar = null; outroLido = 0; digitouEm = 0; ultimoSinal = null; meuLido = 0;
+      $('humorOutro').textContent = ''; $('meuHumor').value = ''; $('meuRecado').value = '';
+      $('recadoOutro').textContent = ''; $('recadoOutro').classList.add('hidden');
+      if (chave && !mensagens().length) criarChat();
+    }
+    if (chave && !parar && eu()) {
+      parar = firebase.firestore().collection(`chats/${chave}/status`).onSnapshot((q) => {
+        q.forEach((d) => {
+          if (d.id === eu()) {
+            $('meuHumor').value = v0(d).humor || '';
+            if (document.activeElement !== $('meuRecado')) $('meuRecado').value = v0(d).recado || '';
+            return;
+          }
+          const v = d.data();
+          $('recadoOutro').textContent = v.recado ? 'RECADO: ' + v.recado : '';
+          $('recadoOutro').classList.toggle('hidden', !v.recado);
+          $('humorOutro').textContent = v.humor ? 'HUMOR: ' + v.humor : '';
+          outroLido = v.lido || 0;
+          if (ultimoSinal !== null && v.digitando !== ultimoSinal) digitouEm = v.digitando ? Date.now() : 0;
+          ultimoSinal = v.digitando || 0;
         });
-      });
-      if (tocar) som('msg');
-      let algum = false;
-      $('matchesList').querySelectorAll('.open-chat-btn').forEach((b) => {
-        const k = [state.frontingId, b.dataset.id].sort().join('__');
-        const ultima = (data.chats[k] || []).filter((m) => m.senderId === b.dataset.id).pop();
-        const nova = !!ultima && lidos[k] !== undefined && ultima.ts > lidos[k];
-        algum = algum || nova;
-        const nome = b.closest('.item-card').querySelector('.item-name');
-        const ponto = nome.querySelector('.nao-lida');
-        if (nova && !ponto) nome.insertAdjacentHTML('beforeend', '<span class="nao-lida" title="Não lida"></span>');
-        if (!nova && ponto) ponto.remove();
-      });
-      const aba = document.querySelector('.nav-btn[data-tab="matches"]');
-      const marca = aba.querySelector('.nao-lida');
-      if (algum && !marca) aba.insertAdjacentHTML('beforeend', '<span class="nao-lida"></span>');
-      if (!algum && marca) marca.remove();
-    }, 1000);
+        estrelas();
+      }, () => { parar = null; });
+    }
+    aviso.classList.toggle('hidden', !chave || Date.now() - digitouEm > 4000);
+    if (chave && !document.hidden) {
+      const ultima = mensagens().filter((m) => m.senderId !== s.frontingId).pop();
+      if (ultima && ultima.ts > meuLido) { meuLido = ultima.ts; gravar({ lido: ultima.ts }); }
+    }
+  }, 1000);
 
-    setInterval(() => {
-      const s = window.CEL?.state;
-      const aberto = s && !$('chatModal').classList.contains('hidden') && s.activeChatPeerId;
-      const nova = aberto ? [s.frontingId, s.activeChatPeerId].sort().join('__') : null;
-      if (nova !== chave) {
-        if (parar) parar();
-        chave = nova; parar = null; outroLido = 0; digitouEm = 0; ultimoSinal = null; meuLido = 0;
-        $('humorOutro').textContent = ''; $('meuHumor').value = ''; $('meuRecado').value = '';
-        $('recadoOutro').textContent = ''; $('recadoOutro').classList.add('hidden');
-        if (chave && !mensagens().length) criarChat();
-      }
-      if (chave && !parar && eu()) {
-        parar = firebase.firestore().collection(`chats/${chave}/status`).onSnapshot((q) => {
-          q.forEach((d) => {
-            if (d.id === eu()) {
-              $('meuHumor').value = v0(d).humor || '';
-              if (document.activeElement !== $('meuRecado')) $('meuRecado').value = v0(d).recado || '';
-              return;
-            }
-            const v = d.data();
-            $('recadoOutro').textContent = v.recado ? 'RECADO: ' + v.recado : '';
-            $('recadoOutro').classList.toggle('hidden', !v.recado);
-            $('humorOutro').textContent = v.humor ? 'HUMOR: ' + v.humor : '';
-            outroLido = v.lido || 0;
-            if (ultimoSinal !== null && v.digitando !== ultimoSinal) digitouEm = v.digitando ? Date.now() : 0;
-            ultimoSinal = v.digitando || 0;
-          });
-          estrelas();
-        }, () => { parar = null; });
-      }
-      aviso.classList.toggle('hidden', !chave || Date.now() - digitouEm > 4000);
-      if (chave && !document.hidden) {
-        const ultima = mensagens().filter((m) => m.senderId !== s.frontingId).pop();
-        if (ultima && ultima.ts > meuLido) { meuLido = ultima.ts; gravar({ lido: ultima.ts }); }
-      }
-    }, 1000);
-
-    $('chatMessageInput').addEventListener('input', () => {
-      if (Date.now() - meuEnvio < 2000) return;
-      meuEnvio = Date.now(); gravar({ digitando: meuEnvio });
-    });
-    $('chatForm').addEventListener('submit', () => { meuEnvio = 0; gravar({ digitando: 0 }); });
-  })();
+  $('chatMessageInput').addEventListener('input', () => {
+    if (Date.now() - meuEnvio < 2000) return;
+    meuEnvio = Date.now(); gravar({ digitando: meuEnvio });
+  });
+  $('chatForm').addEventListener('submit', () => { meuEnvio = 0; gravar({ digitando: 0 }); });
+})();
   </script>
   <script>
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -1717,28 +1740,47 @@
     const col = () => firebase.firestore().collection('posts');
     const alter = (id) => window.CEL.data.alters.find((a) => a.id === id);
     const matches = (id) => {
-      const me = alter(id);
-      if (!me) return [];
       const sw = window.CEL.data.swipes;
-      return window.CEL.data.alters.filter((a) => sw[id]?.[a.id] === 'like' && sw[a.id]?.[id] === 'like' && ehMenor(a) === ehMenor(me));
+      return window.CEL.data.alters.filter((a) => sw[id]?.[a.id] === 'like' && sw[a.id]?.[id] === 'like' && ehMenor(a) === ehMenor(alter(id)));
     };
-    const publico = (id) => [...new Set([eu(), ...matches(id).map((a) => a.ownerUid)])].sort();
+
+    // um emoji secreto e sem repetição para cada alter
+    const EMOJIS = [...'🌙⭐🔥🌊🌵🌹🍒🍓🍋🍉🍇🍑🥝🍕🍩🍪🧁🍫🍬🍜🍣🥐☕🧋🔮🗝🕯💎🎲🎭🎧🎸🎹📷📚🧸🎈🎀👑💍🪐☄🌈❄⚡🌋🗻🌅🌌🏰⛺🚀⚓🧭⌛💌🪞🧪'];
+    let emojis = {}, pararEmojis = null, sorteando = false;
+    const rosto = (id) => EMOJIS.includes(emojis[id]) ? emojis[id] : '❔';
+    function cuidarEmojis() {
+      const ref = firebase.firestore().doc('mural/emojis');
+      if (!pararEmojis) pararEmojis = ref.onSnapshot((d) => { emojis = d.data()?.de || {}; marca = ''; }, () => { pararEmojis = null; });
+      const { data, state } = window.CEL;
+      if (sorteando || !data.alters.some((a) => a.system === state.loggedSystem && !EMOJIS.includes(emojis[a.id]))) return;
+      sorteando = true;
+      firebase.firestore().runTransaction(async (t) => {
+        const atual = (await t.get(ref)).data()?.de || {}, de = {};
+        data.alters.forEach((a) => { if (EMOJIS.includes(atual[a.id])) de[a.id] = atual[a.id]; });
+        data.alters.filter((a) => a.system === state.loggedSystem && !de[a.id]).forEach((a) => {
+          const livres = EMOJIS.filter((e) => !Object.values(de).includes(e));
+          if (livres.length) de[a.id] = livres[Math.random() * livres.length | 0];
+        });
+        t.set(ref, { de });
+      }).catch((e) => console.warn(e)).finally(() => { setTimeout(() => { sorteando = false; }, 3000); });
+    }
 
     function desenhar() {
       const meu = window.CEL.state.frontingId;
-      if (!meu) { $('feed').innerHTML = ''; return; }
-      const ids = [meu, ...matches(meu).map((a) => a.id)];
+      const eumesmo = alter(meu);
+      const ids = window.CEL.data.alters.filter((a) => ehMenor(a) === ehMenor(eumesmo)).map((a) => a.id);
       const lista = posts.filter((p) => p.ts > Date.now() - DOZE && ids.includes(p.alter) && alter(p.alter));
       const rascunho = {}, foco = document.activeElement?.closest('.post')?.dataset.id;
       $('feed').querySelectorAll('.post input').forEach((i) => { rascunho[i.closest('.post').dataset.id] = i.value; });
       $('feed').innerHTML = lista.map((p) => `<article class="post" data-id="${esc(p.id)}">
-        <div class="item-meta">${esc(alter(p.alter).name)} // ${esc(alter(p.alter).system)} • ${new Date(p.ts).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</div>
+        <div class="item-meta"><span style="font-size:22px">${rosto(p.alter)}</span> ${p.alter === meu ? '(você) ' : ''}• ${new Date(p.ts).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</div>
         <p>${esc(p.text)}</p>
+        <div class="field-hint">some em ${Math.floor((p.ts + DOZE - Date.now()) / 3600000)}h ${Math.floor((p.ts + DOZE - Date.now()) / 60000) % 60}min</div>
         <div style="display:flex;gap:8px">
           <button type="button" class="btn btn-sm ${p.likes.includes(meu) ? 'btn-primary' : ''}" data-acao="like">&#9829; ${p.likes.length}</button>
           ${p.ownerUid === eu() ? '<button type="button" class="btn btn-danger btn-sm" data-acao="apagar">APAGAR</button>' : ''}
         </div>
-        ${Object.entries(p.comments || {}).filter(([id]) => ids.includes(id) && alter(id)).map(([id, t]) => `<div class="item-last" style="white-space:normal">↳ <b>${esc(alter(id).name)}:</b> ${esc(t)}${id === meu ? ' <button type="button" class="btn btn-sm" data-acao="descomentar">X</button>' : ''}</div>`).join('')}
+        ${Object.entries(p.comments || {}).filter(([id]) => ids.includes(id) && alter(id)).map(([id, t]) => `<div class="item-last" style="white-space:normal">↳ <b>${rosto(id)}</b> ${esc(t)}${id === meu ? ' <button type="button" class="btn btn-sm" data-acao="descomentar">X</button>' : ''}</div>`).join('')}
         ${p.comments?.[meu] ? '' : '<div style="display:flex;gap:6px"><input type="text" maxlength="200" placeholder="Seu comentário (1 por post)" /><button type="button" class="btn btn-sm" data-acao="comentar">↳</button></div>'}
         </article>`).join('') || '<div class="empty-box">Nada por aqui ainda.</div>';
       $('feed').querySelectorAll('.post').forEach((el) => {
@@ -1754,7 +1796,6 @@
       if (!b) return;
       const p = posts.find((x) => x.id === b.closest('.post').dataset.id);
       const meu = window.CEL.state.frontingId;
-      if (!p || !meu) return;
       if (b.dataset.acao === 'comentar' || b.dataset.acao === 'descomentar') {
         const texto = b.dataset.acao === 'comentar' ? b.parentElement.querySelector('input').value.trim() : null;
         if (texto === '') return;
@@ -1773,27 +1814,26 @@
       const text = $('postText').value.trim(), meu = window.CEL.state.frontingId;
       if (!text || !meu || !eu()) return;
       const ts = Date.now();
-      col().doc((1e13 - ts) + '_' + meu).set({ alter: meu, ownerUid: eu(), text, ts, uids: publico(meu), likes: [] })
+      // id invertido: os mais novos vêm primeiro, sem precisar criar índice
+      col().doc((1e13 - ts) + '_' + meu).set({ alter: meu, ownerUid: eu(), text, ts, likes: [] })
         .catch((err) => { console.warn(err); alert('Não foi possível publicar.'); $('postText').value = text; });
       $('postText').value = '';
     });
 
     setInterval(() => {
       if (!eu() || $('tab-mural').classList.contains('hidden')) return;
-      if (!parar) parar = col().where('uids', 'array-contains', eu()).limit(50).onSnapshot((q) => {
+      if (!parar) parar = col().limit(50).onSnapshot((q) => {
         q.docs.filter((d) => d.data().ts <= Date.now() - DOZE).forEach((d) => d.ref.delete().catch(() => {}));
         posts = q.docs.map((d) => ({ id: d.id, ...d.data() }));
         marca = '';
       }, (err) => { console.warn(err); parar = null; });
       const meu = window.CEL.state.frontingId;
-      const nova = JSON.stringify([meu, Math.floor(Date.now() / 60000), posts, matches(meu).map((a) => a.id)]);
+      cuidarEmojis();
+      const nova = JSON.stringify([meu, emojis, Math.floor(Date.now() / 60000), posts, matches(meu).map((a) => a.id)]);
       if (nova === marca) return;
       marca = nova;
       desenhar();
-      posts.filter((p) => p.ts > Date.now() - DOZE && p.ownerUid === eu() && alter(p.alter)).forEach((p) => {
-        const uids = publico(p.alter);
-        if (JSON.stringify(uids) !== JSON.stringify(p.uids)) col().doc(p.id).update({ uids }).catch(() => {});
-      });
+      // quem deu match depois passa a ver os posts antigos
     }, 1000);
   })();
   </script>
@@ -1806,9 +1846,8 @@
     const alter = (id) => window.CEL.data.alters.find((a) => a.id === id);
     const frente = () => window.CEL.state.frontingId;
     const matches = () => {
-      const { data } = window.CEL, id = frente(), me = alter(id), sw = data.swipes;
-      if (!id || !me) return [];
-      return data.alters.filter((a) => sw[id]?.[a.id] === 'like' && sw[a.id]?.[id] === 'like' && ehMenor(a) === ehMenor(me));
+      const { data } = window.CEL, id = frente(), sw = data.swipes;
+      return data.alters.filter((a) => sw[id]?.[a.id] === 'like' && sw[a.id]?.[id] === 'like' && ehMenor(a) === ehMenor(alter(id)));
     };
     const BANCO = {
       leve: ['Sua opinião mais impopular sobre comida?', 'Qual seria a trilha sonora do filme da sua vida?', 'Seu talento mais inútil?', 'Num apocalipse zumbi, qual seria sua função?', 'A coisa mais aleatória em que gastou dinheiro ou tempo?', 'Vampiro, lobisomem, sereia ou zumbi?', 'Que animal mandaria melhor como seu assistente?', 'Seu lanche de madrugada?', 'Que palavra você acha engraçada?', 'Se tivesse um bordão, qual seria?', 'Qual poder inútil você escolheria?', 'Que jogo você sempre quer ganhar?', 'Doce ou salgado, sem meio-termo?', 'Que música você canta errado?', 'Qual seria o nome da sua taverna?', 'Seu pior hábito fofo?', 'Que filme você reveria sem reclamar?', 'Praia, montanha ou quarto escuro?', 'O que levaria para uma ilha deserta?', 'Qual emoji te define hoje?', 'Que classe de RPG você seria?'],
@@ -1817,6 +1856,7 @@
     };
     const NOMES = { leve: 'Leves', profunda: 'Profundas', picante: 'Flerte e picantes' };
 
+    // abas internas do Pombal
     let secao = 'posts';
     const mostrar = (q) => {
       secao = q;
@@ -1832,17 +1872,16 @@
     const DIA = () => new Date().toISOString().slice(0, 10);
 
     function desenharRanking() {
-      const me = alter(frente());
-      if (!me) { $('sec-ranking').innerHTML = ''; return; }
-      const menor = ehMenor(me);
-      const lista = Object.entries(fama).map(([id, f]) => ({ a: alter(id), likes: f.likes || 0, supers: f.supers || 0 }))
-        .filter((x) => x.a && ehMenor(x.a) === menor).sort((x, y) => (y.likes + y.supers) - (x.likes + x.supers)).slice(0, 10);
+      const menor = ehMenor(alter(frente()));
+      const lista = Object.entries(fama).map(([id, f]) => {
+        const v = Object.entries(f.de || {}).filter(([q]) => alter(q)).map(([, t]) => t);
+        return { a: alter(id), likes: v.filter((t) => t === 'likes').length, supers: v.filter((t) => t === 'supers').length };
+      }).filter((x) => x.a && ehMenor(x.a) === menor && x.likes + x.supers).sort((x, y) => (y.likes + y.supers) - (x.likes + x.supers)).slice(0, 10);
       $('sec-ranking').innerHTML = lista.map((x, i) => `<div class="post">${['🥇', '🥈', '🥉'][i] || i + 1 + 'º'} <b>${esc(x.a.name)}</b><span class="item-meta">${esc(x.a.system)} • ♥ ${x.likes} • ★ ${x.supers}</span></div>`).join('') || '<div class="empty-box">Ninguém no ranking ainda.</div>';
     }
 
     function desenharJogos() {
       const meu = frente(), m = matches();
-      if (!meu) { $('sec-jogo').innerHTML = ''; return; }
       const lista = (jogos || []).filter((j) => j.alters.includes(meu) && j.ts > Date.now() - 48 * 3600000).sort((a, b) => b.ts - a.ts);
       const hoje = (jogos || []).some((j) => j.id === meu + '_' + DIA());
       let html = hoje ? '<div class="empty-box">Este alter já criou o jogo de hoje.</div>' : `<div class="pin-box">
@@ -1912,6 +1951,7 @@
       if (secao === 'ranking') desenharRanking();
     }, 1000);
 
+    // fundo animado
     const FUNDOS = {
       nada: ['Nenhum', []],
       kaomoji: ['Kaomojis', ['(◕‿◕)', '(｡♥‿♥｡)', '(╥﹏╥)', '<(￣︶￣)>', '(ﾉ◕ヮ◕)ﾉ', 'ʕ•ᴥ•ʔ']],
@@ -1928,17 +1968,17 @@
     function montarFundo() {
       tela.width = innerWidth; tela.height = innerHeight;
       const s = (FUNDOS[tipo()] || FUNDOS.nada)[1];
-      itens = s.length ? Array.from({ length: 18 }, () => ({ t: s[Math.random() * s.length | 0], x: Math.random() * tela.width, y: Math.random() * tela.height, v: 0.4 + Math.random(), tam: 11 + Math.random() * 9 })) : [];
+      itens = s.length ? Array.from({ length: 12 }, () => ({ t: s[Math.random() * s.length | 0], x: Math.random() * tela.width, y: Math.random() * tela.height, v: 0.4 + Math.random(), tam: 11 + Math.random() * 9 })) : [];
     }
     function quadro() {
       ctx.clearRect(0, 0, tela.width, tela.height);
-      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--green-main').trim();
+      ctx.fillStyle = document.documentElement.style.getPropertyValue('--green-main') || '#a3ad6f';
       ctx.globalAlpha = 0.11;
-      itens.forEach((p) => { ctx.font = p.tam + 'px monospace'; ctx.fillText(p.t, p.x, p.y); p.x += p.v; if (p.x > tela.width) p.x = -90; });
+      itens.forEach((p) => { ctx.font = p.tam + 'px monospace'; ctx.fillText(p.t, p.x, p.y); p.x += p.v * 2; if (p.x > tela.width) p.x = -90; });
     }
     const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
     montarFundo(); quadro();
-    if (!parado) setInterval(() => { if (!document.hidden && itens.length) quadro(); }, 50);
+    if (!parado) setInterval(() => { if (!document.hidden && itens.length && $('chatModal').classList.contains('hidden') && $('alterFormModal').classList.contains('hidden')) quadro(); }, 100);
     addEventListener('resize', () => { montarFundo(); quadro(); });
     $('fundoSel').innerHTML = Object.entries(FUNDOS).map(([id, f]) => `<option value="${id}">${f[0]}</option>`).join('');
     $('fundoSel').value = tipo();
@@ -1952,11 +1992,7 @@
     const col = () => firebase.firestore().collection('partidas');
     const D = () => window.CEL.data, frente = () => window.CEL.state.frontingId;
     const alter = (id) => D().alters.find((a) => a.id === id);
-    const matches = () => {
-      const id = frente(), me = alter(id);
-      if (!id || !me) return [];
-      return D().alters.filter((a) => D().swipes[id]?.[a.id] === 'like' && D().swipes[a.id]?.[id] === 'like' && ehMenor(a) === ehMenor(me));
-    };
+    const matches = () => D().alters.filter((a) => D().swipes[frente()]?.[a.id] === 'like' && D().swipes[a.id]?.[frente()] === 'like');
     const rnd = (n) => Math.random() * n | 0;
     let jogo = '', par = '', partida = null, parar = null, limpar = () => {};
     const idPartida = () => jogo + '_' + [frente(), par].sort().join('__');
@@ -1982,6 +2018,7 @@
         return ok;
       });
     }
+    // cada alter pode começar 3 partidas de cada jogo por dia
     const contar = (j, n) => placar((p) => {
       if (p.vistos[j] === n) return true;
       if ((p.usos[j] || 0) >= 3) return false;
@@ -2026,6 +2063,7 @@
     const topo = () => `<button type="button" class="btn btn-sm" data-j="menu">← JOGOS</button><button type="button" class="btn btn-sm" data-ajuda>ⓘ COMO JOGAR</button><div class="empty-box hidden">${AJUDA[jogo]}</div>`;
     raiz.addEventListener('click', (e) => { if (e.target.closest('[data-ajuda]')) e.target.closest('[data-ajuda]').nextElementSibling.classList.toggle('hidden'); });
 
+    // escolha de parceiro e partida compartilhada
     function sala() {
       sair();
       raiz.innerHTML = `${topo()}<select id="parSel">${jogo === 'damas' ? '<option value="">Escolha um match...</option>' : '<option value="">Jogar só</option>'}${matches().map((a) => `<option value="${a.id}" ${a.id === par ? 'selected' : ''}></option>`).join('')}</select>
@@ -2075,6 +2113,7 @@
       }).catch((err) => console.warn(err));
     }
 
+    // campo minado cooperativo, 8x8 com 10 minas
     let bandeira = false;
     const viz = (i) => [-1, 0, 1].flatMap((a) => [-1, 0, 1].map((b) => [(i >> 3) + a, (i & 7) + b])).filter(([l, c]) => l >= 0 && l < 8 && c >= 0 && c < 8).map(([l, c]) => l * 8 + c);
     function minado() {
@@ -2105,6 +2144,7 @@
       }));
     }
 
+    // damas: bolinhas (x) começam, corações (o)
     let sel = -1;
     function lances(t, i) {
       const p = t[i], lado = p.toLowerCase(), dama = p !== lado, frenteDir = lado === 'x' ? -1 : 1, saida = [];
@@ -2157,6 +2197,7 @@
       });
     }
 
+    // tetris: cada um no seu tabuleiro, linhas viram lixo no outro
     function tetris() {
       const mesa = $('mesa'), L = 10, A = 18;
       const PECAS = [['1111'], ['11', '11'], ['010', '111'], ['100', '111'], ['001', '111'], ['110', '011'], ['011', '110']];
@@ -2221,6 +2262,7 @@
       limpar = () => clearInterval(timer);
     }
 
+    // paciência (uma carta por vez)
     async function paciencia(comecar) {
       sair(); limpar = () => {};
       if (!comecar) { raiz.innerHTML = `${topo()}<button type="button" class="btn btn-primary" data-j="novaPac">NOVA PARTIDA</button>`; return; }
@@ -2286,6 +2328,279 @@
     menu();
     document.querySelectorAll('[data-sec]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.sec === 'arcade') menu(); }));
     $('frontingSelect').addEventListener('change', menu);
+  })();
+  </script>
+  <script>
+  // Apagar perfil = apagar tudo o que é dele
+  (function () {
+    const salvar = window.Nuvem.salvar.bind(window.Nuvem);
+    const vistos = new Set();
+    const meus = (d) => d.alters.filter((a) => a.system === window.CEL.state.loggedSystem).map((a) => a.id);
+    setInterval(() => { if (window.CEL.state.loggedSystem) meus(window.CEL.data).forEach((id) => vistos.add(id)); }, 1000);
+
+    const tentar = (p) => p.catch((e) => console.warn('Limpeza:', e));
+    async function limpar(id) {
+      const db = firebase.firestore(), F = firebase.firestore.FieldValue;
+      const uid = firebase.auth().currentUser.uid;
+      const buscar = async (q) => { try { return (await q.get()).docs; } catch (e) { console.warn(e); return []; } };
+      const minhas = (col) => buscar(db.collection(col).where('uids', 'array-contains', uid));
+      const apagar = (ref) => tentar(ref.delete());
+
+      for (const campo of ['fromUid', 'toUid']) {
+        for (const d of await buscar(db.collection('swipes').where(campo, '==', uid))) {
+          if (d.data().de === id || d.data().para === id) await apagar(d.ref);
+        }
+      }
+      for (const d of await minhas('chats')) {
+        if (!d.id.split('__').includes(id)) continue;
+        for (const sub of ['messages', 'status', 'audios']) {
+          for (const x of await buscar(d.ref.collection(sub))) await apagar(x.ref);
+        }
+        await apagar(d.ref);
+      }
+      for (const d of await buscar(db.collection('posts'))) {
+        const p = d.data();
+        if (p.alter === id) { await apagar(d.ref); continue; }
+        if (p.comments?.[id]) await tentar(d.ref.update({ autor: id, ['comments.' + id]: F.delete() }));
+        if (p.likes?.includes(id)) await tentar(d.ref.update({ likes: F.arrayRemove(id) }));
+      }
+      for (const d of await minhas('jogos')) {
+        if (!d.data().alters.includes(id)) continue;
+        for (const r of d.data().responderam) await apagar(d.ref.collection('respostas').doc(r));
+        await apagar(d.ref);
+      }
+      for (const d of await minhas('partidas')) {
+        if (d.data().alters.includes(id)) await apagar(d.ref);
+      }
+      for (const d of await buscar(db.collection('fama'))) {
+        if (d.id !== id && d.data().de?.[id]) await tentar(d.ref.update({ autor: id, ['de.' + id]: F.delete() }));
+      }
+      await apagar(db.doc('fama/' + id));
+      await apagar(db.doc('placar/' + id));
+    }
+
+    window.Nuvem.salvar = async (dados) => {
+      const copia = JSON.parse(JSON.stringify(dados));
+      const atuais = meus(copia);
+      const removidos = [...vistos].filter((id) => !atuais.includes(id));
+      removidos.forEach((id) => vistos.delete(id));
+      for (const id of removidos) await limpar(id);
+      return salvar(copia);
+    };
+
+    document.getElementById('btnApagarTudo').addEventListener('click', async (ev) => {
+      const sistema = window.CEL.state.loggedSystem;
+      if (prompt('Isso apaga TODOS os perfis de ' + sistema + ', com likes, matches, chats e posts. Não dá pra desfazer. Digite APAGAR para confirmar:') !== 'APAGAR') return;
+      const botao = ev.target, texto = botao.textContent;
+      botao.disabled = true; botao.textContent = 'APAGANDO... NÃO FECHE';
+      try {
+        const db = firebase.firestore(), uid = firebase.auth().currentUser.uid;
+        const ids = new Set(meus(window.CEL.data));
+        (await db.collection('swipes').where('fromUid', '==', uid).get()).docs.forEach((d) => ids.add(d.data().de));
+        (await db.collection('posts').get()).docs.forEach((d) => { if (d.data().ownerUid === uid) ids.add(d.data().alter); });
+        for (const id of ids) await limpar(id);
+        const copia = JSON.parse(JSON.stringify(window.CEL.data));
+        copia.alters = copia.alters.filter((a) => a.system !== sistema);
+        copia.swipes = {}; copia.chats = {};
+        vistos.clear();
+        await salvar(copia);
+        await window.Nuvem.pendente();
+        localStorage.removeItem('celestials_crt_v2');
+        alert('Dados apagados.');
+        location.reload();
+      } catch (e) {
+        console.warn(e); alert('Não terminou: ' + (e.code || 'erro') + '. Tente de novo.');
+        botao.disabled = false; botao.textContent = texto;
+      }
+    });
+  })();
+  </script>
+  <script>
+  (function () {
+    const $ = (id) => document.getElementById(id);
+    let supers = [], placar = {}, quiz = false, chave = '', parar = [];
+    const falta = (ate) => { const m = Math.max(0, Math.ceil((ate - Date.now()) / 60000)); return `${Math.floor(m / 60)}h ${m % 60}min`; };
+    setInterval(() => {
+      const uid = firebase.apps.length && firebase.auth().currentUser?.uid, id = window.CEL.state.frontingId;
+      if (!uid || !id || $('tab-mural').classList.contains('hidden')) return;
+      const db = firebase.firestore(), diaQuiz = new Date().toISOString().slice(0, 10), nova = id + diaQuiz;
+      if (nova !== chave) {
+        parar.forEach((p) => p()); chave = nova; supers = []; placar = {}; quiz = false;
+        const erro = () => { chave = ''; };
+        parar = [
+          db.doc('limites/' + uid).onSnapshot((d) => { supers = d.data()?.supers || []; }, erro),
+          db.doc('placar/' + id).onSnapshot((d) => { placar = d.data() || {}; }, erro),
+          db.collection('jogos').where('uids', 'array-contains', uid).onSnapshot((q) => { quiz = q.docs.some((d) => d.id === id + '_' + diaQuiz); }, erro)
+        ];
+      }
+      const ativos = supers.filter((t) => t > Date.now() - 48 * 3600000).sort();
+      const amanha = new Date(); amanha.setHours(24, 0, 0, 0);
+      const amanhaUtc = new Date(); amanhaUtc.setUTCHours(24, 0, 0, 0);
+      const usos = placar.dia === new Date().toLocaleDateString('sv-SE') ? placar.usos || {} : {};
+      const somem = [...document.querySelectorAll('#feed .post')].map((p) => 1e13 - parseInt(p.dataset.id, 10) + 12 * 3600000);
+      $('contadores').innerHTML = `<div class="field-label">SEUS CONTADORES</div>
+        <div>⌛ Posts: ${somem.length ? 'o próximo some em ' + falta(Math.min(...somem)) : 'cada um dura 12h'}</div>
+        <div>★ Super like: restam ${2 - ativos.length}${ativos.length ? ' • volta 1 em ' + falta(ativos[0] + 48 * 3600000) : ''}</div>
+        <div>? Quiz: resta ${quiz ? 0 : 1} • renova em ${falta(amanhaUtc.getTime())}</div>
+        <div>▦ Partidas restantes: ${[['paciencia', 'Paciência'], ['tetris', 'Tetris'], ['minado', 'Minado'], ['damas', 'Damas']].map(([j, n]) => `${n} ${Math.max(0, 3 - (usos[j] || 0))}`).join(' • ')}</div>
+        <div class="field-hint">Partidas renovam em ${falta(amanha.getTime())}</div>`;
+    }, 1000);
+  })();
+  </script>
+  <script>
+  (function () {
+    const $ = (id) => document.getElementById(id);
+    // muda tom e timbre separadamente (TD-PSOLA simplificado)
+    function modular(x, sr, tom, timbre) {
+      const r = new Float32Array(Math.floor(x.length / timbre));
+      for (let i = 0; i < r.length; i++) { const p = i * timbre, a = p | 0; r[i] = x[a] + ((x[a + 1] ?? x[a]) - x[a]) * (p - a); }
+      const min = Math.floor(sr / 500), max = Math.floor(sr / 65), padrao = Math.floor(sr / 100);
+      const marcas = [];
+      for (let m = 0; m < r.length;) {
+        let melhor = 0, T = 0;
+        const n = Math.min(max * 2, r.length - m - max);
+        const cs = [];
+        for (let l = min; l <= max && n > 0; l++) {
+          let s = 0, e1 = 0, e2 = 0;
+          for (let i = 0; i < n; i += 2) { const a = r[m + i], b = r[m + i + l]; s += a * b; e1 += a * a; e2 += b * b; }
+          const c = s / Math.sqrt(e1 * e2 + 1e-9);
+          cs[l] = c; if (c > melhor) melhor = c;
+        }
+        // menor período quase tão bom quanto o melhor, para não pegar o dobro
+        for (let l = min + 1; l < max; l++) if (cs[l] > melhor * 0.9 && cs[l] >= cs[l - 1] && cs[l] >= cs[l + 1]) { T = l; break; }
+        const voz = melhor > 0.35 && T > 0;
+        marcas.push({ m, T: voz ? T : padrao, voz });
+        m += voz ? T : padrao;
+      }
+      const y = new Float32Array(x.length), peso = new Float32Array(x.length);
+      let k = 0;
+      for (let o = 0; o < y.length && marcas.length;) {
+        const alvo = o / y.length * r.length;
+        while (k < marcas.length - 1 && marcas[k + 1].m <= alvo) k++;
+        const { m, T, voz } = marcas[k], base = Math.round(o);
+        for (let i = -T; i < T; i++) {
+          const j = base + i, v = r[m + i];
+          if (j < 0 || j >= y.length || v === undefined) continue;
+          const w = 0.5 + 0.5 * Math.cos(Math.PI * i / T);
+          y[j] += v * w; peso[j] += w;
+        }
+        o += voz ? Math.max(8, T * timbre / tom) : T;
+      }
+      let pico = 0.01;
+      for (let i = 0; i < y.length; i++) { if (peso[i] > 1e-3) y[i] /= peso[i]; pico = Math.max(pico, Math.abs(y[i])); }
+      for (let i = 0; i < y.length; i++) y[i] *= 0.9 / pico;
+      return y;
+    }
+    // 8 bits por amostra (mu-law) para ocupar pouco
+    const comprimir = (y) => Uint8Array.from(y, (v) => Math.round((Math.sign(v) * Math.log1p(255 * Math.min(1, Math.abs(v))) / Math.log(256) + 1) * 127.5));
+    const abrir = (b) => Float32Array.from(b, (n) => { const v = n / 127.5 - 1; return Math.sign(v) * (Math.pow(256, Math.abs(v)) - 1) / 255; });
+    const SR = 16000, MAX = 30, VALIDADE = 48 * 3600000;
+    const eu = () => firebase.apps.length && firebase.auth().currentUser?.uid;
+    let chave = null, parar = null, gravador = null, cru = null, ctx = null, fonte = null;
+    const audioCtx = () => { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); return ctx; };
+    function tocar(amostras) {
+      const c = audioCtx(), buf = c.createBuffer(1, amostras.length, SR);
+      buf.getChannelData(0).set(amostras);
+      if (fonte) fonte.stop();
+      fonte = c.createBufferSource(); fonte.buffer = buf; fonte.connect(c.destination);
+      fonte.onended = () => { fonte = null; }; fonte.start();
+    }
+    const status = (t) => { $('aStatus').textContent = t; };
+    const pronto = () => { $('aPrevia').disabled = $('aEnviar').disabled = !cru; };
+    const voz = () => modular(cru, SR, +$('vTom').value, +$('vTimbre').value);
+
+    const VOZES = [['Original', 1, 1], ['Feminina', 1.55, 1.15], ['Masculina', 0.72, 0.88], ['Grave', 0.82, 0.93], ['Aguda', 1.3, 1.06]];
+    const chaveVoz = () => 'celestials_voz_' + window.CEL.state.frontingId;
+    const guardar = () => { try { localStorage.setItem(chaveVoz(), JSON.stringify([$('vTom').value, $('vTimbre').value])); } catch (_) {} };
+    $('vozes').innerHTML = VOZES.map((v, i) => `<button type="button" class="chip" data-v="${i}">${v[0]}</button>`).join('');
+    $('vozes').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-v]');
+      if (!b) return;
+      [, $('vTom').value, $('vTimbre').value] = VOZES[+b.dataset.v]; guardar();
+    });
+    $('vTom').addEventListener('change', guardar); $('vTimbre').addEventListener('change', guardar);
+
+    $('btnAudio').addEventListener('click', () => {
+      $('audioPainel').classList.toggle('hidden');
+      try { const [a, b] = JSON.parse(localStorage.getItem(chaveVoz())) || [1, 1]; $('vTom').value = a; $('vTimbre').value = b; } catch (_) {}
+    });
+
+    const pararGravacao = () => { if (gravador?.state === 'recording') gravador.stop(); };
+    $('aGravar').addEventListener('click', async () => {
+      if (gravador?.state === 'recording') return pararGravacao();
+      const daqui = chave;
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const partes = [];
+        gravador = new MediaRecorder(stream);
+        gravador.ondataavailable = (e) => partes.push(e.data);
+        const limite = setTimeout(pararGravacao, MAX * 1000);
+        gravador.onstop = async () => {
+          clearTimeout(limite); stream.getTracks().forEach((t) => t.stop());
+          $('aGravar').textContent = '● GRAVAR';
+          if (daqui !== chave) return;
+          try {
+            const dados = await audioCtx().decodeAudioData(await new Blob(partes).arrayBuffer());
+            const off = new OfflineAudioContext(1, Math.ceil(Math.min(dados.duration, MAX) * SR), SR);
+            const f = off.createBufferSource(); f.buffer = dados; f.connect(off.destination); f.start();
+            cru = (await off.startRendering()).getChannelData(0);
+            status('Gravado: ' + (cru.length / SR).toFixed(0) + ' s. Ouça a prévia.');
+          } catch (e) { console.warn(e); status('Não deu para processar o áudio.'); }
+          pronto();
+        };
+        gravador.start(); $('aGravar').textContent = '■ PARAR'; status('Gravando...');
+      } catch (e) { console.warn(e); status('Sem acesso ao microfone.'); }
+    });
+    $('aPrevia').addEventListener('click', () => { if (cru) tocar(voz()); });
+    $('aEnviar').addEventListener('click', async () => {
+      const { state, data } = window.CEL;
+      if (!cru || !chave) return;
+      $('aEnviar').disabled = true; status('Enviando...');
+      try {
+        const [alterA, alterB] = chave.split('__');
+        const dono = (id) => data.alters.find((a) => a.id === id)?.ownerUid;
+        const ref = firebase.firestore().doc('chats/' + chave);
+        await ref.set({ alterA, alterB, uids: [dono(alterA), dono(alterB)] }).catch(() => {});
+        await ref.collection('audios').add({ de: state.frontingId, ts: Date.now(), dados: firebase.firestore.Blob.fromUint8Array(comprimir(voz())) });
+        cru = null; status('Áudio enviado.');
+      } catch (e) { console.warn(e); status('Não enviou: ' + (e.code || 'erro')); }
+      pronto();
+    });
+
+    function desenhar(docs) {
+      const meu = window.CEL.state.frontingId;
+      $('audioLista').innerHTML = '';
+      docs.forEach((d) => {
+        const a = d.data();
+        if (a.ts < Date.now() - VALIDADE) { d.ref.delete().catch(() => {}); return; }
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'btn btn-sm';
+        b.textContent = a.de === meu ? '🎙 Seu áudio ainda não foi ouvido (toque para apagar)' : '▶ Ouvir áudio (uma vez)';
+        b.onclick = async () => {
+          b.disabled = true;
+          if (a.de === meu) { d.ref.delete().catch(() => {}); return; }
+          audioCtx();
+          const amostras = abrir(a.dados.toUint8Array());
+          try { await d.ref.delete(); tocar(amostras); } catch (e) { console.warn(e); b.disabled = false; }
+        };
+        $('audioLista').appendChild(b);
+      });
+    }
+
+    setInterval(() => {
+      const s = window.CEL.state;
+      const aberto = eu() && !$('chatModal').classList.contains('hidden') && s.activeChatPeerId;
+      const nova = aberto ? [s.frontingId, s.activeChatPeerId].sort().join('__') : null;
+      if (nova !== chave) {
+        if (parar) parar();
+        chave = nova; parar = null; cru = null; pararGravacao(); pronto();
+        $('audioLista').innerHTML = ''; $('audioPainel').classList.add('hidden');
+      }
+      // só escuta depois que o chat existe no banco
+      if (chave && !parar) {
+        parar = firebase.firestore().collection(`chats/${chave}/audios`).onSnapshot((q) => desenhar(q.docs), () => { parar = null; });
+      }
+    }, 1000);
   })();
   </script>
 </body>
