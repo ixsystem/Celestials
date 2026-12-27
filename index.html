@@ -484,7 +484,7 @@
       </section>
 
       <section id="tab-mural" class="tab-panel hidden">
-        <span class="status-tag" style="align-self:flex-end">VERSÃO 13</span>
+        <span class="status-tag" style="align-self:flex-end">VERSÃO 16</span>
         <div id="contadores" class="post" style="font-size:11px"></div>
                 <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px"><button type="button" class="btn btn-sm btn-primary" data-sec="posts">POSTS</button><button type="button" class="btn btn-sm" data-sec="jogo">QUIZ</button><button type="button" class="btn btn-sm" data-sec="arcade">JOGOS</button><button type="button" class="btn btn-sm" data-sec="ranking">RANKING</button></div>
         <div id="sec-posts" style="display:flex;flex-direction:column;gap:10px">
@@ -500,7 +500,7 @@
       </section>
 
       <section id="tab-settings" class="tab-panel hidden">
-        <div class="section-head"><span class="status-tag">VERSÃO 13</span></div>
+        <div class="section-head"><span class="status-tag">VERSÃO 16</span></div>
         <div class="pin-box">
           <div class="field-label">COR DA INTERFACE (SÓ NESTE APARELHO)</div>
           <div id="themeList" class="theme-grid"></div>
@@ -528,6 +528,8 @@
           <button type="button" id="btnSenha" class="btn btn-sm">TROCAR SENHA</button>
         </div>
         <button type="button" id="btnAntigo" class="btn btn-sm">BAIXAR DADOS ANTIGOS DESTE APARELHO</button>
+        <button type="button" id="btnTeste" class="btn btn-sm">🔧 TESTAR PERMISSÕES</button>
+        <pre id="testeSaida" class="field-hint" style="white-space:pre-wrap;user-select:text"></pre>
         <button type="button" id="btnApagarTudo" class="btn btn-danger btn-sm">⚠ APAGAR TODOS OS DADOS DESTE SISTEMA</button>
       </section>
     </main>
@@ -688,7 +690,7 @@
         <div id="fpane-abo" class="form-pane hidden">
           <div class="form-section-box">
             <h4 class="form-section-title">ABO / OMEGAVERSE</h4>
-            <div class="field-group"><span class="field-label">Role</span><div id="fAboRoleChips" class="chip-row"></div></div>
+            <div class="field-group"><span class="field-label">Role</span><div id="fAboRoleChips" class="chip-row"></div><input id="fAboOutro" type="text" maxlength="40" class="hidden" placeholder="Qual?" /></div>
             <div class="field-group"><span class="field-label">Possui cio?</span><div id="fAboHeatChips" class="chip-row"></div></div>
           </div>
         </div>
@@ -807,7 +809,7 @@
   function limpar(a) {
     if (!menor(a)) return a;
     const ok = (a.interests || []).filter((i) => i === 'Amizade' || i === 'Família');
-    const c = { ...a, interests: ok.length ? ok : ['Amizade'], monoType: '', openType: '', aboRole: '', aboHeat: '', privatePublic: false };
+    const c = { ...a, interests: ok.length ? ok : ['Amizade'], monoType: '', openType: '', aboRole: '', aboOutro: '', aboHeat: '', privatePublic: false };
     PRIV.forEach((k) => delete c[k]);
     return c;
   }
@@ -978,7 +980,7 @@
       const MONO_OPTS = ['Mono', 'N-mono'];
       const OPEN_OPTS = ['Fechadas', 'Abertas', 'Flexível', 'Marmita', 'Couple x Couple'];
       const ABO_ROLES = ['Alfa', 'Beta', 'Ômega', 'Outros'];
-      const ABO_HEATS = ['Sim', 'Sim, mas tomo bloqueadores', 'Não'];
+      const ABO_HEATS = ['Sim', 'Sim, tomo inibidores', 'Sim, tomo bloqueadores', 'Não'];
       const PEACE_COFFIN_MULTI = ['🍕', '🐾', '💀', 'Estou aberto'];
       const PEACE_COFFIN_EXCLUSIVE = ['❌'];
       const POSITION_OPTS = ['Top', 'Bottom', 'Flex'];
@@ -1356,7 +1358,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         } else if (state.activeInfoTab === 'relacoes') {
           body.innerHTML = `${infoBlock('Interesses', (a.interests || []).join(', '))}${infoBlock('Mono/N-mono', a.monoType)}${infoBlock('Conversa', a.commPref)}${infoBlock('Afeto', amor(a.loveLang))}${infoBlock('Relações insys', a.hasInsys === 'Sim' ? a.insysDesc || 'Sim' : '')}${infoBlock('Formato', a.monoType === 'N-mono' ? a.openType : '')}`;
         } else if (state.activeInfoTab === 'abo') {
-          body.innerHTML = `${infoBlock('Role', a.aboRole)}${infoBlock('Cio', a.aboHeat)}`;
+          body.innerHTML = `${infoBlock('Role', a.aboRole === 'Outros' && a.aboOutro ? a.aboOutro : a.aboRole)}${infoBlock('Cio', a.aboHeat)}`;
         } else if (state.activeInfoTab === 'privado' && canSeePrivate) {
           body.innerHTML = `${infoBlock('🕊️⚰️', (a.peaceCoffin || []).join(' '))}${infoBlock('Posição', a.position)}${infoBlock('Estilo', a.vanillaBdsm)}${infoBlock('Aftercare', a.vanillaBdsm === 'BDSM' ? a.aftercare : '')}`;
         }
@@ -1380,6 +1382,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         UI.renderChips('fMonoChips', MONO_OPTS, state.form.monoType, (v) => { state.form.monoType = state.form.monoType === v ? '' : v; renderFormDynamicChips(); });
         UI.renderChips('fOpenChips', OPEN_OPTS, state.form.openType, (v) => { state.form.openType = state.form.openType === v ? '' : v; renderFormDynamicChips(); });
         UI.renderChips('fInterestChips', INTERESTS, state.form.interests, (v) => { state.form.interests = state.form.interests.includes(v) ? state.form.interests.filter((x) => x !== v) : [...state.form.interests, v]; renderFormDynamicChips(); }, true);
+        $('fAboOutro').classList.toggle('hidden', state.form.aboRole !== 'Outros');
         UI.renderChips('fAboRoleChips', ABO_ROLES, state.form.aboRole, (v) => { state.form.aboRole = v; renderFormDynamicChips(); });
         UI.renderChips('fAboHeatChips', ABO_HEATS, state.form.aboHeat, (v) => { state.form.aboHeat = v; renderFormDynamicChips(); });
         UI.renderChips('fPositionChips', POSITION_OPTS, state.form.position, (v) => { state.form.position = v; renderFormDynamicChips(); });
@@ -1453,6 +1456,8 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         $('fEspTipo').value = !esp ? '' : humano ? 'Humano' : 'Não humano';
         $('fEspecie').value = humano || esp === 'Não humano' ? '' : esp;
         $('fEspecie').classList.toggle('hidden', $('fEspTipo').value !== 'Não humano');
+        $('fAboOutro').value = atual?.aboOutro || '';
+        if (state.form.aboHeat === 'Sim, mas tomo bloqueadores') state.form.aboHeat = 'Sim, tomo bloqueadores';
         linguas = [...(atual?.linguas || [])]; $('fLinguaOutra').value = atual?.linguaOutra || ''; desenharLinguas();
         gostos = [...(atual?.gostos || [])]; desenharGostos();
         renderFormDynamicChips(); renderFormPhotosPreview(); switchFormTab('sobre'); $('alterFormModal').classList.remove('hidden');
@@ -1475,7 +1480,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
           song: $('fSong').value.trim(), songUrl: $('fSongUrl').value.trim(), niver: $('fNiver').value, comfort: $('fComfort').value.trim(), petPeeve: $('fPetPeeve').value.trim(),
           commPref: $('fCommPref').value, loveLang: $('fLoveLang').value, hasInsys: $('fHasInsys').value, insysDesc: $('fHasInsys').value === 'Sim' ? $('fInsysDesc').value.trim() : '',
           monoType: state.form.monoType, openType: state.form.monoType === 'N-mono' ? state.form.openType : '', interests: [...state.form.interests], boundaries: $('fBoundaries').value.trim(),
-          aboRole: state.form.aboRole, aboHeat: state.form.aboHeat, privatePublic: $('fPrivatePublic').checked,
+          aboRole: state.form.aboRole, aboOutro: state.form.aboRole === 'Outros' ? $('fAboOutro').value.trim() : '', aboHeat: state.form.aboHeat, privatePublic: $('fPrivatePublic').checked,
           peaceCoffin: [...state.form.peaceCoffin], position: state.form.position, vanillaBdsm: state.form.vanillaBdsm,
           bdsmRole: state.form.vanillaBdsm === 'BDSM' ? state.form.bdsmRole : 'Nenhum', aftercare: state.form.vanillaBdsm === 'BDSM' ? $('fAftercare').value.trim() : '',
           photos: urls
@@ -2602,6 +2607,40 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
       }
     }, 1000);
   })();
+  </script>
+  <script>
+  document.getElementById('btnTeste').addEventListener('click', async () => {
+    const saida = document.getElementById('testeSaida');
+    const db = firebase.firestore(), uid = firebase.auth().currentUser.uid;
+    const { state, data } = window.CEL;
+    saida.textContent = 'Testando...\n';
+    const linhas = ['Sistema: ' + state.loggedSystem, 'UID: ' + uid];
+    const testar = async (nome, fn) => {
+      try { await fn(); linhas.push('✓ ' + nome); }
+      catch (e) { linhas.push('✗ ' + nome + ' (' + (e.code || e.message) + ')'); }
+      saida.textContent = linhas.join('\n');
+    };
+    await testar('regras novas publicadas', () => db.doc('versao/regras').get());
+    await testar('ler perfis', () => db.collection('alters').get());
+    await testar('ler likes enviados', () => db.collection('swipes').where('fromUid', '==', uid).get());
+    await testar('ler likes recebidos', () => db.collection('swipes').where('toUid', '==', uid).get());
+    await testar('ler chats', () => db.collection('chats').where('uids', 'array-contains', uid).get());
+    await testar('ler Pombal', () => db.collection('posts').get());
+    await testar('ler quiz', () => db.collection('jogos').where('uids', 'array-contains', uid).get());
+    await testar('ler partidas', () => db.collection('partidas').where('uids', 'array-contains', uid).get());
+    const eu = data.alters.find((a) => a.id === state.frontingId);
+    if (!eu) { linhas.push('Sem perfil na frente: não deu para testar gravação.'); saida.textContent = linhas.join('\n'); return; }
+    linhas.push('Perfil: ' + eu.name + ' • dono confere: ' + (eu.ownerUid === uid ? 'sim' : 'NÃO') + ' • idade: ' + typeof eu.age);
+    await testar('salvar meu perfil', () => db.doc('alters/' + eu.id).set({ testeEm: Date.now() }, { merge: true }));
+    const outro = data.alters.find((a) => a.ownerUid !== uid && ehMenor(a) === ehMenor(eu) && !(data.swipes[eu.id] || {})[a.id]);
+    if (!outro) linhas.push('Sem perfil novo para testar like.');
+    else {
+      const ref = db.doc('swipes/' + eu.id + '__' + outro.id);
+      await testar('dar like/passar', () => ref.set({ de: eu.id, para: outro.id, acao: 'pass', fromUid: uid, toUid: outro.ownerUid }));
+      await testar('apagar like', () => ref.delete());
+    }
+    saida.textContent = linhas.join('\n');
+  });
   </script>
 </body>
 </html>
