@@ -484,7 +484,7 @@
       </section>
 
       <section id="tab-mural" class="tab-panel hidden">
-        <span class="status-tag" style="align-self:flex-end">VERSÃO 16</span>
+        <span class="status-tag" style="align-self:flex-end">VERSÃO 17</span>
         <div id="contadores" class="post" style="font-size:11px"></div>
                 <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px"><button type="button" class="btn btn-sm btn-primary" data-sec="posts">POSTS</button><button type="button" class="btn btn-sm" data-sec="jogo">QUIZ</button><button type="button" class="btn btn-sm" data-sec="arcade">JOGOS</button><button type="button" class="btn btn-sm" data-sec="ranking">RANKING</button></div>
         <div id="sec-posts" style="display:flex;flex-direction:column;gap:10px">
@@ -500,7 +500,7 @@
       </section>
 
       <section id="tab-settings" class="tab-panel hidden">
-        <div class="section-head"><span class="status-tag">VERSÃO 16</span></div>
+        <div class="section-head"><span class="status-tag">VERSÃO 17</span></div>
         <div class="pin-box">
           <div class="field-label">COR DA INTERFACE (SÓ NESTE APARELHO)</div>
           <div id="themeList" class="theme-grid"></div>
@@ -610,8 +610,8 @@
             </div>
             
             <div id="formPhotosPreview" class="photos-grid hidden"></div>
-            <div class="field-group"><label for="fPhotoUrl1" class="field-label">URL da foto 1 (opcional)</label><input id="fPhotoUrl1" type="url" placeholder="https://..." /></div>
-            <div class="field-group"><label for="fPhotoUrl2" class="field-label">URL da foto 2 (opcional)</label><input id="fPhotoUrl2" type="url" placeholder="https://..." /></div>
+            <div class="field-group"><label for="fPhotoUrl1" class="field-label">URL da foto 1 (opcional)</label><input id="fPhotoUrl1" type="url" placeholder="https://..." /><span class="field-hint" id="fPhotoUrl1Aviso"></span></div>
+            <div class="field-group"><label for="fPhotoUrl2" class="field-label">URL da foto 2 (opcional)</label><input id="fPhotoUrl2" type="url" placeholder="https://..." /><span class="field-hint" id="fPhotoUrl2Aviso"></span></div>
           </div>
           <div class="form-section-box">
             <h4 class="form-section-title">IDENTIDADE BÁSICA</h4>
@@ -1188,7 +1188,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         if (state.photoIdx >= total) state.photoIdx = 0;
         const bars = Array.from({ length: total }).map((_, i) => `<div class="photo-bar ${i === state.photoIdx ? 'active' : ''}"></div>`).join('');
         const media = photos.length
-          ? `<img src="${escapeHtml(photos[state.photoIdx])}" alt="${escapeHtml(a.name)}" />`
+          ? `<img referrerpolicy="no-referrer" src="${escapeHtml(photos[state.photoIdx])}" alt="${escapeHtml(a.name)}" />`
           : `<div class="no-photo-dossier"><div class="dossier-avatar">${escapeHtml(a.name.charAt(0).toUpperCase())}</div><div class="dossier-tag">[ NO_PHOTO // DOSSIER ]</div><div class="dossier-snippet">${escapeHtml(a.appearance || a.bio || '')}</div></div>`;
         c.innerHTML = `<article class="deck-card crt-reveal"><div class="deck-photo-area"><div class="photo-bars">${bars}</div><div id="tapPrevPhoto" class="tap-zone left"></div><div id="tapNextPhoto" class="tap-zone right"></div>${media}</div><div class="deck-footer"><div><h2 class="deck-name">${escapeHtml(a.name)} ${escapeHtml(a.age)}${niver(a)}</h2><p class="deck-sys">SYS: ${escapeHtml(a.system)}</p></div><button id="cardVerInfoBtn" type="button" class="btn btn-sm">VER INFO</button></div></article>`;
         $('tapPrevPhoto').onclick = () => { if (photos.length > 1) { state.photoIdx = (state.photoIdx - 1 + photos.length) % photos.length; renderDiscover(); } };
@@ -1273,7 +1273,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         list.innerHTML = matches.map((m) => {
           const msgs = data.chats[chatKey(state.frontingId, m.id)] || [];
           const last = msgs.length ? msgs[msgs.length - 1].text : 'Toque em CHAT';
-          const thumb = m.photos?.[0] ? `<img loading="lazy" decoding="async" src="${escapeHtml(m.photos[0])}" />` : escapeHtml(m.name.charAt(0).toUpperCase());
+          const thumb = m.photos?.[0] ? `<img referrerpolicy="no-referrer" loading="lazy" decoding="async" src="${escapeHtml(m.photos[0])}" />` : escapeHtml(m.name.charAt(0).toUpperCase());
           return `<div class="item-card"><div class="item-avatar" style="${moldura(m)}">${thumb}</div><div class="item-info"><div class="item-name">${escapeHtml(m.name)}, ${escapeHtml(m.age)}${niver(m)}</div><div class="item-meta">SYS: ${escapeHtml(m.system)}</div><div class="item-last">${escapeHtml(last)}</div></div><div class="item-actions"><button type="button" class="btn btn-primary btn-sm open-chat-btn" data-id="${escapeHtml(m.id)}">CHAT</button><button type="button" class="btn btn-sm open-info-btn" data-id="${escapeHtml(m.id)}">INFO</button></div></div>`;
         }).join('');
         list.querySelectorAll('.open-chat-btn').forEach((b) => b.onclick = () => openChatModal(b.dataset.id));
@@ -1285,7 +1285,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         state.activeChatPeerId = peerId;
         $('chatHeaderName').textContent = peer.name + niver(peer); $('chatHeaderSystem').textContent = 'SYS: ' + peer.system;
         $('chatHeaderAvatar').style.border = '3px solid ' + cor(peer);
-        $('chatHeaderAvatar').innerHTML = peer.photos?.[0] ? `<img src="${escapeHtml(peer.photos[0])}" />` : escapeHtml(peer.name.charAt(0).toUpperCase());
+        $('chatHeaderAvatar').innerHTML = peer.photos?.[0] ? `<img referrerpolicy="no-referrer" src="${escapeHtml(peer.photos[0])}" />` : escapeHtml(peer.name.charAt(0).toUpperCase());
         renderChatMessages(); $('chatModal').classList.remove('hidden'); $('chatMessageInput').focus();
       }
 
@@ -1350,7 +1350,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         const body = $('infoModalBody');
         if (state.activeInfoTab === 'sobre') {
           const photos = (a.photos || []).filter(Boolean).slice(0, 2);
-          body.innerHTML = `<div class="ficha-topo">${photos.length ? `<div class="ficha-fotos">${photos.map((p) => `<img src="${escapeHtml(p)}" style="${moldura(a)}" />`).join('')}</div>` : ''}<div class="ficha-dados">${infoBlock('Nome', a.name)}${infoBlock('Idade', a.age)}${infoBlock('Gênero', a.gender)}${infoBlock('Pronomes', a.pronouns)}${infoBlock('Sexualidade', a.sexuality)}</div></div>${infoBlock('Altura', a.altura)}${infoBlock('Espécie', a.especie)}${infoBlock('Línguas', (a.linguas || []).map((l) => l === 'Outros' && a.linguaOutra ? a.linguaOutra : l).join(', '))}${infoBlock('Gostos', (a.gostos || []).join(', '))}${infoBlock('Bio', a.bio)}${infoBlock('Aparência', a.appearance)}${infoBlock('Xeno', a.xeno === 'Sim' ? a.xenoDesc || 'Sim' : '')}${infoBlock('Aniversário', a.niver ? a.niver.slice(5).split('-').reverse().join('/') : '')}${infoBlock('Role no sistema', a.systemRole)}${infoBlock('Symptom holder', a.symptomHolder)}${infoBlock('Família', a.hasFamily === 'Sim' ? a.familyNames || 'Sim' : '')}`;
+          body.innerHTML = `<div class="ficha-topo">${photos.length ? `<div class="ficha-fotos">${photos.map((p) => `<img referrerpolicy="no-referrer" src="${escapeHtml(p)}" style="${moldura(a)}" />`).join('')}</div>` : ''}<div class="ficha-dados">${infoBlock('Nome', a.name)}${infoBlock('Idade', a.age)}${infoBlock('Gênero', a.gender)}${infoBlock('Pronomes', a.pronouns)}${infoBlock('Sexualidade', a.sexuality)}</div></div>${infoBlock('Altura', a.altura)}${infoBlock('Espécie', a.especie)}${infoBlock('Línguas', (a.linguas || []).map((l) => l === 'Outros' && a.linguaOutra ? a.linguaOutra : l).join(', '))}${infoBlock('Gostos', (a.gostos || []).join(', '))}${infoBlock('Bio', a.bio)}${infoBlock('Aparência', a.appearance)}${infoBlock('Xeno', a.xeno === 'Sim' ? a.xenoDesc || 'Sim' : '')}${infoBlock('Aniversário', a.niver ? a.niver.slice(5).split('-').reverse().join('/') : '')}${infoBlock('Role no sistema', a.systemRole)}${infoBlock('Symptom holder', a.symptomHolder)}${infoBlock('Família', a.hasFamily === 'Sim' ? a.familyNames || 'Sim' : '')}`;
         } else if (state.activeInfoTab === 'favs') {
           body.innerHTML = `${infoBlock('Cor', a.favColor ? `<span style="font-size:42px;line-height:1;color:${cor(a)}">★</span>` : '', true)}${infoBlock('Pet', a.pet)}${infoBlock('Música', a.song)}${infoBlock('Me regula em crises', a.comfort)}${infoBlock('Não suporta', a.petPeeve)}${infoBlock('Limites', a.boundaries)}`;
           const sp = String(a.songUrl || '').match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist)\/([A-Za-z0-9]+)/);
@@ -1367,7 +1367,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
       function renderLibrary() {
         const list = $('libraryList'), mine = getMyAlters();
         if (!mine.length) { list.innerHTML = `<div class="empty-box">Nenhum perfil.</div>`; return; }
-        list.innerHTML = mine.map((a) => `<div class="item-card"><div class="item-avatar">${a.photos?.[0] ? `<img loading="lazy" decoding="async" src="${escapeHtml(a.photos[0])}" />` : escapeHtml(a.name.charAt(0).toUpperCase())}</div><div class="item-info"><div class="item-name">${escapeHtml(a.name)}, ${escapeHtml(a.age)}</div><div class="item-meta">${escapeHtml(a.gender)}</div></div><div class="item-actions" style="flex-direction:row;"><button type="button" class="btn btn-sm edit-alter-btn" data-id="${escapeHtml(a.id)}">EDITAR</button><button type="button" class="btn btn-danger btn-sm del-alter-btn" data-id="${escapeHtml(a.id)}">X</button></div></div>`).join('');
+        list.innerHTML = mine.map((a) => `<div class="item-card"><div class="item-avatar">${a.photos?.[0] ? `<img referrerpolicy="no-referrer" loading="lazy" decoding="async" src="${escapeHtml(a.photos[0])}" />` : escapeHtml(a.name.charAt(0).toUpperCase())}</div><div class="item-info"><div class="item-name">${escapeHtml(a.name)}, ${escapeHtml(a.age)}</div><div class="item-meta">${escapeHtml(a.gender)}</div></div><div class="item-actions" style="flex-direction:row;"><button type="button" class="btn btn-sm edit-alter-btn" data-id="${escapeHtml(a.id)}">EDITAR</button><button type="button" class="btn btn-danger btn-sm del-alter-btn" data-id="${escapeHtml(a.id)}">X</button></div></div>`).join('');
         list.querySelectorAll('.edit-alter-btn').forEach((b) => b.onclick = () => openAlterForm(b.dataset.id));
         list.querySelectorAll('.del-alter-btn').forEach((b) => b.onclick = () => deleteAlter(b.dataset.id));
       }
@@ -1402,7 +1402,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
       }
 
       function renderFormPhotosPreview() {
-        $('formPhotosPreview').innerHTML = state.form.photos.map((src, i) => `<div class="photo-preview-item"><img src="${escapeHtml(src)}" /><button type="button" class="photo-rm-btn" data-idx="${i}">X</button></div>`).join('');
+        $('formPhotosPreview').innerHTML = state.form.photos.map((src, i) => `<div class="photo-preview-item"><img referrerpolicy="no-referrer" src="${escapeHtml(src)}" /><button type="button" class="photo-rm-btn" data-idx="${i}">X</button></div>`).join('');
         $('formPhotosPreview').querySelectorAll('.photo-rm-btn').forEach((b) => b.onclick = () => { state.form.photos.splice(+b.dataset.idx, 1); renderFormPhotosPreview(); });
       }
 
@@ -2641,6 +2641,27 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
     }
     saida.textContent = linhas.join('\n');
   });
+  </script>
+  <script>
+  // avisa quando o link colado não abre como imagem
+  (function () {
+    ['fPhotoUrl1', 'fPhotoUrl2'].forEach((id) => {
+      const campo = document.getElementById(id), aviso = document.getElementById(id + 'Aviso');
+      const testar = () => {
+        const url = campo.value.trim();
+        aviso.textContent = url ? 'Testando...' : '';
+        if (!url) return;
+        const img = new Image();
+        img.referrerPolicy = 'no-referrer';
+        img.onload = () => { if (campo.value.trim() === url) aviso.textContent = '✓ Imagem OK'; };
+        img.onerror = () => { if (campo.value.trim() === url) aviso.textContent = '✗ Este link não abre como imagem. Copie o endereço da própria imagem.'; };
+        img.src = url;
+      };
+      campo.addEventListener('change', testar);
+      new MutationObserver(() => { if (!document.getElementById('alterFormModal').classList.contains('hidden')) testar(); })
+        .observe(document.getElementById('alterFormModal'), { attributes: true });
+    });
+  })();
   </script>
 </body>
 </html>
