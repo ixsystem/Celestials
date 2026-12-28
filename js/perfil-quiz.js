@@ -204,7 +204,8 @@
         if (submissaoEmAndamento || window.CEL?.state?.savingAlter) return;
         submissaoEmAndamento = true;
         const btn = $('submitAlterFormBtn');
-        if (btn) { btn.disabled = true; btn.click(); }
+        if (btn) { btn.click(); }
+
         setTimeout(() => { submissaoEmAndamento = false; if (btn && !window.CEL?.state?.savingAlter) btn.disabled = false; }, 1200);
         return;
       }
