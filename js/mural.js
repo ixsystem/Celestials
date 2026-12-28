@@ -196,14 +196,19 @@
         })
         .join('') || '<div class="empty-box">Nada por aqui ainda.</div>';
 
-    feed.querySelectorAll('.post').forEach((el) => {
+        feed.querySelectorAll('.post').forEach((el) => {
       const i = el.querySelector('input');
       if (!i) return;
       i.value = rascunho[el.dataset.id] || '';
       if (el.dataset.id === foco) i.focus();
     });
-  }
 
+    const totalComentariosAtivos = lista.reduce(
+      (acc, p) => acc + obterThread(p, ids).length,
+      0
+    );
+    window.CEL_CONTADORES?.setComentariosCount?.(totalComentariosAtivos);
+  }
   $('feed')?.addEventListener('click', (e) => {
     const b = e.target.closest('[data-acao]');
     if (!b) return;
@@ -214,16 +219,18 @@
 
     const acao = b.dataset.acao;
 
-    if (acao === 'responder') {
+        if (acao === 'responder') {
       replyState[p.id] = { replyToAlterId: b.dataset.alvo };
       marca = '';
-      card.querySelector('input')?.focus();
+      desenhar();
+      feed.querySelector(`.post[data-id="${CSS.escape(p.id)}"] input`)?.focus();
       return;
     }
 
     if (acao === 'cancelar-resp') {
       delete replyState[p.id];
       marca = '';
+      desenhar();
       return;
     }
 
