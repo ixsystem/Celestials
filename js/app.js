@@ -1,10 +1,4 @@
-```javascript
-/**
- * CELESTIALS — Núcleo da Aplicação (Vanilla JS + Firebase Compat)
- * Responsável por autenticação, sincronização de estado (window.CEL),
- * navegação, deck Discover, Matches, Biblioteca paginada, Pombal/Encontro às Cegas,
- * Dossiê, formulário de Alter (com lock anti-duplicação, rascunho e +18) e Chat.
- */
+
 (function () {
   'use strict';
 
