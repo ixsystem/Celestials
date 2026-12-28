@@ -1,33 +1,59 @@
-  document.getElementById('btnTeste').addEventListener('click', async () => {
-    const saida = document.getElementById('testeSaida');
-    const db = firebase.firestore(), uid = firebase.auth().currentUser.uid;
-    const { state, data } = window.CEL;
-    saida.textContent = 'Testando...\n';
-    const linhas = ['Sistema: ' + state.loggedSystem, 'UID: ' + uid];
-    const testar = async (nome, fn) => {
-      try { await fn(); linhas.push('✓ ' + nome); }
-      catch (e) { linhas.push('✗ ' + nome + ' (' + (e.code || e.message) + ')'); }
-      saida.textContent = linhas.join('\n');
+/**
+ * CELESTIALS — Diagnóstico Rápido
+ * Exibe um resumo técnico (Firebase, Auth, Skin ativa, localStorage)
+ * para facilitar testes no celular ou PC sem precisar abrir o DevTools.
+ */
+(function () {
+  'use strict';
+
+  function coletarStatus() {
+    const fbOk = typeof firebase !== 'undefined' && firebase.apps.length > 0;
+    const user = fbOk ? firebase.auth().currentUser : null;
+    const skin = document.documentElement.dataset.skin || 'crt';
+    const alters = window.CEL?.data?.alters?.length || 0;
+    const fronting = window.CEL?.state?.frontingId || 'nenhum';
+
+    return {
+      firebase: fbOk ? 'OK' : 'NÃO CARREGADO',
+      auth: user ? `Logado (${user.email || user.uid.slice(0, 6)})` : 'Deslogado',
+      skin,
+      alters,
+      fronting,
+      som: (() => {
+        try {
+          return localStorage.getItem('celestials_som') === '1' ? 'LIGADO' : 'DESLIGADO';
+        } catch (_) {
+          return 'indisponível';
+        }
+      })()
     };
-    await testar('regras novas publicadas', () => db.doc('versao/regras').get());
-    await testar('ler perfis', () => db.collection('alters').get());
-    await testar('ler likes enviados', () => db.collection('swipes').where('fromUid', '==', uid).get());
-    await testar('ler likes recebidos', () => db.collection('swipes').where('toUid', '==', uid).get());
-    await testar('ler chats', () => db.collection('chats').where('uids', 'array-contains', uid).get());
-    await testar('ler Pombal', () => db.collection('posts').get());
-    await testar('ler quiz', () => db.collection('jogos').where('uids', 'array-contains', uid).get());
-    await testar('ler partidas', () => db.collection('partidas').where('uids', 'array-contains', uid).get());
-    const eu = data.alters.find((a) => a.id === state.frontingId);
-    if (!eu) { linhas.push('Sem perfil na frente: não deu para testar gravação.'); saida.textContent = linhas.join('\n'); return; }
-    linhas.push('Perfil: ' + eu.name + ' • dono confere: ' + (eu.ownerUid === uid ? 'sim' : 'NÃO') + ' • idade: ' + typeof eu.age);
-    await testar('salvar meu perfil', () => db.doc('alters/' + eu.id).set({ testeEm: Date.now() }, { merge: true }));
-    const outro = data.alters.find((a) => a.ownerUid !== uid && ehMenor(a) === ehMenor(eu) && !(data.swipes[eu.id] || {})[a.id]);
-    if (!outro) linhas.push('Sem perfil novo para testar like.');
-    else {
-      const ref = db.doc('swipes/' + eu.id + '__' + outro.id);
-      await testar('dar like/passar', () => ref.set({ de: eu.id, para: outro.id, acao: 'pass', fromUid: uid, toUid: outro.ownerUid }));
-      await testar('apagar like', () => ref.delete());
-    }
-    saida.textContent = linhas.join('\n');
-  });
-  
+  }
+
+  function mostrarModal() {
+    const s = coletarStatus();
+    const back = document.createElement('div');
+    back.className = 'modal-backdrop';
+    back.innerHTML = `
+      <div class="modal-panel" style="max-width:360px;">
+        <div class="modal-header">
+          <div>
+            <h3 class="modal-title">DIAGNÓSTICO</h3>
+            <p class="modal-sub">Status atual do terminal</p>
+          </div>
+          <button type="button" class="btn btn-sm" data-close>X</button>
+        </div>
+        <div class="modal-body" style="font-size:12px;">
+          <div><b>Firebase:</b> ${s.firebase}</div>
+          <div><b>Auth:</b> ${s.auth}</div>
+          <div><b>Skin ativa:</b> ${s.skin.toUpperCase()}</div>
+          <div><b>Perfis carregados:</b> ${s.alters}</div>
+          <div><b>Alter na frente:</b> ${s.fronting}</div>
+          <div><b>Som:</b> ${s.som}</div>
+        </div>
+      </div>`;
+    back.querySelector('[data-close]').onclick = () => back.remove();
+    document.body.appendChild(back);
+  }
+
+  window.CEL_DIAG = { coletarStatus, mostrarModal };
+})();
