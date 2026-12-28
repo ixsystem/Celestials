@@ -765,16 +765,32 @@
   }
 
   async function saveAlterForm() {
-    const name = $('fName').value.trim(), ageRaw = $('fAge').value.trim(), gender = $('fGender').value;
-    const sexualidade = $('fSexTipo').value === 'Outro' ? $('fSexuality').value.trim() : $('fSexTipo').value;
-    const idade = Number(ageRaw);
-    if (!name || ageRaw === '' || !Number.isInteger(idade) || idade < 0 || !gender || !sexualidade || !state.form.interests.length) {
+    const name = $('fName').value.trim();
+    const ageRaw = $('fAge').value.trim();
+    const gender = $('fGender').value;
+    const sexTipo = $('fSexTipo').value;
+    const sexualidade = sexTipo === 'Outro' ? $('fSexuality').value.trim() : sexTipo;
+    const idade = ageRaw === '' ? NaN : Number(ageRaw);
+    const interesses = Array.isArray(state.form.interests) && state.form.interests.length
+      ? state.form.interests
+      : ['Amizade'];
+
+    const faltando = [];
+    if (!name) faltando.push('Nome');
+    if (!Number.isInteger(idade) || idade < 0) faltando.push('Idade');
+    if (!gender) faltando.push('Gênero');
+    if (!sexualidade) faltando.push('Sexualidade');
+
+    if (faltando.length) {
       if ($('alterFormError')) {
-        $('alterFormError').textContent = 'Preencha Nome, uma idade válida, Gênero, Sexualidade e ao menos 1 Interesse.';
+        $('alterFormError').textContent = `Falta preencher: ${faltando.join(', ')}.`;
         $('alterFormError').classList.remove('hidden');
       }
+      switchFormTab('sobre');
       return;
     }
+    state.form.interests = interesses;
+
     const urls = [$('fPhotoUrl1').value.trim(), $('fPhotoUrl2').value.trim()].filter(Boolean);
     const editId = $('editAlterId').value;
     const payload = {
