@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>CELESTIALS </title>
-    <link rel="manifest" href="./manifest.json?v=3" />
+  <link rel="manifest" href="./manifest.json?v=3" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20192%20192%27%3E%3Crect%20width%3D%27192%27%20height%3D%27192%27%20fill%3D%27%230a0b08%27/%3E%3Cg%20transform%3D%27translate%2896%2096%29%20scale%28.66%29%20translate%28-96%20-96%29%27%20fill%3D%27none%27%20stroke%3D%27%23dce5b8%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2796%27%20cy%3D%2796%27%20r%3D%2774%27%20stroke-width%3D%278%27/%3E%3Cpath%20stroke-width%3D%277%27%20d%3D%27M96%20164L137%2040%2032%20114h128L55%2040z%27/%3E%3C/g%3E%3C/svg%3E" />
   <meta name="theme-color" content="#050805" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -100,6 +100,7 @@
     <main class="main-content">
       <div class="aba-topo"><button type="button" id="btnAbaInfo" class="btn btn-sm" aria-label="O que é esta aba">ⓘ</button><h2 id="abaTitulo" class="section-title"></h2><span></span></div>
       <div id="abaAjuda" class="empty-box hidden"></div>
+
       <section id="tab-discover" class="tab-panel crt-reveal">
         <div id="deckContainer"></div>
         <div id="actionButtons" class="deck-actions">
@@ -112,7 +113,6 @@
       <section id="tab-matches" class="tab-panel hidden">
         <div class="section-head">
           <div>
-            
             <p class="section-sub">Conexões mútuas de <strong id="matchesOwnerName">...</strong></p>
           </div>
           <span class="status-tag">STATUS: SYNC</span>
@@ -127,7 +127,6 @@
       <section id="tab-library" class="tab-panel hidden">
         <div class="section-head">
           <div>
-            
             <p class="section-sub">Somente alters de <strong id="librarySystemName">...</strong></p>
           </div>
           <button id="openCreateAlterBtn" type="button" class="btn btn-primary btn-sm">+ NOVO PERFIL</button>
@@ -137,16 +136,23 @@
 
       <section id="tab-mural" class="tab-panel hidden">
         <span class="status-tag" style="align-self:flex-end">VERSÃO 1.16</span>
-        <div id="contadores" class="post" style="font-size:11px"></div>
-                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px"><button type="button" class="btn btn-sm btn-primary" data-sec="posts">POSTS</button><button type="button" class="btn btn-sm" data-sec="jogo">QUIZ</button><button type="button" class="btn btn-sm" data-sec="arcade">JOGOS</button><button type="button" class="btn btn-sm" data-sec="ranking">RANKING</button></div>
-        <div id="sec-posts" style="display:flex;flex-direction:column;gap:10px">
-        <form id="postForm" class="pin-box">
-          <textarea id="postText" maxlength="280" placeholder="No que você está pensando?"></textarea>
-          <input id="postFoto" type="url" placeholder="Link da foto (opcional)" />
-          <label class="field-hint">Dura <select id="postDur" style="width:auto"><option value="12">12 horas</option><option value="8">8 horas</option><option value="6">6 horas</option></select></label>
-          <button type="submit" class="btn btn-primary btn-sm">PUBLICAR</button>
-        </form>
-        <div id="feed" style="display:flex;flex-direction:column;gap:10px"></div>
+        <div id="contadores" class="post" style="font-size:10px;padding:7px 9px;display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:4px 8px;"></div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px">
+          <button type="button" class="btn btn-sm btn-primary" data-sec="posts">POSTS</button>
+          <button type="button" class="btn btn-sm" data-sec="jogo">QUIZ</button>
+          <button type="button" class="btn btn-sm" data-sec="arcade">JOGOS</button>
+          <button type="button" class="btn btn-sm" data-sec="ranking">RANKING</button>
+        </div>
+        <div id="sec-posts" style="display:flex;flex-direction:column;gap:8px">
+          <form id="postForm" class="pin-box" style="padding:9px;gap:6px;margin-top:0">
+            <textarea id="postText" maxlength="280" placeholder="No que você está pensando?" style="min-height:48px"></textarea>
+            <div style="display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center">
+              <input id="postFoto" type="url" placeholder="Link da foto (opcional)" />
+              <select id="postDur" style="width:auto;padding:7px"><option value="12">12h</option><option value="8">8h</option><option value="6">6h</option></select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">PUBLICAR</button>
+          </form>
+          <div id="feed" style="display:flex;flex-direction:column;gap:10px"></div>
         </div>
         <div id="sec-quiz" class="hidden" style="display:flex;flex-direction:column;gap:10px"></div>
         <div id="sec-jogo" class="hidden" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -286,7 +292,6 @@
               <label for="fGalleryInput" class="btn btn-sm">+ GALERIA</label>
               <input id="fGalleryInput" type="file" accept="image/*" multiple class="hidden" />
             </div>
-            
             <div id="formPhotosPreview" class="photos-grid hidden"></div>
             <div class="field-group"><label for="fPhotoUrl1" class="field-label">URL da foto 1 (opcional)</label><input id="fPhotoUrl1" type="url" placeholder="https://..." /><span class="field-hint" id="fPhotoUrl1Aviso"></span></div>
             <div class="field-group"><label for="fPhotoUrl2" class="field-label">URL da foto 2 (opcional)</label><input id="fPhotoUrl2" type="url" placeholder="https://..." /><span class="field-hint" id="fPhotoUrl2Aviso"></span></div>
@@ -307,9 +312,9 @@
               <div class="field-group"><label for="fSexTipo" class="field-label">Sexualidade <span class="req">*</span></label><select id="fSexTipo"><option value="">Selecione...</option><option>Multi</option><option>Homossexual</option><option>Hetero</option><option>Outro</option></select><input id="fSexuality" type="text" class="hidden" placeholder="Descreva" /></div>
             </div>
             <div class="grid-2"><div class="field-group"><label for="fAltura" class="field-label">Altura</label><input id="fAltura" type="text" maxlength="12" placeholder="1,70 m" /></div><div class="field-group"><label for="fEspTipo" class="field-label">Espécie</label><select id="fEspTipo"><option value="">Selecione...</option><option>Humano</option><option>Não humano</option></select><input id="fEspecie" type="text" maxlength="30" class="hidden" placeholder="Elfo, anjo..." /></div></div>
-          <div class="field-group"><span class="field-label">Línguas que fala ou está aprendendo</span><div id="fLinguas" class="chip-row"></div><input id="fLinguaOutra" type="text" maxlength="60" class="hidden" placeholder="Quais outras?" /></div>
-          <div class="field-group"><span class="field-label">Gostos</span><div id="fGostos" class="chip-row"></div><input id="fGostoOutro" type="text" maxlength="80" placeholder="Outros gostos" /></div>
-          <div class="field-group"><label for="fXeno" class="field-label">Xenogêneros?</label><select id="fXeno"><option>Não</option><option>Sim</option></select><input id="fXenoDesc" type="text" class="hidden" placeholder="Descreva" /></div>
+            <div class="field-group"><span class="field-label">Línguas que fala ou está aprendendo</span><div id="fLinguas" class="chip-row"></div><input id="fLinguaOutra" type="text" maxlength="60" class="hidden" placeholder="Quais outras?" /></div>
+            <div class="field-group"><span class="field-label">Gostos</span><div id="fGostos" class="chip-row"></div><input id="fGostoOutro" type="text" maxlength="80" placeholder="Outros gostos" /></div>
+            <div class="field-group"><label for="fXeno" class="field-label">Xenogêneros?</label><select id="fXeno"><option>Não</option><option>Sim</option></select><input id="fXenoDesc" type="text" class="hidden" placeholder="Descreva" /></div>
           </div>
           <div class="form-section-box">
             <h4 class="form-section-title">BIO E APARÊNCIA</h4>
@@ -468,7 +473,6 @@
       <div id="recadoOutro" class="digitando hidden"></div>
       <div id="chatMessagesContainer" class="chat-messages"></div>
       <form id="chatForm" class="chat-form">
-        
         <textarea id="chatMessageInput" rows="2" maxlength="500" placeholder="Digite sua mensagem..."></textarea>
         <button type="submit" class="btn btn-primary btn-sm">ENVIAR</button>
       </form>
@@ -492,7 +496,6 @@
   <script src="js/games/arcade.js"></script>
   <script src="js/limpeza.js"></script>
   <script src="js/contadores.js"></script>
-  
   <script src="js/diagnostico.js"></script>
   <script src="js/links-foto.js"></script>
   <script src="js/perfil-quiz.js"></script>
