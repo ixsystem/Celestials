@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -10,11 +11,24 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/base.css" />
-  <link rel="stylesheet" href="css/skin-aero.css" />
-  <link rel="stylesheet" href="css/skin-darksynth.css" />
-  <link rel="stylesheet" href="css/skin-bitwave.css" />
-  <script src="js/skins.js"></script>
+  <style>
+    /* Proteção crítica: impede tela preta e elementos soltos caso o CSS demore ou fique em cache */
+    .hidden { display: none !important; }
+    #crt-bg-canvas, #aero-bubbles-svg, #aero-bg-layer {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: -1;
+    }
+    html, body { margin: 0; padding: 0; background: #050805; color: #dde6dc; }
+  </style>
+  <link rel="stylesheet" href="css/base.css?v=1.18" />
+  <link rel="stylesheet" href="css/skin-aero.css?v=1.18" />
+  <link rel="stylesheet" href="css/skin-darksynth.css?v=1.18" />
+  <link rel="stylesheet" href="css/skin-bitwave.css?v=1.18" />
+  <script src="js/skins.js?v=1.18"></script>
 </head>
 <body>
   <canvas id="crt-bg-canvas" aria-hidden="true"></canvas>
@@ -537,4 +551,4 @@
   <script src="js/skin-aero.js"></script>
 </body>
 </html>
-
+```
