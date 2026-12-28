@@ -47,16 +47,20 @@
     const ref = firebase.firestore().doc('mural/emojis');
     if (!pararEmojis) pararEmojis = ref.onSnapshot((d) => { emojis = d.data()?.de || {}; marca = ''; }, () => { pararEmojis = null; });
     if (sorteando || !(cel.data.alters || []).some((a) => a.system === cel.state.loggedSystem && !EMOJIS.includes(emojis[a.id]))) return;
-    sorteando = true;
-    firebase.firestore().runTransaction(async (t) => {
-      const atual = (await t.get(ref)).data()?.de || {}, de = {};
-      (cel.data.alters || []).forEach((a) => { if (EMOJIS.includes(atual[a.id])) de[a.id] = atual[a.id]; });
+        sorteando = true;
+    ref.get().then(async (snap) => {
+      const atual = snap.data()?.de || {}, de = { ...atual };
+      const usados = new Set(Object.values(de));
       (cel.data.alters || []).filter((a) => a.system === cel.state.loggedSystem && !de[a.id]).forEach((a) => {
-        const usados = new Set(Object.values(de)), livres = EMOJIS.filter((e) => !usados.has(e));
-        de[a.id] = (livres.length ? livres : EMOJIS)[(Math.random() * (livres.length || EMOJIS.length)) | 0];
+        const livres = EMOJIS.filter((e) => !usados.has(e));
+        const escolhido = (livres.length ? livres : EMOJIS)[(Math.random() * (livres.length || EMOJIS.length)) | 0];
+        de[a.id] = escolhido;
+        usados.add(escolhido);
       });
-      t.set(ref, { de });
-    }).catch(() => {}).finally(() => setTimeout(() => { sorteando = false; }, 3000));
+      await ref.set({ de }, { merge: true });
+    }).catch((err) => {
+      console.warn('[CELESTIALS] Falha ao sortear emoji:', err?.code || err);
+    }).finally(() => setTimeout(() => { sorteando = false; }, 15000));
   }
 
   function obterThread(p, ids) {
@@ -78,26 +82,24 @@
     return c ? `${fb} (${c}).` : fb;
   }
 
-  async function alternarReacao(postId, alterId, emoji) {
+    async function alternarReacao(postId, alterId, emoji) {
     const uid = eu();
     if (!uid || !postId || !alterId || !emoji) throw new Error('Sessão inválida.');
     const ref = col().doc(postId);
-    await firebase.firestore().runTransaction(async (t) => {
-      const snap = await t.get(ref);
-      if (!snap.exists) throw new Error('Post não encontrado.');
-      const atual = Array.isArray(snap.data()?.reactions) ? snap.data().reactions : [];
-      const seen = new Set();
-      const limpo = atual.filter((r) => {
-        const key = `${r?.alterId || ''}:${r?.emoji || ''}`;
-        if (!r?.alterId || !r?.emoji || seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      });
-      const index = limpo.findIndex((r) => r.alterId === alterId && r.emoji === emoji);
-      if (index >= 0) limpo.splice(index, 1);
-      else limpo.push({ id: `r_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, alterId, ownerUid: uid, emoji, ts: Date.now() });
-      t.update(ref, { reactions: limpo });
+    const snap = await ref.get();
+    if (!snap.exists) throw new Error('Post não encontrado.');
+    const atual = Array.isArray(snap.data()?.reactions) ? snap.data().reactions : [];
+    const seen = new Set();
+    const limpo = atual.filter((r) => {
+      const key = `${r?.alterId || ''}:${r?.emoji || ''}`;
+      if (!r?.alterId || !r?.emoji || seen.has(key)) return false;
+      seen.add(key);
+      return true;
     });
+    const index = limpo.findIndex((r) => r.alterId === alterId && r.emoji === emoji);
+    if (index >= 0) limpo.splice(index, 1);
+    else limpo.push({ id: `r_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, alterId, ownerUid: uid, emoji, ts: Date.now() });
+    await ref.update({ reactions: limpo });
   }
 
   function desenhar() {
@@ -271,4 +273,4 @@ if (e.key !== 'Enter' || e.shiftKey || !e.target?.matches?.('.post .comment-inpu
 
   $('frontingSelect')?.addEventListener('change', () => { marca = ''; desenhar(); });
   window.CEL_MURAL = { emojiDe: (id) => rosto(id), refresh: () => { marca = ''; desenhar(); } };
-})()
+})();
