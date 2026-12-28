@@ -35,4 +35,3 @@
 
   window.CEL_FOTOS = { ehUrlHttp, testarImagem };
 })();
-```
