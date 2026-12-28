@@ -1,15 +1,15 @@
 // CELESTIALS — cache da casca do app (os dados do Firestore continuam online).
-const CACHE = 'celestials-shell-v3';
+const CACHE = 'celestials-shell-v2';
 const APP_FILES = [
   './',
   './index.html',
   './manifest.json',
   './manifest.json?v=3',
-  './css/base.css?v=1.18',
-  './css/skin-aero.css?v=1.18',
-  './css/skin-darksynth.css?v=1.18',
-  './css/skin-bitwave.css?v=1.18',
-  './js/skins.js?v=1.18',
+  './css/base.css',
+  './css/skin-aero.css',
+  './css/skin-darksynth.css',
+  './css/skin-bitwave.css',
+  './js/skins.js',
   './js/audio.js',
   './js/cloud.js',
   './js/app.js',
@@ -23,7 +23,8 @@ const APP_FILES = [
   './js/diagnostico.js',
   './js/links-foto.js',
   './js/perfil-quiz.js',
-  './js/rankings.js'
+  './js/rankings.js',
+  './js/skin-aero.js'
 ];
 const NETWORK_HOSTS = [self.location.hostname, 'www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
