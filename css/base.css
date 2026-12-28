@@ -1,4 +1,3 @@
-
     :root {
       --bg-void: #050805;
       --bg-panel: #09100a;
@@ -251,7 +250,7 @@
     }
     .nav-btn {
       min-width: 0; letter-spacing: 0 !important;
-      font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+      font-family: var(--font-mono); font-size: 10px; font-weight: 700;
       text-transform: uppercase; padding: 10px 6px; border: 1px solid var(--green-border);
       background: var(--bg-panel); color: var(--text-muted); cursor: pointer;
       display: flex; align-items: center; justify-content: center; gap: 5px;
@@ -386,4 +385,8 @@
     .chat-bubble>div:first-child{white-space:pre-wrap}
     .quiz-oculto{display:none!important}
     #quizBarra{padding:14px 16px;border-bottom:1px solid var(--green-border);font-family:var(--font-pixel);font-size:22px;color:var(--green-bright);min-height:78px}
-  
+    .form-error{border:1px solid var(--green-bright);background:rgba(var(--rgb),0.14);color:var(--green-bright);padding:8px 10px;font-size:11px;font-weight:700}
+
+    html:not([data-skin="crt"]) #crtThemeBox,
+    html:not([data-skin="crt"]) #crtFundoBox,
+    html:not([data-skin="crt"]) #crt-bg-canvas{display:none!important}
