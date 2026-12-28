@@ -26,7 +26,7 @@
     picante: ['Qual seu ponto fraco que te faz perder a postura?', 'O lugar mais inusitado onde já esteve com alguém?', 'O que te atrai nos primeiros cinco minutos?', 'O final perfeito para um primeiro encontro?', 'Prefere tomar a iniciativa ou que tomem o controle?', 'Que elogio te desmonta?', 'Beijo lento ou beijo urgente?', 'Que roupa em alguém te distrai?', 'Qual provocação funciona com você?', 'Onde o toque te arrepia?', 'Que música daria o clima?', 'Flerte direto ou joguinho?', 'O que na voz de alguém te pega?', 'Qual seu jeito de mostrar que quer atenção?', 'Encontro em casa ou fora?', 'O que te deixa sem graça na hora?', 'Qual foi a cantada que funcionou?', 'Mordida: sim ou não?', 'Ciúme de brincadeira te diverte?', 'O que você faria com uma noite livre a dois?', 'Que apelido te derrete?']
   };
   const NOMES = { leve: 'Leves', profunda: 'Profundas', picante: 'Flerte e picantes' };
-  const FUNDO_KEY = 'celestials_crt_fundo';
+  const FUNDO_KEY = 'celestials_crt_fundo', SUPER_WEIGHT = 3;
 
   const removerQuizRapido = () => {
     $('quizCardBox')?.remove();
@@ -80,9 +80,33 @@
     iniciarFundo(e.target.value);
   });
 
-  let secao = 'posts', jogos = null, parar = [], marca = '', escolhidos = [], uidAtivo = null;
+  let secao = 'posts', jogos = null, fama = {}, parar = [], marca = '', escolhidos = [], uidAtivo = null;
   const abertos = new Set(), respostas = {}, pedidas = {};
   const DIA = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+  function emojiAnonimo(id) {
+    const ext = window.CEL_MURAL?.emojiDe?.(id);
+    if (ext && ext !== '❔') return ext;
+    const a = alter(id);
+    if (Array.isArray(a?.peaceCoffin) && a.peaceCoffin[0]) return a.peaceCoffin[0];
+    const pool = ['🌙', '⭐', '🔥', '🌊', '🔮', '🗝', '💎', '🪐'];
+    let h = 0;
+    for (const c of String(id || '')) h = (h * 31 + c.codePointAt(0)) >>> 0;
+    return pool[h % pool.length];
+  }
+
+  function desenharRanking() {
+    const box = $('sec-ranking');
+    if (!box) return;
+    const me = alter(frente()), menor = me ? ehMenorSafe(me) : false;
+    const lista = Object.entries(fama).map(([id, f]) => {
+      const v = Object.entries(f?.de || {}).filter(([q]) => alter(q)).map(([, t]) => t);
+      const likes = v.filter((t) => t === 'likes' || t === 'like').length;
+      const supers = v.filter((t) => t === 'supers' || t === 'super').length;
+      return { id, a: alter(id), likes, supers, pts: likes + supers * SUPER_WEIGHT };
+    }).filter((x) => x.a && ehMenorSafe(x.a) === menor && x.pts > 0).sort((x, y) => y.pts - x.pts || y.supers - x.supers || y.likes - x.likes).slice(0, 10);
+    box.innerHTML = lista.map((x, i) => `<div class="ranking-card">${['🥇', '🥈', '🥉'][i] || `${i + 1}º`} <span class="ranking-emoji">${esc(emojiAnonimo(x.id))}</span><span class="ranking-score">${x.pts} PTS (♥ ${x.likes} • ★ ${x.supers})</span></div>`).join('') || '<div class="empty-box">Ninguém no ranking ainda.</div>';
+  }
 
   function desenharJogos() {
     const box = $('sec-jogo');
@@ -146,15 +170,16 @@
 
   function renderizarSecaoAtiva() {
     removerQuizRapido();
-    const nova = JSON.stringify([secao, frente(), jogos, escolhidos, matches().map((a) => a.id)]);
+    const nova = JSON.stringify([secao, frente(), jogos, fama, escolhidos, matches().map((a) => a.id)]);
     if (nova === marca) return;
     marca = nova;
     if (secao === 'jogo') desenharJogos();
+    if (secao === 'ranking') desenharRanking();
   }
 
   function pararListenersPombal() {
     parar.forEach((fn) => { try { fn(); } catch {} });
-    parar = []; jogos = null; marca = '';
+    parar = []; jogos = null; fama = {}; marca = '';
   }
 
   function iniciarListenersPombal() {
@@ -163,11 +188,12 @@
     if (uidAtivo !== uid) { uidAtivo = uid; pararListenersPombal(); }
     if (parar.length) return;
     parar.push(db().collection('jogos').where('uids', 'array-contains', uid).onSnapshot((s) => { jogos = s.docs.map((d) => ({ id: d.id, ...d.data() })); marca = ''; if (secao === 'jogo') desenharJogos(); }, () => {}));
+    parar.push(db().collection('fama').onSnapshot((s) => { const n = {}; s.forEach((d) => { n[d.id] = d.data() || {}; }); fama = n; marca = ''; if (secao === 'ranking') desenharRanking(); }, () => {}));
   }
 
   const mostrar = (q) => {
     secao = q;
-    ['posts', 'jogo', 'arcade', 'ranking'].forEach((s) => $('sec-' + s)?.classList.toggle('hidden', s !== q));
+    ['posts', 'blind', 'jogo', 'arcade', 'ranking'].forEach((s) => $('sec-' + s)?.classList.toggle('hidden', s !== q));
     $('sec-quiz')?.classList.toggle('hidden', q !== 'jogo');
     $('sec-semana')?.classList.toggle('hidden', q !== 'ranking');
     document.querySelectorAll('[data-sec]').forEach((b) => b.classList.toggle('btn-primary', b.dataset.sec === q));
@@ -179,12 +205,7 @@
 
   window.CEL_QUIZ = {
     iniciarFundo, pararFundo, lerFundo, pararListenersPombal,
-    renderQuiz: () => {
-      removerQuizRapido();
-      iniciarListenersPombal();
-      if (secao === 'jogo') desenharJogos();
-      if (secao === 'ranking') window.CEL_RANKINGS?.refresh?.();
-    }
+    renderQuiz: () => { removerQuizRapido(); iniciarListenersPombal(); if (secao === 'jogo') desenharJogos(); }
   };
 
   document.addEventListener('DOMContentLoaded', () => {

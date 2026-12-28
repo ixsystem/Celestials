@@ -95,13 +95,7 @@
     }).filter((x) => x.total > 0).sort((a, b) => b.total - a.total).slice(0, 5);
 
     const topFama = obterTopFama();
-    const sig = JSON.stringify({
-      sem,
-      topJogos,
-      topFama,
-      nomes: alters.map((a) => [a.id, a.name || '']),
-      e: Object.keys(cacheEmojis).length
-    });
+    const sig = JSON.stringify({ sem, topJogos, topFama, e: Object.keys(cacheEmojis).length });
     if (!forcar && sig === ultimaAssinatura) return;
     ultimaAssinatura = sig;
 
@@ -109,10 +103,10 @@
       ? topJogos.map((x, i) => `<div class="item-meta"><b>#${i + 1}</b> ${esc(nomeAlter(x.id))} — ${x.total} vit. ${x.detalhe ? `(${esc(x.detalhe)})` : ''}</div>`).join('')
       : '<div class="field-hint">Sem vitórias registradas nesta semana ainda.</div>';
     const htmlFama = topFama.length
-      ? topFama.map((x, i) => `<div class="item-meta"><b>#${i + 1}</b> ${esc(nomeAlter(x.id))} — <b>${x.pts} pts</b> (♥ ${x.likes} • ★ ${x.supers} • 1★=3♥)</div>`).join('')
+      ? topFama.map((x, i) => `<div class="item-meta"><b>#${i + 1}</b> <span class="ranking-emoji" aria-label="Destaque anônimo">${esc(emojiAnonimo(x.id))}</span> — <b>${x.pts} pts</b> (♥ ${x.likes} • ★ ${x.supers} • 1★=3♥)</div>`).join('')
       : '<div class="field-hint">Sem pontuações de fama ainda.</div>';
 
-    if (box) box.innerHTML = `<div class="field-label">🏆 RANKING DA SEMANA (ARCADE)</div><div style="display:flex;flex-direction:column;gap:4px;">${htmlJogos}</div><div class="field-label" style="margin-top:8px;">♥ RANKING DE LIKES (1★ = 3♥)</div><div style="display:flex;flex-direction:column;gap:4px;">${htmlFama}</div>`;
+    if (box) box.innerHTML = `<div class="field-label">🏆 RANKING DA SEMANA (ARCADE)</div><div style="display:flex;flex-direction:column;gap:4px;">${htmlJogos}</div><div class="field-label" style="margin-top:8px;">✦ DESTAQUES ANÔNIMOS (1★ = 3♥)</div><div style="display:flex;flex-direction:column;gap:4px;">${htmlFama}</div>`;
     if (awardBox) {
       const lf = topFama[0], la = topJogos[0];
       awardBox.innerHTML = `<div class="field-label">🏅 AWARDS SEMANAIS (${esc(sem)})</div><div class="item-meta">Destaque anônimo: ${lf ? `<span class="ranking-emoji">${esc(emojiAnonimo(lf.id))}</span> <b>${lf.pts} pts</b> (♥ ${lf.likes} • ★ ${lf.supers})` : '<b>Sem dados</b>'}</div><div class="item-meta">Campeão arcade: ${la ? `<b>${esc(nomeAlter(la.id))}</b> (${la.total} vit.)` : '<b>Sem dados</b>'}</div>`;
