@@ -49,16 +49,20 @@
     }
   };
 
-  const DS_PALETAS = {
-    neon: 'Neon Void',
-    aqua: 'Cyber Aqua'
+    const DS_PALETAS = {
+    neon: { nome: 'Neon Void', cor: '#f10393' },
+    aqua: { nome: 'Cyber Aqua', cor: '#00d9ff' },
+    crimson: { nome: 'Crimson Grid', cor: '#ff2e55' },
+    amber: { nome: 'Amber Synth', cor: '#ff8800' }
   };
 
   const BW_PALETAS = {
-    vapor: 'Vapor Cyan',
-    sunset: 'Sunset TV'
+    vapor: { nome: 'Vapor Cyan', cor: '#03ccff' },
+    sunset: { nome: 'Sunset TV', cor: '#ff5ca8' },
+    mint: { nome: 'Mint CRT', cor: '#00f0ff' },
+    arcade: { nome: 'Arcade Gold', cor: '#ffb86b' }
   };
-
+  
   const THEME_COLORS = {
     crt: '#050805',
     aero: '#58cbff',
@@ -120,7 +124,7 @@
     });
   }
 
-  function renderPresetsExtras(skin) {
+    function renderPresetsExtras(skin) {
     const box = $('skinPresetBox');
     const list = $('skinPresetList');
     const label = $('skinPresetLabel');
@@ -132,14 +136,16 @@
       if (label) label.textContent = 'PALETA DARKSYNTH';
       list.innerHTML = Object.entries(DS_PALETAS)
         .map(
-          ([id, nome]) =>
-            `<button type="button" class="btn btn-sm ${atual === id ? 'btn-primary' : ''}" data-dspal="${id}">${nome}</button>`
+          ([id, p]) =>
+            `<button type="button" class="btn btn-sm ${atual === id ? 'btn-primary' : ''}" data-dspal="${id}"><span class="theme-dot" style="background:${p.cor}"></span>${p.nome}</button>`
         )
         .join('');
       list.querySelectorAll('button').forEach((b) => {
         b.onclick = () => {
-          safeSet(DS_PAL_KEY, b.dataset.dspal);
-          document.documentElement.dataset.dsPreset = b.dataset.dspal;
+          const pal = b.dataset.dspal;
+          safeSet(DS_PAL_KEY, pal);
+          document.documentElement.dataset.dsPreset = pal;
+          document.documentElement.dataset.darksynthPalette = pal;
           renderPresetsExtras('darksynth');
           window.som?.('aba');
         };
@@ -150,14 +156,16 @@
       if (label) label.textContent = 'PALETA BITWAVE';
       list.innerHTML = Object.entries(BW_PALETAS)
         .map(
-          ([id, nome]) =>
-            `<button type="button" class="btn btn-sm ${atual === id ? 'btn-primary' : ''}" data-bwpal="${id}">${nome}</button>`
+          ([id, p]) =>
+            `<button type="button" class="btn btn-sm ${atual === id ? 'btn-primary' : ''}" data-bwpal="${id}"><span class="theme-dot" style="background:${p.cor}"></span>${p.nome}</button>`
         )
         .join('');
       list.querySelectorAll('button').forEach((b) => {
         b.onclick = () => {
-          safeSet(BW_PAL_KEY, b.dataset.bwpal);
-          document.documentElement.dataset.bwPreset = b.dataset.bwpal;
+          const pal = b.dataset.bwpal;
+          safeSet(BW_PAL_KEY, pal);
+          document.documentElement.dataset.bwPreset = pal;
+          document.documentElement.dataset.bitwavePalette = pal;
           renderPresetsExtras('bitwave');
           acionarFlashTV();
         };
@@ -167,17 +175,31 @@
     }
   }
 
+  function limparVarsCrtInline() {
+    const root = document.documentElement;
+    [
+      '--green-main', '--green-bright', '--green-dim', '--green-sage',
+      '--green-border', '--rgb', '--green-glow', '--text-main', '--text-muted',
+      '--bg-void', '--bg-panel', '--bg-panel-alt', '--bg-input'
+    ].forEach((k) => root.style.removeProperty(k));
+  }
+
   function aplicarSkin(skin) {
     const root = document.documentElement;
     const anterior = root.dataset.skin;
     const valida = ['crt', 'aero', 'darksynth', 'bitwave'].includes(skin) ? skin : 'crt';
 
+    const dsPal = safeGet(DS_PAL_KEY, 'neon');
+    const bwPal = safeGet(BW_PAL_KEY, 'vapor');
+
     root.dataset.skin = valida;
     root.dataset.aeroBubbles = safeGet(AERO_BUB_KEY, 'bubbles') === 'none' ? 'off' : 'on';
-    root.dataset.dsPreset = safeGet(DS_PAL_KEY, 'neon');
-    root.dataset.bwPreset = safeGet(BW_PAL_KEY, 'vapor');
+    root.dataset.dsPreset = dsPal;
+    root.dataset.darksynthPalette = dsPal;
+    root.dataset.bwPreset = bwPal;
+    root.dataset.bitwavePalette = bwPal;
     root.dataset.bwMode = safeGet(BW_MODE_KEY, 'grid');
-
+    
     const isCrt = valida === 'crt';
     const isAero = valida === 'aero';
     const isBw = valida === 'bitwave';
@@ -197,9 +219,12 @@
       if ($('aeroFundoSel')) $('aeroFundoSel').value = safeGet(AERO_BUB_KEY, 'bubbles');
     } else if (isCrt) {
       window.aplicarTema?.(window.lerTema?.() || 'oliva');
-    } else if (isBw) {
-      if ($('bitwaveModeSel')) $('bitwaveModeSel').value = safeGet(BW_MODE_KEY, 'grid');
-      if (anterior !== 'bitwave') acionarFlashTV();
+        } else {
+      limparVarsCrtInline();
+      if (isBw) {
+        if ($('bitwaveModeSel')) $('bitwaveModeSel').value = safeGet(BW_MODE_KEY, 'grid');
+        if (anterior !== 'bitwave') acionarFlashTV();
+      }
     }
 
     document
