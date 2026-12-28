@@ -1,0 +1,7 @@
+html[data-skin="bitwave"]{--green-main:#09FBFF!important;--green-bright:#9EF9FF!important;--green-dim:#9EF9FF!important;--green-sage:#9881FF!important;--green-border:#460071!important;--text-main:#F5F8FF!important;--text-muted:#BC6CFF!important;--bg-void:#0B0F2B!important;--bg-panel:#151a45!important;--bg-panel-alt:#460071!important;--bg-input:#0B0F2B!important;--rgb:9,251,255!important;}
+html[data-skin="bitwave"] .btn,html[data-skin="bitwave"] .chip,html[data-skin="bitwave"] .nav-btn{border-width:2px;box-shadow:3px 3px 0 #D403E1}
+html[data-skin="bitwave"] .btn:active,html[data-skin="bitwave"] .nav-btn:active{translate:3px 3px;box-shadow:none}
+html[data-skin="bitwave"] .btn-primary,html[data-skin="bitwave"] .chip.active,html[data-skin="bitwave"] .nav-btn.active,html[data-skin="bitwave"] .window-titlebar,html[data-skin="bitwave"] .topbar-status{background:linear-gradient(90deg,#03CCFF,#FF5CA8);color:#05020a}
+html[data-skin="bitwave"] .modal-panel,html[data-skin="bitwave"] .login-window,html[data-skin="bitwave"] .deck-card{border-style:double;border-width:4px;box-shadow:6px 6px 0 #D403E1}
+html[data-skin="bitwave"] .pin-box,html[data-skin="bitwave"] .item-card,html[data-skin="bitwave"] .post{box-shadow:4px 4px 0 #D403E1}
+html[data-skin="bitwave"]::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:repeating-linear-gradient(0deg,#ffffff08 0 2px,transparent 2px 6px),radial-gradient(#9EF9FF 1px,transparent 1.5px) 0 0/41px 43px,linear-gradient(#0B0F2B,#460071 70%,#FF5CA8 130%)}
