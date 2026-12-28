@@ -13,7 +13,15 @@
   <style>
     /* Proteção crítica: impede tela preta e elementos soltos caso o CSS demore ou fique em cache */
     .hidden { display: none !important; }
-    #crt-bg-canvas, #aero-bubbles-svg, #aero-bg-layer {
+    #crt-bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+    }
+    #aero-bubbles-svg, #aero-bg-layer {
       position: fixed;
       inset: 0;
       width: 100vw;
