@@ -1,7 +1,7 @@
 /**
  * CELESTIALS — Quiz / Entrevista Conversacional de Perfil
- * Mantém a criação como entrevista passo a passo (1 pergunta por vez),
- * validando apenas os campos obrigatórios na hora em que aparecem.
+ * Inclui todas as perguntas do perfil (sobre, favs, relações, ABO, +18 e privado pós-match)
+ * em sequência dinâmica, validando apenas os campos obrigatórios na etapa atual.
  */
 (function () {
   'use strict';
@@ -28,9 +28,13 @@
       ['fEspTipo', 'Você é humano ou não humano?', 1],
       ['fLinguas', 'Que línguas você fala ou está aprendendo?', 1],
       ['fGostos', 'Do que você gosta?', 1],
+      ['fGostoOutro', 'Tem mais algum gosto que não estava na lista?', 1],
       ['fXeno', 'Você tem xenogêneros?', 1],
       ['fBio', 'Fale um pouco sobre você.', 1],
       ['fAppearance', 'Como você é fisicamente?', 1],
+      ['fPhotoUrl1', 'Quer colocar o link da primeira foto?', 1],
+      ['fPhotoUrl2', 'E o link da segunda foto?', 1],
+      ['fGalleryInput', 'Ou enviar fotos direto da galeria?', 1],
       ['fSystemRole', 'Qual a sua função no sistema?', 1],
       ['fSymptomHolder', 'Você é symptom holder de algo?', 1],
       ['fHasFamily', 'Faz parte de alguma família?'],
@@ -61,7 +65,12 @@
       ['fDinTexto', 'Quais dinâmicas de relacionamento você prefere?', 1, 1],
       ['fFetiches', 'Tem algum fetiche que queira contar?', 1, 1],
       ['fAfterSim', 'Precisa de aftercare?', 1, 1],
-      ['fPrivatePublic', 'Quer mostrar a parte +18 para os outros?', 0, 1]
+      ['fPrivatePublic', 'Quer mostrar a parte +18 para os outros?', 0, 1],
+      ['fPrivAvisos', 'Tem algum aviso importante para depois do match?', 1, 1],
+      ['fPrivAdeptos', 'De quais dinâmicas privadas você é adepto?', 1, 1],
+      ['fPrivatePhoto', 'Quer adicionar uma foto privada (URL)?', 1, 1],
+      ['fPrivSafewordOn', 'Deseja combinar uma palavra de segurança?', 1, 1],
+      ['fPrivLimites', 'Quais os seus limites rápidos ou tempo de pausa?', 1, 1]
     ];
 
     const grupo = (id) =>
@@ -115,9 +124,11 @@
     const rodape = $('submitAlterFormBtn')?.parentElement;
 
     function mostrar() {
+      window.CEL_PERFIL?.garantirCamposPrivadosNoForm?.();
+
       const [id, texto, pode] = P[n];
       const g = grupo(id);
-      if (!g) return;
+      if (!g) return ir(1);
 
       setAviso('');
 
@@ -176,8 +187,9 @@
       if (q === 'voltar') return ir(-1);
 
       if (q === 'nao') {
-        if ('value' in $(id) && !['fPet', 'fXeno', 'fAfterSim'].includes(id)) {
-          $(id).value = '';
+        const el = $(id);
+        if (el && 'value' in el && !['fPet', 'fXeno', 'fAfterSim', 'fPrivSafewordOn'].includes(id)) {
+          el.value = '';
         }
         return ir(1);
       }
@@ -248,6 +260,7 @@
 
     $('openCreateAlterBtn')?.addEventListener('click', () => {
       setTimeout(() => {
+        window.CEL_PERFIL?.garantirCamposPrivadosNoForm?.();
         ligar(true);
         n = 0;
         mostrar();
