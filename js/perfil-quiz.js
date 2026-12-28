@@ -7,6 +7,18 @@
   'use strict';
 
   const $ = (id) => document.getElementById(id);
+  const ADEPTOS_VALIDOS = ['Roleplay', 'Dark kinks', 'Weird kinks'];
+  const INTERESSES_MINORES = ['Amizade', 'Família'];
+  const INTERESSES_COMPLETOS = [
+    'Amizade',
+    'Família',
+    'Relação platônica',
+    'QPR',
+    'Alterous',
+    'Namoro',
+    'Algo casual',
+    'Sexual'
+  ];
 
   function iniciarConversacao() {
     const form = $('alterForm');
@@ -14,8 +26,7 @@
 
     if (!form || !modal || !$('formSubtabs')) return;
 
-    const menor = () =>
-      $('fAge')?.value !== '' && +$('fAge')?.value < 18;
+    const menor = () => $('fAge')?.value !== '' && +$('fAge')?.value < 18;
 
     const P = [
       ['fName', 'Oi! Qual é o seu nome?'],
@@ -45,9 +56,9 @@
       ['fSongUrl', 'Quer linkar ela do Spotify?', 1],
       ['fComfort', 'O que te regula em crises?', 1],
       ['fPetPeeve', 'O que você não suporta em pessoas ou no mundo?', 1],
-      ['fBoundaries', () => menor()
+      ['fBoundaries', () => (menor()
         ? 'Quais são os seus limites físicos e emocionais?'
-        : 'Quais são os seus limites físicos, emocionais e sexuais?', 1],
+        : 'Quais são os seus limites físicos, emocionais e sexuais?'), 1],
       ['fCommPref', 'Como prefere conversar?'],
       ['fLoveLang', 'Qual a sua linguagem de afeto?'],
       ['fHasInsys', 'Você tem relações internas?'],
@@ -73,24 +84,19 @@
       ['fPrivLimites', 'Quais os seus limites rápidos ou tempo de pausa?', 1, 1]
     ];
 
-    const grupo = (id) =>
-      $(id)?.closest('.field-group') || $(id)?.closest('.toggle-box');
-
-    const escondido = (el) =>
-      !el || el.classList.contains('hidden');
-
+    const grupo = (id) => $(id)?.closest('.field-group') || $(id)?.closest('.toggle-box');
+    const escondido = (el) => !el || el.classList.contains('hidden');
     const vale = (i) => {
       const campo = $(P[i][0]);
       const g = grupo(P[i][0]);
-
-      return !!campo &&
-        !(P[i][3] && menor()) &&
-        !escondido(g);
+      return !!campo && !(P[i][3] && menor()) && !escondido(g);
     };
 
     let ativo = false;
     let n = 0;
     let timer = null;
+    let debounceAviso = null;
+    let submissaoEmAndamento = false;
 
     const barra = $('quizBarra') || document.createElement('div');
     barra.id = 'quizBarra';
@@ -103,13 +109,16 @@
     if (!avisoQuiz.parentElement) barra.after(avisoQuiz);
 
     const setAviso = (msg) => {
+      clearTimeout(debounceAviso);
       if (!msg) {
         avisoQuiz.textContent = '';
         avisoQuiz.classList.add('hidden');
         return;
       }
-      avisoQuiz.textContent = msg;
-      avisoQuiz.classList.remove('hidden');
+      debounceAviso = setTimeout(() => {
+        avisoQuiz.textContent = msg;
+        avisoQuiz.classList.remove('hidden');
+      }, 60);
     };
 
     const nav = document.createElement('div');
@@ -123,8 +132,83 @@
 
     const rodape = $('submitAlterFormBtn')?.parentElement;
 
+    function garantirChipsPrivados() {
+      const box = $('fPrivAdeptos');
+      if (!box) return;
+      const existentes = Array.from(box.querySelectorAll('.chip'));
+      if (!existentes.length) {
+        box.innerHTML = ADEPTOS_VALIDOS.map(
+          (op) => `<button type="button" class="chip" data-adepto="${op}" aria-pressed="false">${op}</button>`
+        ).join('');
+      }
+      box.querySelectorAll('.chip').forEach((chip) => {
+        const valor = (chip.dataset.adepto || chip.dataset.val || chip.textContent || '').trim();
+        if (valor && !chip.dataset.adepto) chip.dataset.adepto = valor;
+        if (!chip.hasAttribute('aria-pressed')) {
+          chip.setAttribute('aria-pressed', chip.classList.contains('active') ? 'true' : 'false');
+        }
+      });
+
+      const safewordSel = $('fPrivSafewordOn');
+      const safewordInput = $('fPrivSafeword');
+      if (safewordSel && safewordInput) {
+        safewordInput.classList.toggle('hidden', safewordSel.value !== 'sim');
+      }
+    }
+
+    function sincronizarRestricaoIdade() {
+      const isMenor = menor();
+      const chips = form.querySelectorAll('#fInterestChips .chip');
+      chips.forEach((c) => {
+        const val = (c.dataset.val || c.textContent || '').trim();
+        const permitido = !isMenor || INTERESSES_MINORES.includes(val);
+        c.classList.toggle('quiz-oculto', !permitido);
+        c.disabled = !permitido;
+        if (!permitido && c.classList.contains('active')) {
+          c.classList.remove('active');
+          c.setAttribute('aria-pressed', 'false');
+        }
+      });
+
+      const privBox = $('privSectionBox');
+      if (privBox) {
+        privBox.classList.toggle('hidden', isMenor);
+      }
+    }
+
+    function lerDadosPrivadosForm() {
+      garantirChipsPrivados();
+      const adeptos = Array.from(form.querySelectorAll('#fPrivAdeptos .chip.active'))
+        .map((c) => (c.dataset.adepto || c.dataset.val || c.textContent || '').trim())
+        .filter((v) => ADEPTOS_VALIDOS.includes(v));
+      const adeptoOutro = ($('fPrivAdeptoOutro')?.value || '').trim();
+      const safewordOn = $('fPrivSafewordOn')?.value === 'sim';
+      const safeword = safewordOn ? ($('fPrivSafeword')?.value || '').trim() : '';
+      const avisos = ($('fPrivAvisos')?.value || '').trim();
+      const privatePhoto = ($('fPrivatePhoto')?.value || '').trim();
+      const limites = ($('fPrivLimites')?.value || '').trim();
+
+      return {
+        avisos,
+        adeptos,
+        adeptoOutro,
+        privatePhoto,
+        safewordOn,
+        safeword,
+        limites
+      };
+    }
+
+    window.CEL_PERFIL = Object.assign({}, window.CEL_PERFIL, {
+      INTERESSES_ARO: INTERESSES_COMPLETOS,
+      ADEPTOS_OPCOES: ADEPTOS_VALIDOS,
+      garantirCamposPrivadosNoForm: garantirChipsPrivados,
+      lerDadosPrivadosDoForm: lerDadosPrivadosForm
+    });
+
     function mostrar() {
-      window.CEL_PERFIL?.garantirCamposPrivadosNoForm?.();
+      garantirChipsPrivados();
+      sincronizarRestricaoIdade();
 
       const [id, texto, pode] = P[n];
       const g = grupo(id);
@@ -143,24 +227,29 @@
 
       g.classList.remove('quiz-oculto');
       g.closest('.form-section-box')?.classList.remove('quiz-oculto');
+      if (id === 'fPrivAdeptos' && $('fPrivAdeptoOutro')) {
+        $('fPrivAdeptoOutro').closest('.field-group')?.classList.remove('quiz-oculto');
+      }
 
       const frase = typeof texto === 'function' ? texto() : texto;
       clearInterval(timer);
 
-      let k = 0;
       barra.textContent = '> ';
-      const letras = [...frase];
+      const letras = [...String(frase || '')];
+      let k = 0;
 
       timer = setInterval(() => {
-        barra.textContent += letras[k++] || '';
-        if (k >= letras.length) clearInterval(timer);
+        if (k >= letras.length) {
+          clearInterval(timer);
+          timer = null;
+          return;
+        }
+        barra.textContent += letras[k++];
       }, 22);
 
       nav.querySelector('[data-q="nao"]').classList.toggle('hidden', !pode);
       nav.querySelector('[data-q="ok"]').textContent =
-        P.some((_, i) => i > n && vale(i))
-          ? 'PRÓXIMA'
-          : 'CRIAR PERFIL';
+        P.some((_, i) => i > n && vale(i)) ? 'PRÓXIMA' : 'CRIAR PERFIL';
     }
 
     function ir(passo) {
@@ -169,7 +258,17 @@
 
       if (i < 0) return;
       if (i >= P.length) {
-        $('submitAlterFormBtn')?.click();
+        if (submissaoEmAndamento || window.CEL?.state?.savingAlter) return;
+        submissaoEmAndamento = true;
+        const btnSubmit = $('submitAlterFormBtn');
+        if (btnSubmit) {
+          btnSubmit.disabled = true;
+          btnSubmit.click();
+        }
+        setTimeout(() => {
+          submissaoEmAndamento = false;
+          if (btnSubmit && !window.CEL?.state?.savingAlter) btnSubmit.disabled = false;
+        }, 1200);
         return;
       }
 
@@ -177,6 +276,25 @@
       window.som?.('aba');
       mostrar();
     }
+
+    // Delegação para chips da seção Privado/+18 sem recriar DOM a cada tecla
+    form.addEventListener('click', (e) => {
+      const chip = e.target.closest('#fPrivAdeptos .chip');
+      if (!chip) return;
+      e.preventDefault();
+      const ativa = chip.classList.toggle('active');
+      chip.setAttribute('aria-pressed', ativa ? 'true' : 'false');
+      window.som?.('aba');
+    });
+
+    form.addEventListener('change', (e) => {
+      if (e.target?.id === 'fPrivSafewordOn') {
+        $('fPrivSafeword')?.classList.toggle('hidden', e.target.value !== 'sim');
+      }
+      if (e.target?.id === 'fAge') {
+        sincronizarRestricaoIdade();
+      }
+    });
 
     nav.addEventListener('click', (e) => {
       const q = e.target.closest('[data-q]')?.dataset.q;
@@ -203,6 +321,7 @@
         if (raw === '' || !Number.isInteger(idade) || idade < 0) {
           return setAviso('Digite uma idade válida.');
         }
+        sincronizarRestricaoIdade();
       }
       if (id === 'fGender' && !$(id).value.trim()) {
         return setAviso('Escolha um gênero para continuar.');
@@ -213,15 +332,6 @@
         if (!tipo || (tipo === 'Outro' && !outro)) {
           return setAviso('Escolha ou preencha a sexualidade.');
         }
-      }
-
-      if (id === 'fAge' && menor()) {
-        form.querySelectorAll('#fInterestChips .chip').forEach((c) => {
-          c.classList.toggle(
-            'quiz-oculto',
-            !['Amizade', 'Família'].includes(c.dataset.val)
-          );
-        });
       }
 
       if (id === 'fInterestChips' && !$(id).querySelector('.chip.active')) {
@@ -245,13 +355,17 @@
       ativo = sim;
       barra.classList.toggle('hidden', !sim);
       nav.classList.toggle('hidden', !sim);
-      if (!sim) setAviso('');
+      if (!sim) {
+        setAviso('');
+        submissaoEmAndamento = false;
+      }
 
       $('formSubtabs').classList.toggle('quiz-oculto', sim);
       rodape?.classList.toggle('quiz-oculto', sim);
 
       if (!sim) {
         clearInterval(timer);
+        timer = null;
         form.querySelectorAll('.quiz-oculto').forEach((e) => {
           e.classList.remove('quiz-oculto');
         });
@@ -260,7 +374,7 @@
 
     $('openCreateAlterBtn')?.addEventListener('click', () => {
       setTimeout(() => {
-        window.CEL_PERFIL?.garantirCamposPrivadosNoForm?.();
+        garantirChipsPrivados();
         ligar(true);
         n = 0;
         mostrar();
