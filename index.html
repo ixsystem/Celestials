@@ -2,8 +2,8 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CELESTIALS </title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>CELESTIALS</title>
   <link rel="manifest" href="./manifest.json?v=3" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20192%20192%27%3E%3Crect%20width%3D%27192%27%20height%3D%27192%27%20fill%3D%27%230a0b08%27/%3E%3Cg%20transform%3D%27translate%2896%2096%29%20scale%28.66%29%20translate%28-96%20-96%29%27%20fill%3D%27none%27%20stroke%3D%27%23dce5b8%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2796%27%20cy%3D%2796%27%20r%3D%2774%27%20stroke-width%3D%278%27/%3E%3Cpath%20stroke-width%3D%277%27%20d%3D%27M96%20164L137%2040%2032%20114h128L55%2040z%27/%3E%3C/g%3E%3C/svg%3E" />
   <meta name="theme-color" content="#050805" />
@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="css/skin-aero.css" />
   <link rel="stylesheet" href="css/skin-darksynth.css" />
   <link rel="stylesheet" href="css/skin-bitwave.css" />
+  <link rel="stylesheet" href="css/skins.css" />
   <script src="js/skins.js"></script>
 </head>
 <body>
@@ -30,6 +31,17 @@
     </defs>
     <g id="aeroBubblesGroup"></g>
   </svg>
+  <div id="darksynth-bg-layer" aria-hidden="true">
+    <div class="ds-stars"></div>
+    <div class="ds-city"></div>
+    <div class="ds-grid"></div>
+  </div>
+  <div id="bitwave-bg-layer" aria-hidden="true">
+    <div class="bw-mode-grid"></div>
+    <div class="bw-mode-sky"></div>
+    <div class="bw-mode-static"></div>
+    <div class="bw-tv-flash"></div>
+  </div>
 
   <div id="loadingOverlay" class="loading-overlay hidden" role="status" aria-live="polite">
     <div class="loading-box crt-reveal">
@@ -64,11 +76,11 @@
         <form id="loginForm" class="login-form" novalidate>
           <div class="field-group">
             <label for="loginEmail" class="field-label">E-mail do sistema</label>
-            <input id="loginEmail" type="email" inputmode="email" autocapitalize="off" />
+            <input id="loginEmail" type="email" inputmode="email" autocapitalize="off" autocomplete="email" />
           </div>
           <div class="field-group">
             <label for="loginPinInput" class="field-label">Senha</label>
-            <input id="loginPinInput" type="password" placeholder="Digite a senha" required />
+            <input id="loginPinInput" type="password" placeholder="Digite a senha" autocomplete="current-password" required />
           </div>
           <label class="field-hint"><input type="checkbox" id="lembrar" /> Lembrar de mim neste aparelho</label>
           <div id="loginError" class="alert-error hidden"></div>
@@ -98,7 +110,11 @@
     </header>
 
     <main class="main-content">
-      <div class="aba-topo"><button type="button" id="btnAbaInfo" class="btn btn-sm" aria-label="O que é esta aba">ⓘ</button><h2 id="abaTitulo" class="section-title"></h2><span></span></div>
+      <div class="aba-topo">
+        <button type="button" id="btnAbaInfo" class="btn btn-sm" aria-label="O que é esta aba">ⓘ</button>
+        <h2 id="abaTitulo" class="section-title"></h2>
+        <span></span>
+      </div>
       <div id="abaAjuda" class="empty-box hidden"></div>
 
       <section id="tab-discover" class="tab-panel crt-reveal">
@@ -118,8 +134,18 @@
           <span class="status-tag">STATUS: SYNC</span>
         </div>
         <div class="pin-box">
-          <div class="field-label">SEU HUMOR AGORA</div><input id="meuHumor" type="text" maxlength="40" placeholder="Escreva como você está" />
-          <div class="field-label">RECADO</div><select id="meuRecado"><option value="">—</option><option>AFK</option><option>Troquei de front</option><option>Respondo depois</option><option>Ocupade</option><option>Indo dormir</option><option>Pode chamar</option></select>
+          <div class="field-label">SEU HUMOR AGORA</div>
+          <input id="meuHumor" type="text" maxlength="40" placeholder="Escreva como você está" />
+          <div class="field-label">RECADO</div>
+          <select id="meuRecado">
+            <option value="">—</option>
+            <option>AFK</option>
+            <option>Troquei de front</option>
+            <option>Respondo depois</option>
+            <option>Ocupade</option>
+            <option>Indo dormir</option>
+            <option>Pode chamar</option>
+          </select>
         </div>
         <div id="matchesList" style="display:flex; flex-direction:column; gap:10px;"></div>
       </section>
@@ -132,14 +158,15 @@
           <button id="openCreateAlterBtn" type="button" class="btn btn-primary btn-sm">+ NOVO PERFIL</button>
         </div>
         <div id="libraryList" style="display:flex; flex-direction:column; gap:10px;"></div>
+        <div id="libraryPagination" class="chip-row" style="justify-content:center; margin-top:6px;"></div>
       </section>
 
       <section id="tab-mural" class="tab-panel hidden">
-        <span class="status-tag" style="align-self:flex-end">VERSÃO 1.16</span>
+        <span class="status-tag" style="align-self:flex-end">VERSÃO 1.18</span>
         <div id="contadores" class="post" style="font-size:10px;padding:7px 9px;display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:4px 8px;"></div>
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px">
           <button type="button" class="btn btn-sm btn-primary" data-sec="posts">POSTS</button>
-          <button type="button" class="btn btn-sm" data-sec="jogo">QUIZ</button>
+          <button type="button" class="btn btn-sm" data-sec="blind">CEGAS</button>
           <button type="button" class="btn btn-sm" data-sec="arcade">JOGOS</button>
           <button type="button" class="btn btn-sm" data-sec="ranking">RANKING</button>
         </div>
@@ -148,12 +175,17 @@
             <textarea id="postText" maxlength="280" placeholder="No que você está pensando?" style="min-height:48px"></textarea>
             <div style="display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center">
               <input id="postFoto" type="url" placeholder="Link da foto (opcional)" />
-              <select id="postDur" style="width:auto;padding:7px"><option value="12">12h</option><option value="8">8h</option><option value="6">6h</option></select>
+              <select id="postDur" style="width:auto;padding:7px">
+                <option value="12">12h</option>
+                <option value="8">8h</option>
+                <option value="6">6h</option>
+              </select>
             </div>
             <button type="submit" class="btn btn-primary btn-sm">PUBLICAR</button>
           </form>
           <div id="feed" style="display:flex;flex-direction:column;gap:10px"></div>
         </div>
+        <div id="sec-blind" class="hidden" style="display:flex;flex-direction:column;gap:10px"></div>
         <div id="sec-quiz" class="hidden" style="display:flex;flex-direction:column;gap:10px"></div>
         <div id="sec-jogo" class="hidden" style="display:flex;flex-direction:column;gap:10px"></div>
         <div id="sec-arcade" class="hidden" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -162,7 +194,7 @@
       </section>
 
       <section id="tab-settings" class="tab-panel hidden">
-        <div class="section-head"><span class="status-tag">VERSÃO 1.16</span></div>
+        <div class="section-head"><span class="status-tag">VERSÃO 1.18</span></div>
         <div class="pin-box">
           <div class="field-label">ESTÉTICA (SÓ NESTE APARELHO)</div>
           <div id="skinList" class="theme-grid">
@@ -170,6 +202,18 @@
             <button type="button" class="btn btn-sm" data-skin="aero">FRUTIGER AERO</button>
             <button type="button" class="btn btn-sm" data-skin="darksynth">Darksynth</button>
             <button type="button" class="btn btn-sm" data-skin="bitwave">Bitwave</button>
+          </div>
+          <div id="skinPresetBox" class="hidden" style="display:flex;flex-direction:column;gap:6px">
+            <div class="field-label" id="skinPresetLabel">PALETA</div>
+            <div id="skinPresetList" class="theme-grid"></div>
+          </div>
+          <div id="bitwaveModeBox" class="hidden" style="display:flex;flex-direction:column;gap:6px">
+            <div class="field-label">CANAL TV BITWAVE</div>
+            <select id="bitwaveModeSel">
+              <option value="grid">Grade Vaporwave + Estrelas</option>
+              <option value="sky">Céu 8-bit Dithered</option>
+              <option value="static">Estática Analógica TV</option>
+            </select>
           </div>
           <div id="aeroPaletteBox" class="hidden" style="display:flex;flex-direction:column;gap:6px">
             <div class="field-label">PALETA AERO</div>
@@ -227,7 +271,7 @@
     </nav>
   </div>
 
-  <!-- Modais mantidos -->
+  <!-- Modais -->
   <div id="filterModal" class="modal-backdrop hidden">
     <div class="modal-panel crt-reveal">
       <div class="modal-header">
@@ -282,16 +326,12 @@
 
       <form id="alterForm" class="modal-body" novalidate>
         <input id="editAlterId" type="hidden" />
+        <input id="editAlterStatus" type="hidden" value="published" />
         <div id="alterFormError" class="alert-error hidden"></div>
 
         <div id="fpane-sobre" class="form-pane crt-reveal">
           <div class="form-section-box">
             <h4 class="form-section-title">FOTOS (MÁX. 2 // SOMENTE URL)</h4>
-            <div class="hidden" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-              <span class="field-hint">Comprimida p/ Firestore (sem Storage pago)</span>
-              <label for="fGalleryInput" class="btn btn-sm">+ GALERIA</label>
-              <input id="fGalleryInput" type="file" accept="image/*" multiple class="hidden" />
-            </div>
             <div id="formPhotosPreview" class="photos-grid hidden"></div>
             <div class="field-group"><label for="fPhotoUrl1" class="field-label">URL da foto 1 (opcional)</label><input id="fPhotoUrl1" type="url" placeholder="https://..." /><span class="field-hint" id="fPhotoUrl1Aviso"></span></div>
             <div class="field-group"><label for="fPhotoUrl2" class="field-label">URL da foto 2 (opcional)</label><input id="fPhotoUrl2" type="url" placeholder="https://..." /><span class="field-hint" id="fPhotoUrl2Aviso"></span></div>
@@ -437,8 +477,9 @@
       </form>
 
       <div class="modal-footer">
-        <button id="cancelAlterFormBtn" type="button" class="btn" style="flex:1;">CANCELAR</button>
-        <button id="submitAlterFormBtn" type="button" class="btn btn-primary" style="flex:1;">SALVAR PERFIL</button>
+        <button id="cancelAlterFormBtn" type="button" class="btn">CANCELAR</button>
+        <button id="saveDraftAlterBtn" type="button" class="btn">RASCUNHO</button>
+        <button id="submitAlterFormBtn" type="button" class="btn btn-primary">PUBLICAR</button>
       </div>
     </div>
   </div>
@@ -481,7 +522,7 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <!-- Firebase Compat SDK (Firestore no plano Spark gratuito) -->
+  <!-- Firebase Compat SDK -->
   <script src="js/audio.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -503,3 +544,1841 @@
   <script src="js/skin-aero.js"></script>
 </body>
 </html>
+```eof
+```css:css/base.css
+:root {
+  --bg-void: #050805;
+  --bg-panel: #09100a;
+  --bg-panel-alt: #0d160f;
+  --bg-input: #030603;
+  --green-bright: #b5d6b2;
+  --green-main: #93ba94;
+  --green-dim: #7ea381;
+  --green-sage: #566b59;
+  --green-border: #2c3b2f;
+  --rgb: 163, 173, 111;
+  --green-glow: rgba(var(--rgb), 0.25);
+  --text-main: #dde6dc;
+  --text-muted: #8b9d8d;
+  --text-ink: #000000;
+  --font-mono: 'Space Mono', 'Courier New', Courier, monospace;
+  --font-pixel: 'VT323', 'Courier New', Courier, monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-x: clip;
+  background: transparent;
+  color: var(--text-main);
+}
+
+.hidden { display: none !important; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Barra inferior fixa em TODAS as skins, sem depender de ancestrais */
+.bottom-nav {
+  position: fixed !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: 0 !important;
+  transform: translateX(-50%) !important;
+  width: 100% !important;
+  max-width: 480px !important;
+  z-index: 600 !important;
+  border-top: 2px solid var(--green-main);
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  background: var(--bg-panel);
+  will-change: transform;
+}
+
+.main-content {
+  flex: 1;
+  padding: 14px 12px calc(92px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+}
+
+.btn {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 9px 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--green-sage);
+  background: var(--bg-panel);
+  color: var(--green-main);
+}
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-primary { background: var(--green-main); color: var(--text-ink); border-color: var(--green-bright); }
+.btn-danger { background: var(--bg-panel); color: var(--green-dim); border-color: var(--green-sage); }
+.btn-sm { padding: 6px 9px; font-size: 10px; }
+
+.field-group { display: flex; flex-direction: column; gap: 5px; }
+.field-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--green-main); }
+.field-hint { font-size: 10px; color: var(--text-muted); }
+.req { color: var(--green-bright); }
+
+input[type="text"], input[type="password"], input[type="number"], input[type="url"], input[type="email"], input[type="date"], select, textarea {
+  width: 100%;
+  background: var(--bg-input);
+  border: 1px solid var(--green-sage);
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 9px 11px;
+  outline: none;
+}
+textarea { resize: vertical; min-height: 68px; }
+
+.chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border: 1px solid var(--green-sage);
+  background: var(--bg-input);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.chip.active { background: var(--green-main); color: var(--text-ink); border-color: var(--green-bright); }
+
+.status-tag { display: inline-block; font-size: 9px; font-weight: 700; padding: 2px 6px; border: 1px solid var(--green-sage); color: var(--green-main); text-transform: uppercase; }
+.alert-error { border: 1px solid var(--green-bright); background: var(--bg-panel-alt); color: var(--green-bright); padding: 8px 10px; font-size: 11px; }
+
+.login-screen, .modal-backdrop { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.login-screen { z-index: 200; }
+.modal-backdrop { z-index: 700; padding: 12px; background: rgba(2, 5, 2, 0.86); }
+.loading-overlay { position: fixed; inset: 0; z-index: 900; display: flex; align-items: center; justify-content: center; background: rgba(2, 5, 2, 0.78); }
+.loading-box { border: 2px solid var(--green-main); background: var(--bg-panel); padding: 20px 24px; text-align: center; }
+
+.login-window, .modal-panel { width: 100%; max-width: 440px; border: 2px solid var(--green-main); background: var(--bg-panel); display: flex; flex-direction: column; overflow: hidden; }
+.login-window { max-width: 380px; }
+.modal-panel { max-height: 90vh; }
+.modal-panel.chat-panel { height: 82vh; }
+
+.window-titlebar, .topbar-status { background: var(--green-main); color: var(--text-ink); padding: 6px 10px; display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 11px; }
+.window-controls { display: flex; gap: 4px; }
+.win-ctrl { width: 18px; height: 18px; border: 1px solid var(--text-ink); display: inline-flex; align-items: center; justify-content: center; font-size: 10px; }
+
+.login-body { padding: 22px 20px; display: flex; flex-direction: column; gap: 14px; }
+.login-header { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.login-title { margin: 0; font-family: var(--font-pixel); font-size: 42px; line-height: 1; color: var(--green-bright); text-align: center; }
+.login-subtitle { margin: 0; font-size: 10px; color: var(--text-muted); text-align: center; }
+.login-form { display: flex; flex-direction: column; gap: 12px; }
+
+.app-shell { width: 100%; max-width: 480px; min-height: 100vh; margin: 0 auto; display: flex; flex-direction: column; position: relative; }
+.topbar { position: sticky; top: 0; z-index: 40; border-bottom: 2px solid var(--green-main); }
+.topbar-controls { padding: 8px 10px; display: flex; align-items: center; gap: 6px; background: var(--bg-panel); }
+.front-picker { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; border: 1px solid var(--green-sage); padding: 2px 8px; font-size: 10px; font-weight: 700; }
+.front-picker select { border: 0; padding: 5px 2px; background: transparent; font-size: 11px; }
+.filter-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green-bright); display: inline-block; }
+
+.tab-panel { display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.aba-topo { display: grid; grid-template-columns: 38px 1fr 38px; align-items: center; text-align: center; margin-bottom: 8px; }
+.section-title { margin: 0; font-family: var(--font-pixel); font-size: 28px; line-height: 1; color: var(--green-bright); }
+.section-sub { margin: 0; font-size: 10px; color: var(--text-muted); }
+
+.nav-btn { font-size: 16px; padding: 8px 2px; position: relative; }
+.nav-btn.active { background: var(--green-main); color: var(--text-ink); }
+.nav-badge { background: var(--bg-void); color: var(--green-bright); padding: 0 5px; font-size: 9px; }
+
+.deck-card { border: 1px solid var(--green-main); background: var(--bg-panel); display: flex; flex-direction: column; overflow: hidden; }
+.deck-photo-area { position: relative; height: 290px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--green-sage); overflow: hidden; }
+.deck-footer { padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.deck-name { margin: 0; font-family: var(--font-pixel); font-size: 30px; line-height: 1; color: var(--green-bright); }
+.deck-sys { margin: 4px 0 0; font-size: 10px; color: var(--text-muted); }
+.deck-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+.item-card { border: 1px solid var(--green-sage); background: var(--bg-panel); padding: 11px; display: flex; align-items: center; gap: 10px; }
+.item-avatar { width: 46px; height: 46px; border: 1px solid var(--green-main); display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+.item-info { flex: 1; min-width: 0; }
+.item-name { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.item-meta { font-size: 10px; color: var(--green-main); }
+.item-last { font-size: 11px; color: var(--text-muted); }
+.item-actions { display: flex; flex-direction: column; gap: 5px; }
+
+.empty-box, .pin-box, .post, .info-block, .form-section-box { border: 1px solid var(--green-sage); background: var(--bg-panel); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.form-section-title { margin: 0; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: var(--green-bright); text-transform: uppercase; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.color-row { display: flex; align-items: center; gap: 8px; }
+.toggle-box { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; }
+.photos-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.subtabs-bar { display: flex; overflow-x: auto; gap: 4px; padding: 6px 10px; border-bottom: 1px solid var(--green-sage); background: var(--bg-panel-alt); }
+.subtab-btn { border: 1px solid var(--green-sage); background: var(--bg-input); color: var(--text-muted); font-family: var(--font-mono); font-size: 10px; font-weight: 700; padding: 6px 8px; cursor: pointer; white-space: nowrap; }
+.subtab-btn.active { background: var(--green-main); color: var(--text-ink); }
+
+.modal-header, .modal-footer, .chat-form { padding: 10px 12px; border-top: 1px solid var(--green-sage); display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.modal-header { border-top: 0; border-bottom: 1px solid var(--green-main); }
+.modal-title { margin: 0; font-family: var(--font-pixel); font-size: 24px; line-height: 1; color: var(--green-bright); }
+.modal-sub { margin: 2px 0 0; font-size: 10px; color: var(--text-muted); }
+.modal-body { padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.form-pane { display: flex; flex-direction: column; gap: 10px; }
+
+.chat-messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.chat-bubble { max-width: 82%; padding: 8px 11px; font-size: 12px; border: 1px solid var(--green-sage); white-space: pre-wrap; word-break: break-word; }
+.chat-bubble.me { align-self: flex-end; background: var(--green-main); color: var(--text-ink); }
+.chat-bubble.peer { align-self: flex-start; background: var(--bg-panel); color: var(--text-main); }
+.chat-time { font-size: 9px; margin-top: 3px; opacity: 0.72; text-align: right; }
+.visto { margin-left: 4px; }
+.nao-lida { width: 8px; height: 8px; border-radius: 50%; background: var(--green-bright); display: inline-block; }
+
+.theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.humor-bar { display: flex; justify-content: space-between; padding: 6px 12px; font-size: 10px; border-bottom: 1px solid var(--green-border); }
+.digitando { font-size: 10px; color: var(--green-bright); padding: 4px 12px; }
+
+/* Notificação piscante estilo MSN para Encontro às Cegas */
+@keyframes msnBlink {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 rgba(181, 214, 178, 0); }
+  50% { opacity: 0.35; box-shadow: 0 0 14px var(--green-bright); }
+}
+.msn-blink {
+  animation: msnBlink 0.9s infinite;
+  border-color: var(--green-bright) !important;
+}
+
+.tab8 { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; margin-top: 6px; }
+.tab8 button { aspect-ratio: 1; min-width: 0; padding: 0; font-size: 15px; border: 1px solid var(--green-sage); background: var(--bg-panel); color: var(--text-main); cursor: pointer; }
+.tab8 button.aberta { opacity: 0.65; }
+.tab8 button.sel { outline: 2px solid var(--green-bright); }
+
+.toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 990; border: 1px solid var(--green-bright); background: var(--bg-panel); color: var(--green-bright); padding: 7px 14px; font-size: 11px; font-weight: 700; max-width: 92vw; text-align: center; }
+#crt-bg-canvas { position: fixed; inset: 0; z-index: -2; pointer-events: none; width: 100%; height: 100%; }
+```eof
+```css:css/skin-aero.css
+/* Frutiger Aero — sem transform/backdrop-filter em ancestrais que quebrem .bottom-nav */
+:root[data-skin="aero"] {
+  --aero-sky: #74e4ff;
+  --aero-deep: #0b5fa5;
+  --aero-lime: #7be03e;
+  --aero-grass: #2f8f29;
+  --aero-bg: linear-gradient(180deg, #b8f2ff 0%, #58cbff 42%, #b9f5a8 76%, #2f8f29 100%);
+  --bg-void: #58cbff;
+  --bg-panel: rgba(255, 255, 255, 0.72);
+  --bg-panel-alt: rgba(255, 255, 255, 0.88);
+  --bg-input: rgba(255, 255, 255, 0.86);
+  --green-bright: var(--aero-deep);
+  --green-main: #1882d6;
+  --green-dim: var(--aero-grass);
+  --green-sage: #5da9dc;
+  --green-border: rgba(255, 255, 255, 0.9);
+  --rgb: 24, 130, 214;
+  --green-glow: rgba(255, 255, 255, 0.6);
+  --text-main: #0c273d;
+  --text-muted: #2e5977;
+  --text-ink: #ffffff;
+}
+
+#aero-bg-layer {
+  display: none;
+  position: fixed;
+  inset: -24px;
+  z-index: -2;
+  pointer-events: none;
+  background: var(--aero-bg);
+  transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
+}
+
+#aero-bubbles-svg {
+  display: none;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+:root[data-skin="aero"] #aero-bg-layer { display: block; }
+:root[data-skin="aero"][data-aero-bubbles="on"] #aero-bubbles-svg { display: block; }
+:root[data-skin="aero"] #crt-bg-canvas,
+:root[data-skin="aero"] #darksynth-bg-layer,
+:root[data-skin="aero"] #bitwave-bg-layer { display: none !important; }
+
+:root[data-skin="aero"] .app-shell,
+:root[data-skin="aero"] .main-content,
+:root[data-skin="aero"] .topbar {
+  transform: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+}
+
+:root[data-skin="aero"] .bottom-nav {
+  background: rgba(255, 255, 255, 0.86) !important;
+  border-top: 2px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 -6px 22px rgba(11, 95, 165, 0.22);
+}
+
+:root[data-skin="aero"] .login-window,
+:root[data-skin="aero"] .modal-panel,
+:root[data-skin="aero"] .deck-card,
+:root[data-skin="aero"] .item-card,
+:root[data-skin="aero"] .post,
+:root[data-skin="aero"] .pin-box,
+:root[data-skin="aero"] .empty-box,
+:root[data-skin="aero"] .info-block,
+:root[data-skin="aero"] .form-section-box {
+  border-radius: 14px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(15, 76, 129, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+:root[data-skin="aero"] .window-titlebar,
+:root[data-skin="aero"] .topbar-status {
+  background: linear-gradient(180deg, #74cbff 0%, #1b7fd0 100%);
+  color: #ffffff;
+}
+
+:root[data-skin="aero"] .btn,
+:root[data-skin="aero"] .chip,
+:root[data-skin="aero"] .nav-btn {
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(214, 240, 255, 0.82) 100%);
+  color: var(--aero-deep);
+}
+
+:root[data-skin="aero"] .btn-primary,
+:root[data-skin="aero"] .chip.active,
+:root[data-skin="aero"] .nav-btn.active {
+  background: linear-gradient(180deg, #56c7ff 0%, #1474c4 100%);
+  color: #ffffff;
+  border-color: #ffffff;
+}
+
+:root[data-skin="aero"] .modal-backdrop {
+  background: rgba(14, 54, 88, 0.48);
+  backdrop-filter: blur(4px);
+}
+```eof
+```javascript:js/cloud.js
+/**
+ * CELESTIALS — Módulo de Nuvem (Firebase Auth + Firestore)
+ * Inclui lock anti-duplicação por operação, rascunho/publicação,
+ * dados privados pós-match, desfazer match com retorno ao Discover
+ * e sincronização de intenções / encontro às cegas.
+ */
+(function () {
+  'use strict';
+
+  const db = () => firebase.firestore();
+  const auth = () => firebase.auth();
+  const chatKey = (a, b) => [a, b].sort().join('__');
+
+  const inflight = new Set();
+
+  async function withLock(key, fn) {
+    if (inflight.has(key)) {
+      throw new Error('Operação já em andamento. Aguarde...');
+    }
+    inflight.add(key);
+    try {
+      return await fn();
+    } finally {
+      inflight.delete(key);
+    }
+  }
+
+  window.CEL_CLOUD = {
+    async login(email, password, remember) {
+      const mode = remember
+        ? firebase.auth.Auth.Persistence.LOCAL
+        : firebase.auth.Auth.Persistence.SESSION;
+      await auth().setPersistence(mode);
+      if (remember) {
+        try { localStorage.setItem('celestials_last_email', email); } catch (_) {}
+      } else {
+        try { localStorage.removeItem('celestials_last_email'); } catch (_) {}
+      }
+      return auth().signInWithEmailAndPassword(email, password);
+    },
+
+    getSavedEmail() {
+      try { return localStorage.getItem('celestials_last_email') || ''; } catch (_) { return ''; }
+    },
+
+    logout() {
+      return auth().signOut();
+    },
+
+    async saveAlter(alterData, privateData) {
+      const uid = auth().currentUser?.uid;
+      if (!uid) throw new Error('Usuário não autenticado.');
+
+      const id = alterData.id || db().collection('alters').doc().id;
+      const lockKey = `saveAlter:${id}`;
+
+      return withLock(lockKey, async () => {
+        const payload = {
+          ...alterData,
+          id,
+          ownerUid: alterData.ownerUid || uid,
+          status: alterData.status === 'draft' ? 'draft' : 'published',
+          updatedAt: Date.now()
+        };
+
+        await db().collection('alters').doc(id).set(payload, { merge: true });
+
+        if (privateData && typeof privateData === 'object') {
+          await db()
+            .collection('alters')
+            .doc(id)
+            .collection('private')
+            .doc('data')
+            .set({ ...privateData, updatedAt: Date.now() }, { merge: true });
+        }
+
+        return id;
+      });
+    },
+
+    async getPrivateData(alterId) {
+      if (!alterId) return null;
+      try {
+        const snap = await db()
+          .collection('alters')
+          .doc(alterId)
+          .collection('private')
+          .doc('data')
+          .get();
+        return snap.exists ? snap.data() : null;
+      } catch (err) {
+        console.warn('getPrivateData:', err);
+        return null;
+      }
+    },
+
+    async setSwipe(fromId, toId, action) {
+      if (!fromId || !toId) return;
+      const lockKey = `swipe:${fromId}:${toId}`;
+      return withLock(lockKey, async () => {
+        await db()
+          .collection('swipes')
+          .doc(fromId)
+          .set({ [toId]: action }, { merge: true });
+      });
+    },
+
+    async undoMatch(alterA, alterB) {
+      if (!alterA || !alterB) return;
+      const lockKey = `undo:${chatKey(alterA, alterB)}`;
+      return withLock(lockKey, async () => {
+        const F = firebase.firestore.FieldValue;
+        const batch = db().batch();
+
+        batch.set(db().collection('swipes').doc(alterA), { [alterB]: F.delete() }, { merge: true });
+        batch.set(db().collection('swipes').doc(alterB), { [alterA]: F.delete() }, { merge: true });
+
+        const k = chatKey(alterA, alterB);
+        batch.delete(db().collection('chats').doc(k));
+
+        await batch.commit();
+      });
+    },
+
+    async saveIntent(chatId, alterId, intents) {
+      const uid = auth().currentUser?.uid;
+      if (!uid) throw new Error('Faça login para salvar intenções.');
+      if (!chatId || !alterId) throw new Error('Chat ou alter inválido.');
+      const lockKey = `intent:${chatId}:${alterId}`;
+      return withLock(lockKey, async () => {
+        await db()
+          .collection('chats')
+          .doc(chatId)
+          .collection('intents')
+          .doc(alterId)
+          .set({ alterId, uid, intents, updatedAt: Date.now() }, { merge: true });
+      });
+    },
+
+    shuffleWithSeed(list, seedStr) {
+      const arr = list.slice();
+      let h = 2166136261;
+      for (let i = 0; i < seedStr.length; i++) {
+        h ^= seedStr.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      const rand = () => {
+        h += 0x6d2b79f5;
+        let t = Math.imul(h ^ (h >>> 15), 1 | h);
+        t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+  };
+})();
+```eof
+```javascript:js/contadores.js
+/**
+ * CELESTIALS — Contadores por perfil/alter ativo (recalcula ao trocar de frente)
+ * Exibe: posts ativos, partidas, likes dados, super likes restantes (limite 5/perfil),
+ * matches e comentários.
+ */
+(function () {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const eu = () => (firebase.apps.length ? firebase.auth().currentUser?.uid : null);
+  const db = () => firebase.firestore();
+  const D = () => window.CEL?.data;
+  const S = () => window.CEL?.state;
+
+  const SUPER_LIMIT = 5;
+  let unsubPosts = null;
+  let postsCache = [];
+  let partidasCount = 0;
+
+  function calcularMetricas(frontId) {
+    const data = D();
+    if (!data || !frontId) {
+      return { postsAtivos: 0, partidas: partidasCount, likesDados: 0, superRestantes: SUPER_LIMIT, matches: 0, comentarios: 0 };
+    }
+
+    const agora = Date.now();
+    const postsAtivos = postsCache.filter(
+      (p) => p.alter === frontId && (p.ts || 0) + (p.dur || 12) * 3600000 > agora
+    ).length;
+
+    let comentarios = 0;
+    postsCache.forEach((p) => {
+      if (Array.isArray(p.commentsThread)) {
+        comentarios += p.commentsThread.filter((c) => c && c.alterId === frontId).length;
+      }
+      if (p.comments && Array.isArray(p.comments[frontId])) {
+        comentarios += p.comments[frontId].length;
+      }
+    });
+
+    const swFront = data.swipes?.[frontId] || {};
+    let likesDados = 0;
+    let superUsados = 0;
+    Object.values(swFront).forEach((v) => {
+      if (v === 'like') likesDados++;
+      if (v === 'super') superUsados++;
+    });
+
+    const me = data.alters.find((a) => a.id === frontId);
+    const matches = me
+      ? data.alters.filter(
+          (a) =>
+            a.id !== frontId &&
+            a.status !== 'draft' &&
+            swFront[a.id] === 'like' &&
+            data.swipes?.[a.id]?.[frontId] === 'like' &&
+            window.ehMenor?.(a) === window.ehMenor?.(me)
+        ).length
+      : 0;
+
+    return {
+      postsAtivos,
+      partidas: partidasCount,
+      likesDados,
+      superRestantes: Math.max(0, SUPER_LIMIT - superUsados),
+      matches,
+      comentarios
+    };
+  }
+
+  function renderContadores() {
+    const box = $('contadores');
+    const frontId = S()?.frontingId;
+    if (!box || !frontId) return;
+
+    const m = calcularMetricas(frontId);
+    box.innerHTML =
+      `<div>POSTS: <b>${m.postsAtivos}</b></div>` +
+      `<div>MATCHES: <b>${m.matches}</b></div>` +
+      `<div>LIKES: <b>${m.likesDados}</b></div>` +
+      `<div>SUPER: <b>${m.superRestantes}/${SUPER_LIMIT}</b></div>` +
+      `<div>PARTIDAS: <b>${m.partidas}</b></div>` +
+      `<div>COMENTÁRIOS: <b>${m.comentarios}</b></div>`;
+  }
+
+  function iniciarListeners() {
+    if (!eu()) return;
+    if (!unsubPosts) {
+      unsubPosts = db()
+        .collection('posts')
+        .limit(120)
+        .onSnapshot(
+          (snap) => {
+            postsCache = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            renderContadores();
+          },
+          () => {
+            unsubPosts = null;
+          }
+        );
+    }
+
+    const frontId = S()?.frontingId;
+    if (frontId) {
+      db()
+        .doc(`placar/${frontId}`)
+        .get()
+        .then((d) => {
+          const v = d.data()?.vitorias || {};
+          partidasCount = Object.values(v).reduce((s, n) => s + Number(n || 0), 0);
+          renderContadores();
+        })
+        .catch(() => {});
+    }
+  }
+
+  window.CEL_CONTADORES = { refresh: renderContadores, start: iniciarListeners };
+
+  $('frontingSelect')?.addEventListener('change', iniciarListeners);
+
+  setInterval(() => {
+    if (!eu()) return;
+    if (!unsubPosts) iniciarListeners();
+    renderContadores();
+  }, 2500);
+})();
+```eof
+```javascript:js/rankings.js
+/**
+ * CELESTIALS — Ranking com destaque anônimo por emoji e peso de Super Like
+ * Fórmula: popularidade = likes + (superLikes * 3)
+ * Nunca expõe nome real quando anônimo.
+ */
+(function () {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+  const eu = () => (firebase.apps.length ? firebase.auth().currentUser?.uid : null);
+  const db = () => firebase.firestore();
+
+  const EMOJIS_ANON = ['🌙', '✦', '🗝️', '🕯️', '🪽', '🪐', '🔮', '🌊'];
+  const emojiParaId = (id) => {
+    let h = 0;
+    const s = String(id || '');
+    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return EMOJIS_ANON[h % EMOJIS_ANON.length];
+  };
+
+  let unsubSwipes = null;
+  let swipesDocs = [];
+
+  function garantirContainer() {
+    let box = $('rankingBox');
+    if (box) return box;
+    const sec = $('sec-ranking') || $('sec-quiz');
+    if (!sec) return null;
+    box = document.createElement('div');
+    box.id = 'rankingBox';
+    box.className = 'pin-box';
+    sec.appendChild(box);
+    return box;
+  }
+
+  function calcularRanking() {
+    const mapa = {};
+    swipesDocs.forEach((doc) => {
+      const dados = doc.data() || {};
+      Object.entries(dados).forEach(([targetId, acao]) => {
+        if (!mapa[targetId]) mapa[targetId] = { id: targetId, likes: 0, superLikes: 0 };
+        if (acao === 'like') mapa[targetId].likes += 1;
+        if (acao === 'super') mapa[targetId].superLikes += 1;
+      });
+    });
+
+    return Object.values(mapa)
+      .map((item) => ({
+        ...item,
+        score: item.likes + item.superLikes * 3
+      }))
+      .filter((item) => item.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 7);
+  }
+
+  function desenhar() {
+    const box = garantirContainer();
+    if (!box) return;
+    const lista = calcularRanking();
+
+    if (!lista.length) {
+      box.innerHTML = '<div class="field-hint">Sem dados de popularidade ainda.</div>';
+      return;
+    }
+
+    box.innerHTML = `
+      <div class="field-label">✦ DESTAQUE ANÔNIMO (1 SUPER = 3 LIKES)</div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        ${lista
+          .map(
+            (item, idx) => `
+              <div class="item-meta" style="display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border:1px solid var(--green-sage);">
+                <span><b>#${idx + 1}</b> <span style="font-size:16px">${emojiParaId(item.id)}</span> ANÔNIMO</span>
+                <span><b>${item.score} pts</b> (${item.likes}♥ + ${item.superLikes}★×3)</span>
+              </div>
+            `
+          )
+          .join('')}
+      </div>
+    `;
+  }
+
+  function iniciar() {
+    if (!eu() || unsubSwipes) return;
+    unsubSwipes = db()
+      .collection('swipes')
+      .limit(120)
+      .onSnapshot(
+        (snap) => {
+          swipesDocs = snap.docs;
+          desenhar();
+        },
+        () => {
+          unsubSwipes = null;
+        }
+      );
+  }
+
+  window.CEL_RANKINGS = { start: iniciar, refresh: desenhar };
+
+  setInterval(() => {
+    if (!eu()) return;
+    if (!unsubSwipes) iniciar();
+    desenhar();
+  }, 3000);
+})();
+```eof
+
+I will now generate the second batch of files: `js/mural.js` (with thread comments, UTF-8 safety, and the **Encontro às Cegas** tab with MSN-style blink), `js/chat.js` (persistent intentions + Firestore permission handling + live status/mood/note), and `js/perfil-quiz.js` (selectable Dark Kinks/+18 chips, draft/publish without keyboard freeze, and clean removal of Quick Quiz).
+
+```javascript:js/mural.js
+/**
+ * CELESTIALS — Pombal (Posts anônimos) + Aba "Encontro às Cegas"
+ * - Comentários em thread cronológica com autor/frente normalizados e erro claro.
+ * - UTF-8 consistente (sem re-encode).
+ * - Encontro às Cegas: sorteio de 2 perfis de 2 usuários distintos (X, Leciel, Corvídeos),
+ *   janela de 2h, apenas emojis, notificação piscante estilo MSN.
+ */
+(function () {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+  const fim = (p) => p.ts + (p.dur || 12) * 3600000;
+  const DUAS_HORAS_MS = 2 * 3600 * 1000;
+
+  let parar = null;
+  let posts = [];
+  let marca = '';
+  const replyState = {};
+  let unsubBlind = null;
+  let blindRoom = null;
+  let lastBlindMsgTs = 0;
+
+  const eu = () => (firebase.apps.length ? firebase.auth().currentUser?.uid : null);
+  const col = () => firebase.firestore().collection('posts');
+  const alter = (id) => window.CEL?.data.alters.find((a) => a.id === id) || null;
+  const matches = (id) => {
+    const sw = window.CEL?.data.swipes || {};
+    const me = alter(id);
+    if (!me) return [];
+    return window.CEL.data.alters.filter(
+      (a) =>
+        a.id !== id &&
+        a.status !== 'draft' &&
+        sw[id]?.[a.id] === 'like' &&
+        sw[a.id]?.[id] === 'like' &&
+        window.ehMenor?.(a) === window.ehMenor?.(me)
+    );
+  };
+
+  const EMOJIS = [
+    ...'🌙⭐🔥🌊🌵🌹🍒🍓🍋🍉🍇🍑🥝🍕🍩🍪🧁🍫🍬🍜🍣🥐☕🧋🔮🗝🕯💎🎲🎭🎧🎸🎹📷📚🧸🎈🎀👑💍🪐☄🌈❄⚡🌋🗻🌅🌌🏰⛺🚀⚓🧭⌛💌🪞🧪'
+  ];
+  let emojis = {};
+  let pararEmojis = null;
+  let sorteando = false;
+  const rosto = (id) => (EMOJIS.includes(emojis[id]) ? emojis[id] : '❔');
+
+  function cuidarEmojis() {
+    if (!eu()) return;
+    const ref = firebase.firestore().doc('mural/emojis');
+    if (!pararEmojis) {
+      pararEmojis = ref.onSnapshot(
+        (d) => {
+          emojis = d.data()?.de || {};
+          marca = '';
+        },
+        () => {
+          pararEmojis = null;
+        }
+      );
+    }
+    const { data, state } = window.CEL || {};
+    if (!data || !state) return;
+    if (sorteando || !data.alters.some((a) => a.system === state.loggedSystem && !EMOJIS.includes(emojis[a.id]))) {
+      return;
+    }
+    sorteando = true;
+    firebase
+      .firestore()
+      .runTransaction(async (t) => {
+        const atual = (await t.get(ref)).data()?.de || {};
+        const de = {};
+        data.alters.forEach((a) => {
+          if (EMOJIS.includes(atual[a.id])) de[a.id] = atual[a.id];
+        });
+        data.alters
+          .filter((a) => a.system === state.loggedSystem && !de[a.id])
+          .forEach((a) => {
+            const livres = EMOJIS.filter((e) => !Object.values(de).includes(e));
+            if (livres.length) de[a.id] = livres[(Math.random() * livres.length) | 0];
+          });
+        t.set(ref, { de });
+      })
+      .catch((e) => console.warn(e))
+      .finally(() => {
+        setTimeout(() => {
+          sorteando = false;
+        }, 3000);
+      });
+  }
+
+  function obterThread(p, idsPermitidos) {
+    const lista = [];
+    if (Array.isArray(p.commentsThread)) {
+      p.commentsThread.forEach((c) => {
+        if (c && idsPermitidos.includes(c.alterId) && alter(c.alterId)) lista.push(c);
+      });
+    }
+    Object.entries(p.comments || {}).forEach(([id, val]) => {
+      if (!idsPermitidos.includes(id) || !alter(id)) return;
+      [].concat(val || []).forEach((txt, idx) => {
+        if (!txt) return;
+        lista.push({ id: `legacy_${id}_${idx}`, alterId: id, text: String(txt), replyTo: null, ts: p.ts + idx + 1, legacy: true });
+      });
+    });
+    return lista.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+  }
+
+  function desenhar() {
+    const feed = $('feed');
+    if (!feed) return;
+    const meu = window.CEL?.state?.frontingId;
+    const eumesmo = alter(meu);
+    if (!eumesmo) return;
+
+    const ids = window.CEL.data.alters
+      .filter((a) => window.ehMenor?.(a) === window.ehMenor?.(eumesmo))
+      .map((a) => a.id);
+
+    const lista = posts
+      .filter((p) => fim(p) > Date.now() && ids.includes(p.alter) && alter(p.alter))
+      .sort((a, b) => b.ts - a.ts);
+
+    const rascunho = {};
+    const foco = document.activeElement?.closest('.post')?.dataset.id;
+    feed.querySelectorAll('.post input').forEach((i) => {
+      rascunho[i.closest('.post').dataset.id] = i.value;
+    });
+
+    feed.innerHTML =
+      lista
+        .map((p) => {
+          const likes = Array.isArray(p.likes) ? p.likes : [];
+          const thread = obterThread(p, ids);
+          const rep = replyState[p.id];
+
+          const threadHtml = thread
+            .map((c) => {
+              const em = rosto(c.alterId);
+              const targetEm = c.replyTo ? rosto(c.replyTo) : null;
+              const prefix = targetEm ? `↳ <b>${em}</b> → <b>${targetEm}</b>` : `↳ <b>${em}</b>`;
+              const canDel = c.alterId === meu;
+              return `
+                <div class="item-last" style="white-space:normal;display:flex;align-items:flex-start;justify-content:space-between;gap:6px;padding:4px 6px;border-left:2px solid var(--green-sage);background:rgba(0,0,0,0.12);">
+                  <div style="flex:1;min-width:0;word-break:break-word;">${prefix} ${esc(c.text)}</div>
+                  <div style="display:flex;gap:4px;flex-shrink:0;">
+                    <button type="button" class="btn btn-sm" data-acao="responder" data-alvo="${esc(c.alterId)}" title="Responder">↳</button>
+                    ${canDel ? `<button type="button" class="btn btn-sm" data-acao="descomentar" data-cid="${esc(c.id)}" data-legacy="${c.legacy ? '1' : '0'}">X</button>` : ''}
+                  </div>
+                </div>`;
+            })
+            .join('');
+
+          const repBadge = rep
+            ? `<div class="field-hint" style="display:flex;align-items:center;gap:6px;">Respondendo a <b>${rosto(rep.replyToAlterId)}</b> <button type="button" class="btn btn-sm" data-acao="cancelar-resp">X</button></div>`
+            : '';
+
+          return `
+            <article class="post" data-id="${esc(p.id)}" data-fim="${fim(p)}">
+              <div class="item-meta">
+                <span style="font-size:22px">${rosto(p.alter)}</span>
+                ${p.alter === meu ? '(você) ' : ''}• ${new Date(p.ts).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}
+              </div>
+              ${p.text ? `<p>${esc(p.text)}</p>` : ''}
+              ${p.img ? `<img referrerpolicy="no-referrer" loading="lazy" src="${esc(p.img)}" alt="Foto do post" style="width:100%;max-height:360px;object-fit:contain" />` : ''}
+              <div class="field-hint">some em ${Math.max(0, Math.floor((fim(p) - Date.now()) / 3600000))}h ${Math.max(0, Math.floor((fim(p) - Date.now()) / 60000) % 60)}min</div>
+              <div style="display:flex;gap:8px">
+                <button type="button" class="btn btn-sm ${likes.includes(meu) ? 'btn-primary' : ''}" data-acao="like">&#9829; ${likes.length}</button>
+                ${p.ownerUid === eu() ? '<button type="button" class="btn btn-danger btn-sm" data-acao="apagar">APAGAR</button>' : ''}
+              </div>
+              <div style="display:flex;flex-direction:column;gap:5px;">${threadHtml}</div>
+              ${repBadge}
+              <div style="display:flex;gap:6px">
+                <input type="text" maxlength="200" placeholder="${rep ? 'Responder...' : 'Comentar'}" />
+                <button type="button" class="btn btn-sm" data-acao="comentar">↳</button>
+              </div>
+            </article>`;
+        })
+        .join('') || '<div class="empty-box">Nada por aqui ainda.</div>';
+
+    feed.querySelectorAll('.post').forEach((el) => {
+      const i = el.querySelector('input');
+      if (!i) return;
+      i.value = rascunho[el.dataset.id] || '';
+      if (el.dataset.id === foco) i.focus();
+    });
+  }
+
+  $('feed')?.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-acao]');
+    if (!b) return;
+    const card = b.closest('.post');
+    const p = posts.find((x) => x.id === card?.dataset.id);
+    const meu = window.CEL?.state?.frontingId || $('frontingSelect')?.value;
+    if (!p || !meu || !eu()) return;
+
+    const acao = b.dataset.acao;
+    if (acao === 'responder') {
+      replyState[p.id] = { replyToAlterId: b.dataset.alvo };
+      marca = '';
+      card.querySelector('input')?.focus();
+      return;
+    }
+    if (acao === 'cancelar-resp') {
+      delete replyState[p.id];
+      marca = '';
+      return;
+    }
+    if (acao === 'comentar') {
+      const input = card.querySelector('input');
+      const texto = input?.value.trim();
+      if (!texto) return;
+      const rep = replyState[p.id] || null;
+      const novoComentario = {
+        id: `c_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        alterId: meu,
+        ownerUid: eu(),
+        text: texto,
+        replyTo: rep?.replyToAlterId || null,
+        ts: Date.now()
+      };
+      delete replyState[p.id];
+      input.value = '';
+      b.disabled = true;
+      col()
+        .doc(p.id)
+        .update({
+          autor: meu,
+          commentsThread: firebase.firestore.FieldValue.arrayUnion(novoComentario)
+        })
+        .catch((err) => {
+          console.warn('comentar:', err);
+          alert(`Não foi possível comentar (${err?.code || 'erro de permissão'}).`);
+          input.value = texto;
+        })
+        .finally(() => {
+          b.disabled = false;
+        });
+      return;
+    }
+    if (acao === 'descomentar') {
+      if (b.dataset.legacy === '1') {
+        col().doc(p.id).update({ autor: meu, ['comments.' + meu]: firebase.firestore.FieldValue.delete() }).catch((err) => console.warn(err));
+      } else {
+        const atualizado = (p.commentsThread || []).filter((c) => c.id !== b.dataset.cid);
+        col().doc(p.id).update({ autor: meu, commentsThread: atualizado }).catch((err) => console.warn(err));
+      }
+      return;
+    }
+    if (acao === 'apagar') {
+      if (confirm('Apagar este post?')) col().doc(p.id).delete();
+      return;
+    }
+    if (acao === 'like') {
+      const F = firebase.firestore.FieldValue;
+      const likes = Array.isArray(p.likes) ? p.likes : [];
+      col().doc(p.id).update({ likes: likes.includes(meu) ? F.arrayRemove(meu) : F.arrayUnion(meu) });
+    }
+  });
+
+  $('postForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = $('postText').value.trim();
+    const meu = window.CEL?.state?.frontingId || $('frontingSelect')?.value;
+    const img = $('postFoto').value.trim();
+    const dur = +$('postDur').value;
+    if ((!text && !img) || !meu || !eu()) return;
+    if (img && !/^https?:\/\//i.test(img)) {
+      alert('O link da foto precisa começar com http.');
+      return;
+    }
+    const ts = Date.now();
+    col()
+      .doc(1e13 - ts + '_' + meu)
+      .set({ alter: meu, ownerUid: eu(), text, ts, dur, img, likes: [], commentsThread: [] })
+      .catch((err) => {
+        console.warn(err);
+        alert('Não foi possível publicar.');
+        $('postText').value = text;
+      });
+    $('postText').value = '';
+    $('postFoto').value = '';
+  });
+
+  // ===== ENCONTRO ÀS CEGAS (2 perfis de 2 usuários distintos: X, Leciel, Corvídeos) =====
+  function sortearParCegas() {
+    const alters = (window.CEL?.data?.alters || []).filter((a) => a.status !== 'draft');
+    const porDono = {};
+    alters.forEach((a) => {
+      const key = String(a.ownerUid || a.system || '').toLowerCase();
+      if (!key) return;
+      if (!porDono[key]) porDono[key] = [];
+      porDono[key].push(a);
+    });
+    const donos = Object.keys(porDono);
+    if (donos.length < 2) return null;
+    const shuffledDonos = donos.sort(() => Math.random() - 0.5);
+    const a = porDono[shuffledDonos[0]][Math.floor(Math.random() * porDono[shuffledDonos[0]].length)];
+    const b = porDono[shuffledDonos[1]][Math.floor(Math.random() * porDono[shuffledDonos[1]].length)];
+    if (!a || !b || a.id === b.id) return null;
+    return [a, b];
+  }
+
+  function renderBlind() {
+    const sec = $('sec-blind');
+    if (!sec) return;
+
+    const agora = Date.now();
+    const ativa = blindRoom && (blindRoom.expiresAt || 0) > agora;
+    const msgs = Array.isArray(blindRoom?.messages) ? blindRoom.messages : [];
+    const restanteMin = ativa ? Math.max(1, Math.ceil((blindRoom.expiresAt - agora) / 60000)) : 0;
+
+    const headerA = ativa ? rosto(blindRoom.pair?.[0]) : '❔';
+    const headerB = ativa ? rosto(blindRoom.pair?.[1]) : '❔';
+
+    sec.innerHTML = `
+      <div class="pin-box ${ativa ? 'msn-blink' : ''}" id="blindBanner">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span class="field-label">🕵️ ENCONTRO ÀS CEGAS (2H)</span>
+          <button type="button" class="btn btn-primary btn-sm" id="btnSortearCegas">SORTEAR PAR</button>
+        </div>
+        <div class="item-meta">
+          ${ativa ? `Par anônimo: <span style="font-size:18px">${headerA}</span> × <span style="font-size:18px">${headerB}</span> • Resta ~${restanteMin} min` : 'Nenhum encontro ativo no momento. Sorteie 2 perfis de usuários distintos.'}
+        </div>
+      </div>
+      ${
+        ativa
+          ? `
+            <div class="pin-box" style="max-height:260px;overflow-y:auto;" id="blindMsgs">
+              ${
+                msgs
+                  .map(
+                    (m) => `
+                      <div class="chat-bubble ${m.senderId === window.CEL?.state?.frontingId ? 'me' : 'peer'}">
+                        <b>${rosto(m.senderId)}</b>: ${esc(m.text)}
+                      </div>
+                    `
+                  )
+                  .join('') || '<div class="field-hint">Sem mensagens ainda. Digam oi!</div>'
+              }
+            </div>
+            <form id="blindForm" style="display:flex;gap:6px;">
+              <input type="text" id="blindInput" maxlength="240" placeholder="Mensagem anônima..." />
+              <button type="submit" class="btn btn-primary btn-sm">ENVIAR</button>
+            </form>
+          `
+          : ''
+      }
+    `;
+
+    $('btnSortearCegas')?.addEventListener('click', async () => {
+      if (!eu()) return;
+      const par = sortearParCegas();
+      if (!par) {
+        alert('É necessário ter pelo menos 2 perfis de usuários distintos publicados.');
+        return;
+      }
+      const agoraTs = Date.now();
+      const docData = {
+        pair: [par[0].id, par[1].id],
+        owners: [par[0].ownerUid, par[1].ownerUid].filter(Boolean),
+        createdAt: agoraTs,
+        expiresAt: agoraTs + DUAS_HORAS_MS,
+        messages: []
+      };
+      await firebase.firestore().doc('blind_dates/current').set(docData).catch((e) => alert('Erro ao sortear: ' + e.message));
+    });
+
+    $('blindForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const inp = $('blindInput');
+      const txt = inp?.value.trim();
+      const meu = window.CEL?.state?.frontingId;
+      if (!txt || !meu || !eu() || !ativa) return;
+      inp.value = '';
+      const novaMsg = { senderId: meu, text: txt, ts: Date.now() };
+      await firebase
+        .firestore()
+        .doc('blind_dates/current')
+        .update({ messages: firebase.firestore.FieldValue.arrayUnion(novaMsg) })
+        .catch(() => {});
+    });
+  }
+
+  function iniciarBlindListener() {
+    if (!eu() || unsubBlind) return;
+    unsubBlind = firebase
+      .firestore()
+      .doc('blind_dates/current')
+      .onSnapshot(
+        (snap) => {
+          blindRoom = snap.exists ? snap.data() : null;
+          const msgs = blindRoom?.messages || [];
+          const ultima = msgs[msgs.length - 1];
+          if (ultima && ultima.ts > lastBlindMsgTs && ultima.senderId !== window.CEL?.state?.frontingId) {
+            lastBlindMsgTs = ultima.ts;
+            window.som?.('msg');
+            const navBtn = document.querySelector('.nav-btn[data-tab="mural"]');
+            navBtn?.classList.add('msn-blink');
+            setTimeout(() => navBtn?.classList.remove('msn-blink'), 4000);
+          }
+          if (!$('sec-blind')?.classList.contains('hidden')) renderBlind();
+        },
+        () => {
+          unsubBlind = null;
+        }
+      );
+  }
+
+  // Navegação das sub-abas do Pombal (sem Quiz Rápido)
+  document.querySelectorAll('#tab-mural [data-sec]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sec = btn.dataset.sec;
+      document.querySelectorAll('#tab-mural [data-sec]').forEach((b) => b.classList.toggle('btn-primary', b === btn));
+      ['posts', 'blind', 'arcade', 'ranking'].forEach((id) => {
+        $('sec-' + id)?.classList.toggle('hidden', id !== sec);
+      });
+      $('sec-quiz')?.classList.add('hidden');
+      if (sec === 'blind') {
+        iniciarBlindListener();
+        renderBlind();
+      }
+      if (sec === 'ranking') {
+        window.CEL_RANKINGS?.start?.();
+        window.CEL_RANKINGS?.refresh?.();
+      }
+    });
+  });
+
+  setInterval(() => {
+    if (!eu()) return;
+    iniciarBlindListener();
+    if ($('tab-mural')?.classList.contains('hidden')) return;
+    if (!parar) {
+      parar = col()
+        .limit(50)
+        .onSnapshot(
+          (q) => {
+            q.docs.filter((d) => fim(d.data()) <= Date.now()).forEach((d) => d.ref.delete().catch(() => {}));
+            posts = q.docs.map((d) => ({ id: d.id, ...d.data() }));
+            marca = '';
+          },
+          () => {
+            parar = null;
+          }
+        );
+    }
+    const meu = window.CEL?.state?.frontingId;
+    cuidarEmojis();
+    const nova = JSON.stringify([meu, emojis, Math.floor(Date.now() / 60000), posts, matches(meu).map((a) => a.id), replyState]);
+    if (nova === marca) return;
+    marca = nova;
+    desenhar();
+  }, 1000);
+})();
+```eof
+```javascript:js/chat.js
+/**
+ * CELESTIALS — Matches, Intenções sempre visíveis, Status/Humor/Recado sincronizados
+ * e Desfazer Match devolvendo ao Discover.
+ */
+(function () {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const escapeHtml = (s) =>
+    String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+
+  const INTENTIONS = ['Amizade', 'Relação platônica', 'QPR', 'Alterous', 'Namoro', 'Família', 'Algo casual'];
+  const chatKey = (a, b) => [a, b].sort().join('__');
+  const eu = () => (firebase.apps.length ? firebase.auth().currentUser?.uid : null);
+  const db = () => firebase.firestore();
+  const D = () => window.CEL.data;
+  const S = () => window.CEL.state;
+  const getAlter = (id) => D().alters.find((a) => a.id === id) || null;
+
+  const chatForm = $('chatForm');
+  let avisoDigitando = $('chatDigitandoAviso');
+  if (!avisoDigitando && chatForm) {
+    avisoDigitando = document.createElement('div');
+    avisoDigitando.id = 'chatDigitandoAviso';
+    avisoDigitando.className = 'digitando hidden';
+    avisoDigitando.innerHTML = 'digitando<i>.</i><i>.</i><i>.</i>';
+    chatForm.before(avisoDigitando);
+  }
+
+  let chaveAtiva = null;
+  let unsubStatus = null;
+  let outroLido = 0;
+  let digitouEm = 0;
+  let ultimoSinal = null;
+  let meuEnvio = 0;
+  let meuLido = 0;
+
+  const lidos = {};
+  const intentsCache = {};
+  const statusPorAlter = {};
+  const ouvindoStatusEu = {};
+  const ouvindoIntents = {};
+  const ouvindoAlterStatus = {};
+  const vistas = new Set();
+  const inicio = Date.now();
+  let alterAnterior = null;
+
+  const mensagens = (k = chaveAtiva) => (k ? D().chats[k] || [] : []);
+
+  const gravarStatus = (dados, k = chaveAtiva) => {
+    const me = S().frontingId;
+    if (!k || !eu() || !me) return;
+    db().doc(`chats/${k}/status/${eu()}`).set({ ...dados, alterId: me, updatedAt: Date.now() }, { merge: true }).catch(() => {});
+    db().doc(`alter_status/${me}`).set({ ...dados, alterId: me, uid: eu(), updatedAt: Date.now() }, { merge: true }).catch(() => {});
+  };
+
+  function garantirChatDoc(k) {
+    if (!k || !eu()) return Promise.resolve();
+    const [alterA, alterB] = k.split('__');
+    const dono = (id) => getAlter(id)?.ownerUid;
+    const uids = [dono(alterA), dono(alterB)].filter(Boolean);
+    return db().doc(`chats/${k}`).set({ alterA, alterB, uids }, { merge: true }).catch(() => {});
+  }
+
+  function atualizarEstrelas() {
+    const container = $('chatMessagesContainer');
+    if (!container || !chaveAtiva) return;
+    const lista = mensagens();
+    container.querySelectorAll('.chat-bubble').forEach((b, i) => {
+      if (!b.classList.contains('me') || !lista[i] || lista[i].ts > outroLido || b.querySelector('.visto')) return;
+      b.querySelector('.chat-time')?.insertAdjacentHTML('beforeend', '<span class="visto" title="Visto">★</span>');
+    });
+  }
+
+  const msgContainer = $('chatMessagesContainer');
+  if (msgContainer) {
+    new MutationObserver(atualizarEstrelas).observe(msgContainer, { childList: true });
+  }
+
+  const chaveEstado = () => `celestials_estado_${S().frontingId || 'none'}`;
+  const lerEstado = () => {
+    try { return JSON.parse(localStorage.getItem(chaveEstado())) || {}; } catch (_) { return {}; }
+  };
+
+  const salvarEstado = () => {
+    const me = S().frontingId;
+    if (!me || !eu()) return;
+    const d = { humor: ($('meuHumor')?.value || '').trim(), recado: $('meuRecado')?.value || '' };
+    try { localStorage.setItem(chaveEstado(), JSON.stringify(d)); } catch (_) {}
+
+    const sw = D().swipes;
+    D()
+      .alters.filter((a) => sw[me]?.[a.id] === 'like' && sw[a.id]?.[me] === 'like')
+      .forEach(async (a) => {
+        const k = chatKey(me, a.id);
+        await garantirChatDoc(k);
+        gravarStatus(d, k);
+      });
+  };
+
+  $('meuRecado')?.addEventListener('change', salvarEstado);
+  $('meuHumor')?.addEventListener('change', salvarEstado);
+
+  // Intenções sempre visíveis no card do match e com escrita no escopo correto
+  function renderIntentBox(card, peerId) {
+    const me = S().frontingId;
+    if (!card || !me) return;
+    const k = chatKey(me, peerId);
+    let box = card.querySelector('.intent-inline-box');
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'intent-inline-box chip-row';
+      box.style.marginTop = '6px';
+      card.querySelector('.item-info')?.appendChild(box);
+    }
+
+    const atuais = new Set(intentsCache[`${k}:${me}`] || []);
+    box.innerHTML = INTENTIONS.map(
+      (opt) => `<button type="button" class="chip ${atuais.has(opt) ? 'active' : ''}" data-opt="${escapeHtml(opt)}">${escapeHtml(opt)}</button>`
+    ).join('');
+
+    box.querySelectorAll('[data-opt]').forEach((btn) => {
+      btn.onclick = async () => {
+        const opt = btn.dataset.opt;
+        const prox = new Set(intentsCache[`${k}:${me}`] || []);
+        if (prox.has(opt)) prox.delete(opt);
+        else prox.add(opt);
+        if (!prox.size) {
+          alert('Mantenha ao menos 1 intenção selecionada.');
+          return;
+        }
+        const lista = Array.from(prox);
+        intentsCache[`${k}:${me}`] = lista;
+        btn.classList.toggle('active', prox.has(opt));
+        try {
+          await garantirChatDoc(k);
+          await window.CEL_CLOUD?.saveIntent?.(k, me, lista);
+          window.som?.('curtir');
+        } catch (err) {
+          console.warn('saveIntent:', err);
+          alert(`Permissão negada ou erro ao salvar intenção (${err?.code || 'erro'}).`);
+        }
+      };
+    });
+  }
+
+  // Desfazer match devolvendo o perfil ao Discover
+  $('btnDesfazer')?.addEventListener('click', async () => {
+    const me = S().frontingId;
+    const peerId = S().activeChatPeerId;
+    if (!me || !peerId) return;
+    if (!confirm('Desfazer este match? O perfil voltará a aparecer em Descobrir.')) return;
+    try {
+      await window.CEL_CLOUD?.undoMatch?.(me, peerId);
+      if (D().swipes?.[me]) delete D().swipes[me][peerId];
+      if (D().swipes?.[peerId]) delete D().swipes[peerId][me];
+      $('chatModal')?.classList.add('hidden');
+      window.renderDeck?.();
+      window.renderMatches?.();
+    } catch (err) {
+      alert('Não foi possível desfazer o match: ' + (err?.message || err));
+    }
+  });
+
+  const somLigado = () => {
+    try { return localStorage.getItem('celestials_som') === '1'; } catch (_) { return false; }
+  };
+  const atualizarRotuloSom = () => {
+    const btn = $('btnSom');
+    if (btn) btn.textContent = `SOM: ${somLigado() ? 'LIGADO' : 'DESLIGADO'}`;
+  };
+  $('btnSom')?.addEventListener('click', () => {
+    try { localStorage.setItem('celestials_som', somLigado() ? '0' : '1'); } catch (_) {}
+    atualizarRotuloSom();
+    window.som?.('novo');
+  });
+  atualizarRotuloSom();
+
+  setInterval(() => {
+    if (!eu()) return;
+    const state = S();
+    const data = D();
+
+    if (state.frontingId && state.frontingId !== alterAnterior) {
+      alterAnterior = state.frontingId;
+      const est = lerEstado();
+      if ($('meuHumor')) $('meuHumor').value = est.humor || '';
+      if ($('meuRecado')) $('meuRecado').value = est.recado || '';
+    }
+
+    const meusIds = data.alters.filter((a) => a.system === state.loggedSystem).map((a) => a.id);
+    let tocar = false;
+
+    Object.entries(data.chats).forEach(([k, lista]) => {
+      if (!ouvindoStatusEu[k]) {
+        ouvindoStatusEu[k] = db().doc(`chats/${k}/status/${eu()}`).onSnapshot(
+          (d) => { lidos[k] = d.data()?.lido || 0; },
+          () => { delete ouvindoStatusEu[k]; }
+        );
+      }
+      if (!ouvindoIntents[k] && state.frontingId) {
+        ouvindoIntents[k] = db().collection(`chats/${k}/intents`).onSnapshot(
+          (snap) => {
+            snap.forEach((doc) => {
+              intentsCache[`${k}:${doc.id}`] = doc.data()?.intents || [];
+            });
+          },
+          () => { delete ouvindoIntents[k]; }
+        );
+      }
+      lista.forEach((m) => {
+        const mid = `${k}_${m.ts}_${m.senderId}`;
+        if (vistas.has(mid)) return;
+        vistas.add(mid);
+        if (m.ts > inicio && !meusIds.includes(m.senderId)) tocar = true;
+      });
+    });
+
+    if (tocar) window.som?.('msg');
+
+    let temNaoLida = false;
+    $('matchesList')?.querySelectorAll('.open-chat-btn').forEach((btn) => {
+      const peerId = btn.dataset.id;
+      const k = chatKey(state.frontingId, peerId);
+      const card = btn.closest('.item-card');
+
+      if (!ouvindoAlterStatus[peerId]) {
+        ouvindoAlterStatus[peerId] = db().doc(`alter_status/${peerId}`).onSnapshot(
+          (d) => { statusPorAlter[peerId] = d.data() || {}; },
+          () => { delete ouvindoAlterStatus[peerId]; }
+        );
+      }
+
+      const stPeer = statusPorAlter[peerId] || {};
+      const metaEl = card?.querySelector('.item-meta');
+      if (metaEl && (stPeer.humor || stPeer.recado)) {
+        const extra = [stPeer.humor ? `Humor: ${stPeer.humor}` : '', stPeer.recado ? `Recado: ${stPeer.recado}` : ''].filter(Boolean).join(' • ');
+        if (!metaEl.dataset.base) metaEl.dataset.base = metaEl.textContent;
+        metaEl.textContent = `${metaEl.dataset.base} • ${extra}`;
+      }
+
+      const ultimaPeer = (data.chats[k] || []).filter((m) => m.senderId === peerId).pop();
+      const nova = !!ultimaPeer && lidos[k] !== undefined && ultimaPeer.ts > lidos[k];
+      temNaoLida = temNaoLida || nova;
+
+      const nomeEl = card?.querySelector('.item-name');
+      if (nomeEl) {
+        const dot = nomeEl.querySelector('.nao-lida');
+        if (nova && !dot) nomeEl.insertAdjacentHTML('beforeend', '<span class="nao-lida" title="Não lida"></span>');
+        if (!nova && dot) dot.remove();
+      }
+
+      renderIntentBox(card, peerId);
+    });
+
+    const abaMatches = document.querySelector('.nav-btn[data-tab="matches"]');
+    if (abaMatches) {
+      const marca = abaMatches.querySelector('.nao-lida');
+      if (temNaoLida && !marca) abaMatches.insertAdjacentHTML('beforeend', '<span class="nao-lida"></span>');
+      if (!temNaoLida && marca) marca.remove();
+    }
+
+    const aberto = !$('chatModal')?.classList.contains('hidden') && state.activeChatPeerId;
+    const novaChave = aberto ? chatKey(state.frontingId, state.activeChatPeerId) : null;
+
+    if (novaChave !== chaveAtiva) {
+      if (unsubStatus) { unsubStatus(); unsubStatus = null; }
+      chaveAtiva = novaChave;
+      outroLido = 0; digitouEm = 0; ultimoSinal = null; meuLido = 0;
+      if ($('humorOutro')) $('humorOutro').textContent = '';
+      if ($('recadoOutro')) { $('recadoOutro').textContent = ''; $('recadoOutro').classList.add('hidden'); }
+      if (chaveAtiva) {
+        garantirChatDoc(chaveAtiva);
+        gravarStatus(lerEstado());
+      }
+    }
+
+    if (chaveAtiva && !unsubStatus) {
+      unsubStatus = db().collection(`chats/${chaveAtiva}/status`).onSnapshot(
+        (q) => {
+          q.forEach((d) => {
+            if (d.id === eu()) return;
+            const v = d.data() || {};
+            if ($('recadoOutro')) {
+              $('recadoOutro').textContent = v.recado ? `RECADO: ${v.recado}` : '';
+              $('recadoOutro').classList.toggle('hidden', !v.recado);
+            }
+            if ($('humorOutro')) $('humorOutro').textContent = v.humor ? `HUMOR: ${v.humor}` : '';
+            outroLido = v.lido || 0;
+            if (ultimoSinal !== null && v.digitando !== ultimoSinal) digitouEm = v.digitando ? Date.now() : 0;
+            ultimoSinal = v.digitando || 0;
+          });
+          atualizarEstrelas();
+        },
+        () => { unsubStatus = null; }
+      );
+    }
+
+    avisoDigitando?.classList.toggle('hidden', !chaveAtiva || Date.now() - digitouEm > 4000);
+
+    if (chaveAtiva && !document.hidden) {
+      const ultimaRecebida = mensagens().filter((m) => m.senderId !== state.frontingId).pop();
+      if (ultimaRecebida && ultimaRecebida.ts > meuLido) {
+        meuLido = ultimaRecebida.ts;
+        gravarStatus({ lido: ultimaRecebida.ts });
+      }
+    }
+  }, 1000);
+
+  $('chatMessageInput')?.addEventListener('input', () => {
+    if (Date.now() - meuEnvio < 2000) return;
+    meuEnvio = Date.now();
+    gravarStatus({ digitando: meuEnvio });
+  });
+
+  chatForm?.addEventListener('submit', () => {
+    meuEnvio = 0;
+    gravarStatus({ digitando: 0 });
+  });
+})();
+```eof
+```javascript:js/perfil-quiz.js
+/**
+ * CELESTIALS — Perfil (Rascunho + Seção Privada Pós-Match + Chips Dark Kinks/+18)
+ * Sem re-renders durante digitação para evitar travamento do teclado.
+ */
+(function () {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+
+  const ADEPTOS_OPCOES = ['Roleplay', 'Dark kinks', 'Weird kinks'];
+  const INTERESSES_ARO = [
+    'Amizade', 'Família', 'Relação platônica', 'Quase-platônica (QPR)',
+    'Alterous / Parceria', 'Namoro', 'Algo casual', 'Sexual'
+  ];
+
+  const DRAFT_KEY = 'celestials_alter_draft';
+  let savingLock = false;
+
+  function salvarRascunhoLocal(dados) {
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ ...dados, savedAt: Date.now() })); } catch (_) {}
+  }
+  function lerRascunhoLocal() {
+    try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (_) { return null; }
+  }
+  function limparRascunhoLocal() {
+    try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+  }
+
+  function bindChipsDelegacao() {
+    const container = $('fPrivAdeptos');
+    if (!container || container.dataset.bound === '1') return;
+    container.dataset.bound = '1';
+    container.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-adepto]');
+      if (!btn) return;
+      btn.classList.toggle('active');
+    });
+
+    $('fPrivSafewordOn')?.addEventListener('change', (e) => {
+      $('fPrivSafeword')?.classList.toggle('hidden', e.target.value !== 'sim');
+    });
+  }
+
+  function lerDadosPrivadosDoForm() {
+    const adeptos = Array.from(document.querySelectorAll('#fPrivAdeptos .chip.active')).map((b) => b.dataset.adepto);
+    return {
+      avisos: ($('fPrivAvisos')?.value || '').trim(),
+      adeptos,
+      adeptoOutro: ($('fPrivAdeptoOutro')?.value || '').trim(),
+      privatePhoto: ($('fPrivatePhoto')?.value || '').trim(),
+      safewordOn: $('fPrivSafewordOn')?.value === 'sim',
+      safeword: ($('fPrivSafeword')?.value || '').trim(),
+      limites: ($('fPrivLimites')?.value || '').trim()
+    };
+  }
+
+  async function preencherDadosPrivadosNoForm(alterId) {
+    bindChipsDelegacao();
+    const priv = alterId ? await window.CEL_CLOUD?.getPrivateData?.(alterId) : null;
+    const ativos = new Set(priv?.adeptos || []);
+    document.querySelectorAll('#fPrivAdeptos [data-adepto]').forEach((b) => {
+      b.classList.toggle('active', ativos.has(b.dataset.adepto));
+    });
+    if ($('fPrivAvisos')) $('fPrivAvisos').value = priv?.avisos || '';
+    if ($('fPrivAdeptoOutro')) $('fPrivAdeptoOutro').value = priv?.adeptoOutro || '';
+    if ($('fPrivatePhoto')) $('fPrivatePhoto').value = priv?.privatePhoto || '';
+    if ($('fPrivSafewordOn')) $('fPrivSafewordOn').value = priv?.safewordOn ? 'sim' : 'nao';
+    if ($('fPrivSafeword')) {
+      $('fPrivSafeword').value = priv?.safeword || '';
+      $('fPrivSafeword').classList.toggle('hidden', !priv?.safewordOn);
+    }
+    if ($('fPrivLimites')) $('fPrivLimites').value = priv?.limites || '';
+  }
+
+  async function renderSecaoPrivadaNoDossie(container, targetAlter) {
+    if (!container || !targetAlter) return;
+    const state = window.CEL?.state;
+    const data = window.CEL?.data;
+    if (!state || !data) return;
+    const me = data.alters.find((a) => a.id === state.frontingId);
+    if (!me || window.ehMenor?.(me) || window.ehMenor?.(targetAlter)) return;
+
+    const isOwner = targetAlter.system === state.loggedSystem;
+    const isMatch = data.swipes?.[me.id]?.[targetAlter.id] === 'like' && data.swipes?.[targetAlter.id]?.[me.id] === 'like';
+    if (!isOwner && !isMatch) return;
+
+    const priv = await window.CEL_CLOUD?.getPrivateData?.(targetAlter.id);
+    if (!priv) return;
+
+    const adeptos = Array.isArray(priv.adeptos) ? priv.adeptos.slice() : [];
+    if (priv.adeptoOutro) adeptos.push(priv.adeptoOutro);
+
+    const bloco = document.createElement('div');
+    bloco.className = 'info-block';
+    bloco.innerHTML = `
+      <div class="field-label">🔒 SEÇÃO PRIVADA PÓS-MATCH</div>
+      ${priv.avisos ? `<div><b>Avisos:</b> ${esc(priv.avisos)}</div>` : ''}
+      ${adeptos.length ? `<div><b>Adepto de:</b> ${esc(adeptos.join(', '))}</div>` : ''}
+      ${priv.safewordOn ? `<div><b>Palavra de segurança:</b> ${esc(priv.safeword || 'Sim')}</div>` : ''}
+      ${priv.limites ? `<div><b>Limites / pausa:</b> ${esc(priv.limites)}</div>` : ''}
+    `;
+    container.appendChild(bloco);
+  }
+
+  // Botão Rascunho com lock anti-duplicação
+  $('saveDraftAlterBtn')?.addEventListener('click', async () => {
+    if (savingLock) return;
+    savingLock = true;
+    const btnDraft = $('saveDraftAlterBtn');
+    const btnPub = $('submitAlterFormBtn');
+    if (btnDraft) btnDraft.disabled = true;
+    if (btnPub) btnPub.disabled = true;
+
+    try {
+      if ($('editAlterStatus')) $('editAlterStatus').value = 'draft';
+      const id = $('editAlterId')?.value || '';
+      const name = ($('fName')?.value || '').trim() || 'Rascunho';
+      const age = Number($('fAge')?.value || 0);
+      const bio = ($('fBio')?.value || '').trim();
+      const priv = lerDadosPrivadosDoForm();
+
+      salvarRascunhoLocal({ id, name, age, bio, priv });
+      if (window.CEL?.state?.loggedSystem && firebase.auth().currentUser) {
+        await window.CEL_CLOUD?.saveAlter?.(
+          { id: id || undefined, name, age, bio, system: window.CEL.state.loggedSystem, status: 'draft' },
+          priv
+        );
+      }
+      $('alterFormModal')?.classList.add('hidden');
+      window.renderLibrary?.();
+    } catch (err) {
+      const errBox = $('alterFormError');
+      if (errBox) {
+        errBox.textContent = err?.message || 'Erro ao salvar rascunho.';
+        errBox.classList.remove('hidden');
+      }
+    } finally {
+      savingLock = false;
+      if (btnDraft) btnDraft.disabled = false;
+      if (btnPub) btnPub.disabled = false;
+    }
+  });
+
+  window.CEL_PERFIL = {
+    INTERESSES_ARO,
+    ADEPTOS_OPCOES,
+    salvarRascunhoLocal,
+    lerRascunhoLocal,
+    limparRascunhoLocal,
+    renderSecaoPrivadaNoDossie,
+    lerDadosPrivadosDoForm,
+    preencherDadosPrivadosNoForm
+  };
+
+  document.addEventListener('DOMContentLoaded', bindChipsDelegacao);
+})();
+```eof
+```javascript:js/quiz-fundo.js
+/**
+ * CELESTIALS — Fundo Animado CRT (Quiz Rápido removido)
+ */
+(function () {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const FUNDO_KEY = 'celestials_crt_fundo';
+  let rafId = null;
+
+  function lerFundo() {
+    try { return localStorage.getItem(FUNDO_KEY) || 'estrelas'; } catch (_) { return 'estrelas'; }
+  }
+
+  function pararFundo() {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+  }
+
+  function iniciarFundo(modo) {
+    pararFundo();
+    const canvas = $('crt-bg-canvas');
+    if (!canvas || (document.documentElement.dataset.skin || 'crt') !== 'crt') return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+
+    if (modo === 'nenhum') { ctx.clearRect(0, 0, canvas.width, canvas.height); return; }
+
+    const cols = Math.max(12, Math.floor(canvas.width / 18));
+    const drops = Array.from({ length: cols }, () => Math.random() * 40);
+    const stars = Array.from({ length: 55 }, () => ({ x: Math.random(), y: Math.random(), p: Math.random() * 6.28 }));
+
+    const tick = (t) => {
+      if ((document.documentElement.dataset.skin || 'crt') !== 'crt') { pararFundo(); return; }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const corMain = getComputedStyle(document.documentElement).getPropertyValue('--green-main').trim() || '#93ba94';
+      if (modo === 'chuva') {
+        ctx.fillStyle = corMain; ctx.globalAlpha = 0.22; ctx.font = '13px Space Mono, monospace';
+        for (let i = 0; i < cols; i++) {
+          const ch = String.fromCharCode(0x30a0 + ((i * 17 + Math.floor(t * 0.012)) % 68));
+          ctx.fillText(ch, i * 18, drops[i] * 16);
+          drops[i] += 0.35;
+          if (drops[i] * 16 > canvas.height) drops[i] = 0;
+        }
+        ctx.globalAlpha = 1;
+      } else if (modo === 'estrelas') {
+        ctx.fillStyle = corMain;
+        stars.forEach((s) => {
+          ctx.globalAlpha = 0.2 + 0.55 * (0.5 + 0.5 * Math.sin(t * 0.002 + s.p));
+          ctx.fillRect(s.x * canvas.width, s.y * canvas.height, 2, 2);
+        });
+        ctx.globalAlpha = 1;
+      } else if (modo === 'grade') {
+        ctx.strokeStyle = corMain; ctx.globalAlpha = 0.16;
+        for (let x = 0; x < canvas.width; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
+        for (let y = 0; y < canvas.height; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
+        ctx.globalAlpha = 1;
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+  }
+
+  $('fundoSel')?.addEventListener('change', (e) => {
+    const modo = e.target.value;
+    try { localStorage.setItem(FUNDO_KEY, modo); } catch (_) {}
+    iniciarFundo(modo);
+  });
+
+  window.CEL_QUIZ = { iniciarFundo, pararFundo, lerFundo };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const sel = $('fundoSel');
+    if (sel) sel.value = lerFundo();
+    iniciarFundo(lerFundo());
+    $('quizCardBox')?.remove();
+  });
+})();
+```eof
+```javascript:firestore.rules
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    match /alters/{alterId} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+
+      match /private/{docId} {
+        allow read, write: if signedIn() && get(/databases/$(database)/documents/alters/$(alterId)).data.ownerUid == request.auth.uid;
+      }
+    }
+
+    match /swipes/{alterId} {
+      allow read: if signedIn();
+      allow write: if signedIn();
+    }
+
+    match /chats/{chatId} {
+      allow read, write: if signedIn();
+
+      match /status/{uid} {
+        allow read, write: if signedIn() && request.auth.uid == uid;
+      }
+
+      match /intents/{alterId} {
+        allow read: if signedIn();
+        allow write: if signedIn() && request.resource.data.uid == request.auth.uid;
+      }
+    }
+
+    match /alter_status/{alterId} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.resource.data.uid == request.auth.uid;
+    }
+
+    match /posts/{postId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if signedIn();
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    match /blind_dates/{docId} {
+      allow read, write: if signedIn();
+    }
+
+    match /placar/{alterId} {
+      allow read, write: if signedIn();
+    }
+
+    match /fama/{alterId} {
+      allow read: if signedIn();
+      allow write: if signedIn();
+    }
+
+    match /mural/{docId} {
+      allow read, write: if signedIn();
+    }
+  }
+}
+```eof
+
+### Resumo didático e como testar
+
+- **Barra inferior fixa (`css/base.css`, `css/skin-aero.css`):** Forçamos `position: fixed`, `bottom: 0`, `left: 50%`, `transform: translateX(-50%)` e `z-index: 600` com `env(safe-area-inset-bottom)`, removendo `transform`/`backdrop-filter` de ancestrais diretos na `aero`.
+- **Anti-duplicação & teclado (`js/cloud.js`, `js/perfil-quiz.js`):** Adicionamos `lock` por chave de operação, desabilitação de botões no `finally` e delegação de eventos nos chips de Dark Kinks/+18.
+- **Comentários & UTF-8 (`js/mural.js`):** Mantivemos `commentsThread` com `ownerUid`, sem re-encode de strings, e exibimos o código de erro do Firestore quando falhar.
+- **Quiz Rápido removido & Encontro às Cegas (`index.html`, `js/quiz-fundo.js`, `js/mural.js`):** Sub-aba `CEGAS` com sorteio entre 2 usuários distintos, janela de 2h, emojis apenas e animação `.msn-blink`.
+- **Contadores & Ranking (`js/contadores.js`, `js/rankings.js`):** Métricas por alter ativo (com limite de 5 Super Likes) e ranking anônimo por emoji com peso `likes + superLikes * 3`.
+- **Intenções, Status e Desfazer Match (`js/chat.js`, `firestore.rules`):** Subcoleção `chats/{chatId}/intents/{alterId}` e `alter_status/{alterId}` para humor/recado em tempo real, além de limpeza de swipes ao desfazer match.
+- **Como testar:** Alterne entre `crt`, `aero`, `darksynth` e `bitwave` verificando a barra inferior; envie um comentário no Pombal; clique em `SORTEAR PAR` em `CEGAS`; altere a `FRENTE` e confira os contadores; marque chips em `5. PRIVADO/+18` e salve rascunho.
