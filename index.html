@@ -77,7 +77,7 @@
         <form id="loginForm" class="login-form" novalidate>
           <div class="field-group">
             <label for="loginEmail" class="field-label">E-mail do sistema</label>
-            <input id="loginEmail" type="email" inputmode="email" autocapitalize="off" autocomplete="email" />
+            <input id="loginEmail" type="email" inputmode="email" autocomplete="email" />
           </div>
           <div class="field-group">
             <label for="loginPinInput" class="field-label">Senha</label>
@@ -113,7 +113,7 @@
     <main class="main-content">
       <div class="aba-topo">
         <button type="button" id="btnAbaInfo" class="btn btn-sm" aria-label="O que é esta aba">ⓘ</button>
-        <h2 id="abaTitulo" class="section-title"></h2>
+        <h2 id="abaTitulo" class="section-title">DESCOBRIR</h2>
         <span></span>
       </div>
       <div id="abaAjuda" class="empty-box hidden"></div>
@@ -167,7 +167,6 @@
         <div id="contadores" class="post" style="font-size:10px;padding:7px 9px;display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:4px 8px;"></div>
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px">
           <button type="button" class="btn btn-sm btn-primary" data-sec="posts">POSTS</button>
-          <button type="button" class="btn btn-sm" data-sec="blind">CEGAS</button>
           <button type="button" class="btn btn-sm" data-sec="arcade">JOGOS</button>
           <button type="button" class="btn btn-sm" data-sec="ranking">RANKING</button>
         </div>
@@ -182,7 +181,6 @@
           </form>
           <div id="feed" style="display:flex;flex-direction:column;gap:10px"></div>
         </div>
-        <div id="sec-blind" class="hidden" style="display:flex;flex-direction:column;gap:10px"></div>
         <div id="sec-quiz" class="hidden" style="display:flex;flex-direction:column;gap:10px"></div>
         <div id="sec-jogo" class="hidden" style="display:flex;flex-direction:column;gap:10px"></div>
         <div id="sec-arcade" class="hidden" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -209,7 +207,7 @@
             <select id="bitwaveModeSel">
               <option value="grid">Grade Vaporwave + Estrelas</option>
               <option value="sky">Céu 8-bit Dithered</option>
-              <option value="static">Estática Analógica TV</option>
+              <option value="vhs">Estática Analógica TV</option>
             </select>
           </div>
           <div id="aeroPaletteBox" class="hidden" style="display:flex;flex-direction:column;gap:6px">
@@ -222,13 +220,32 @@
           </div>
           <div id="crtFundoBox" style="display:flex;flex-direction:column;gap:6px">
             <div class="field-label">FUNDO ANIMADO</div>
-            <select id="fundoSel"></select>
+            <select id="fundoSel">
+              <option value="estrelas">Estrelas</option>
+              <option value="chuva">Chuva digital</option>
+              <option value="grade">Grade</option>
+              <option value="nenhum">Sem animação</option>
+            </select>
           </div>
           <div id="aeroFundoBox" class="hidden" style="display:flex;flex-direction:column;gap:6px">
             <div class="field-label">FUNDO ANIMADO</div>
             <select id="aeroFundoSel">
               <option value="bubbles">Com bolhas</option>
               <option value="none">Sem bolhas</option>
+            </select>
+          </div>
+          <div id="darksynthFundoBox" class="hidden" style="display:flex;flex-direction:column;gap:6px">
+            <div class="field-label">FUNDO ANIMADO</div>
+            <select id="darksynthFundoSel">
+              <option value="on">Animado</option>
+              <option value="off">Estático</option>
+            </select>
+          </div>
+          <div id="bitwaveFundoBox" class="hidden" style="display:flex;flex-direction:column;gap:6px">
+            <div class="field-label">FUNDO ANIMADO</div>
+            <select id="bitwaveFundoSel">
+              <option value="on">Animado</option>
+              <option value="off">Estático</option>
             </select>
           </div>
         </div>
@@ -426,10 +443,10 @@
         <div id="fpane-privado" class="form-pane hidden">
           <div class="form-section-box">
             <h4 class="form-section-title">PRIVACIDADE</h4>
-            <label class="toggle-box" for="fPrivatePublic">
-              <div><div class="field-label">Mostrar aba Privado / +18 em público?</div></div>
+            <div class="toggle-box">
+              <div><label class="field-label" for="fPrivatePublic">Mostrar aba Privado / +18 em público?</label></div>
               <input id="fPrivatePublic" type="checkbox" />
-            </label>
+            </div>
           </div>
           <div class="form-section-box">
             <h4 class="form-section-title">🕊️⚰️</h4>
@@ -483,7 +500,7 @@
       <div class="modal-footer">
         <button id="cancelAlterFormBtn" type="button" class="btn">CANCELAR</button>
         <button id="saveDraftAlterBtn" type="button" class="btn">RASCUNHO</button>
-        <button id="submitAlterFormBtn" type="button" class="btn btn-primary">PUBLICAR</button>
+        <button id="submitAlterFormBtn" type="submit" form="alterForm" class="btn btn-primary">PUBLICAR</button>
       </div>
     </div>
   </div>
@@ -543,6 +560,5 @@
   <script src="js/links-foto.js"></script>
   <script src="js/perfil-quiz.js"></script>
   <script src="js/rankings.js"></script>
-  <script src="js/skin-aero.js"></script>
 </body>
 </html>
