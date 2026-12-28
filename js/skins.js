@@ -3,6 +3,7 @@
 
   const SKIN_KEY = 'celestials_skin', AERO_PAL_KEY = 'celestials_aero_pal', AERO_BUB_KEY = 'celestials_aero_bubbles';
   const DS_PAL_KEY = 'celestials_ds_pal', BW_PAL_KEY = 'celestials_bw_pal', BW_MODE_KEY = 'celestials_bw_mode';
+  const DS_MOTION_KEY = 'celestials_ds_motion', BW_MOTION_KEY = 'celestials_bw_motion';
 
   const AERO_PALETAS = {
     aqua: { nome: 'Aqua Classic', sky: '#74e4ff', deep: '#0b5fa5', lime: '#7be03e', grass: '#2f8f29', bg: 'radial-gradient(1200px 600px at 15% -10%, rgba(255,255,255,0.92) 0%, transparent 55%), radial-gradient(900px 500px at 85% 18%, rgba(116,228,255,0.68) 0%, transparent 60%), linear-gradient(180deg, #b8f2ff 0%, #58cbff 42%, #b9f5a8 76%, #2f8f29 100%)' },
@@ -72,17 +73,28 @@
     r.dataset.dsPreset = r.dataset.darksynthPalette = dsPal;
     r.dataset.bwPreset = r.dataset.bitwavePalette = bwPal;
     r.dataset.bwMode = safeGet(BW_MODE_KEY, 'grid');
+    r.dataset.dsMotion = safeGet(DS_MOTION_KEY, 'on');
+    r.dataset.bwMotion = safeGet(BW_MOTION_KEY, 'on');
     $('aeroPaletteBox')?.classList.toggle('hidden', valida !== 'aero');
     $('aeroFundoBox')?.classList.toggle('hidden', valida !== 'aero');
     $('crtThemeBox')?.classList.toggle('hidden', valida !== 'crt');
     $('crtFundoBox')?.classList.toggle('hidden', valida !== 'crt');
     $('bitwaveModeBox')?.classList.toggle('hidden', valida !== 'bitwave');
+    $('darksynthFundoBox')?.classList.toggle('hidden', valida !== 'darksynth');
+    $('bitwaveFundoBox')?.classList.toggle('hidden', valida !== 'bitwave');
     document.querySelectorAll('#skinList button').forEach((b) => b.classList.toggle('btn-primary', b.dataset.skin === valida));
     if (valida === 'aero') { aplicarPaletaAero(safeGet(AERO_PAL_KEY, 'aqua')); if ($('aeroFundoSel')) $('aeroFundoSel').value = safeGet(AERO_BUB_KEY, 'bubbles'); }
     else if (valida === 'crt') window.aplicarTema?.(window.lerTema?.() || 'oliva');
+    else if (valida === 'darksynth') {
+      if ($('darksynthFundoSel')) $('darksynthFundoSel').value = safeGet(DS_MOTION_KEY, 'on');
+    }
     else {
       ['--green-main', '--green-bright', '--green-dim', '--green-sage', '--green-border', '--rgb', '--green-glow', '--text-main', '--text-muted', '--bg-void', '--bg-panel', '--bg-panel-alt', '--bg-input'].forEach((k) => r.style.removeProperty(k));
-      if (valida === 'bitwave') { if ($('bitwaveModeSel')) $('bitwaveModeSel').value = safeGet(BW_MODE_KEY, 'grid'); if (anterior !== 'bitwave') acionarFlashTV(); }
+      if (valida === 'bitwave') {
+        if ($('bitwaveModeSel')) $('bitwaveModeSel').value = safeGet(BW_MODE_KEY, 'grid');
+        if ($('bitwaveFundoSel')) $('bitwaveFundoSel').value = safeGet(BW_MOTION_KEY, 'on');
+        if (anterior !== 'bitwave') acionarFlashTV();
+      }
     }
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[valida] || '#050805');
     renderAeroPaletas();
@@ -92,12 +104,9 @@
   window.renderSkinUI = () => aplicarSkin(safeGet(SKIN_KEY, 'crt'));
   window.acionarFlashTV = acionarFlashTV;
 
-  document.querySelectorAll('#skinList button').forEach((b) => b.addEventListener('click', () => { safeSet(SKIN_KEY, b.dataset.skin); aplicarSkin(b.dataset.skin); window.som?.('novo'); }));
-  $('aeroFundoSel')?.addEventListener('change', (e) => { safeSet(AERO_BUB_KEY, e.target.value); document.documentElement.dataset.aeroBubbles = e.target.value === 'none' ? 'off' : 'on'; window.som?.('aba'); });
-  $('bitwaveModeSel')?.addEventListener('change', (e) => { safeSet(BW_MODE_KEY, e.target.value); document.documentElement.dataset.bwMode = e.target.value; acionarFlashTV(); });
-
-  const group = $('aeroBubblesGroup');
-  if (group) {
+  function iniciarBolhasAero() {
+    const group = $('aeroBubblesGroup');
+    if (!group) return;
     const bolhas = Array.from({ length: 16 }, () => ({ x: Math.random() * 1000, y: Math.random() * 1000, r: 14 + Math.random() * 44, vy: 0.35 + Math.random() * 0.75, fase: Math.random() * Math.PI * 2 }));
     const els = bolhas.map((b) => {
       const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
@@ -123,12 +132,23 @@
     requestAnimationFrame(tick);
   }
 
-  addEventListener('pointermove', (e) => {
-    if (document.documentElement.dataset.skin !== 'aero') return;
-    document.documentElement.style.setProperty('--px', `${((e.clientX / innerWidth - 0.5) * -18).toFixed(1)}px`);
-    document.documentElement.style.setProperty('--py', `${((e.clientY / innerHeight - 0.5) * -18).toFixed(1)}px`);
-  }, { passive: true });
+  function init() {
+    document.querySelectorAll('#skinList button').forEach((b) => b.addEventListener('click', () => { safeSet(SKIN_KEY, b.dataset.skin); aplicarSkin(b.dataset.skin); window.som?.('novo'); }));
+    $('aeroFundoSel')?.addEventListener('change', (e) => { safeSet(AERO_BUB_KEY, e.target.value); document.documentElement.dataset.aeroBubbles = e.target.value === 'none' ? 'off' : 'on'; window.som?.('aba'); });
+    $('bitwaveModeSel')?.addEventListener('change', (e) => { safeSet(BW_MODE_KEY, e.target.value); document.documentElement.dataset.bwMode = e.target.value; acionarFlashTV(); });
+    $('darksynthFundoSel')?.addEventListener('change', (e) => { safeSet(DS_MOTION_KEY, e.target.value); document.documentElement.dataset.dsMotion = e.target.value; window.som?.('aba'); });
+    $('bitwaveFundoSel')?.addEventListener('change', (e) => { safeSet(BW_MOTION_KEY, e.target.value); document.documentElement.dataset.bwMotion = e.target.value; acionarFlashTV(); });
+    iniciarBolhasAero();
+    addEventListener('pointermove', (e) => {
+      if (document.documentElement.dataset.skin !== 'aero') return;
+      document.documentElement.style.setProperty('--px', `${((e.clientX / innerWidth - 0.5) * -18).toFixed(1)}px`);
+      document.documentElement.style.setProperty('--py', `${((e.clientY / innerHeight - 0.5) * -18).toFixed(1)}px`);
+    }, { passive: true });
+    const a = safeGet(SKIN_KEY, 'crt');
+    aplicarSkin(a);
+    if (a !== 'crt') { $('crtThemeBox')?.classList.add('hidden'); $('crtFundoBox')?.classList.add('hidden'); }
+  }
 
-  const sync = () => { const a = safeGet(SKIN_KEY, 'crt'); aplicarSkin(a); if (a !== 'crt') { $('crtThemeBox')?.classList.add('hidden'); $('crtFundoBox')?.classList.add('hidden'); } };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync, { once: true }); else sync();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+  else init();
 })();

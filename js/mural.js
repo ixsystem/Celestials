@@ -12,7 +12,12 @@
   const col = () => firebase.firestore().collection('posts');
   const alter = (id) => window.CEL?.data?.alters?.find((a) => a.id === id) || null;
   const EMOJIS = [...'🌙⭐🔥🌊🌵🌹🍒🍓🍋🍉🍇🍑🥝🍕🍩🍪🧁🍫🍬🍜🍣🥐☕🧋🔮🗝🕯💎🎲🎭🎧🎸🎹📷📚🧸🎈🎀👑💍🪐☄🌈❄⚡🌋🗻🌅🌌🏰⛺🚀⚓🧭⌛💌🪞🧪'];
+  const REACTION_EMOJIS = EMOJIS.slice(0, 32);
   const rosto = (id) => (EMOJIS.includes(emojis[id]) ? emojis[id] : '❔');
+  const emojiDoTeclado = (text) => {
+    const clean = norm(text).replace(/[\s\u200d\uFE0F]/g, '');
+    return clean.match(/\p{Extended_Pictographic}/gu)?.slice(0, 3).join('') || '';
+  };
 
   const matches = (id) => {
     const sw = window.CEL?.data?.swipes || {}, me = alter(id);
@@ -61,6 +66,28 @@
     return c ? `${fb} (${c}).` : fb;
   }
 
+  async function alternarReacao(postId, alterId, emoji) {
+    const uid = eu();
+    if (!uid || !postId || !alterId || !emoji) throw new Error('Sessão inválida.');
+    const ref = col().doc(postId);
+    await firebase.firestore().runTransaction(async (t) => {
+      const snap = await t.get(ref);
+      if (!snap.exists) throw new Error('Post não encontrado.');
+      const atual = Array.isArray(snap.data()?.reactions) ? snap.data().reactions : [];
+      const seen = new Set();
+      const limpo = atual.filter((r) => {
+        const key = `${r?.alterId || ''}:${r?.emoji || ''}`;
+        if (!r?.alterId || !r?.emoji || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+      const index = limpo.findIndex((r) => r.alterId === alterId && r.emoji === emoji);
+      if (index >= 0) limpo.splice(index, 1);
+      else limpo.push({ id: `r_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, alterId, ownerUid: uid, emoji, ts: Date.now() });
+      t.update(ref, { reactions: limpo });
+    });
+  }
+
   function desenhar() {
     const feed = $('feed'), meu = window.CEL?.state?.frontingId, eumesmo = alter(meu);
     if (!feed || !eumesmo) return;
@@ -74,7 +101,14 @@
     feed.querySelectorAll('.post').forEach((el) => { const inp = el.querySelector('input[type="text"]'); if (inp && el.dataset.id) rascunho[el.dataset.id] = inp.value; });
 
     feed.innerHTML = lista.map((p) => {
-      const likes = Array.isArray(p.likes) ? p.likes : [], thread = obterThread(p, ids), rep = replyState[p.id];
+      const likes = Array.isArray(p.likes) ? p.likes : [], reactions = Array.isArray(p.reactions) ? p.reactions : [];
+      const thread = obterThread(p, ids), rep = replyState[p.id];
+      const reactionCounts = {};
+      reactions.forEach((r) => { if (r?.emoji) reactionCounts[r.emoji] = (reactionCounts[r.emoji] || 0) + 1; });
+      const reactionHtml = REACTION_EMOJIS.map((emoji) => {
+        const ativa = reactions.some((r) => r?.alterId === meu && r?.emoji === emoji);
+        return `<button type="button" class="btn btn-sm ${ativa ? 'btn-primary' : ''}" data-acao="reaction" data-emoji="${esc(emoji)}" aria-label="Reagir com ${esc(emoji)}">${esc(emoji)} ${reactionCounts[emoji] || 0}</button>`;
+      }).join('');
       const restMs = Math.max(0, fim(p) - agora);
       const threadHtml = thread.map((c) => {
         const em = rosto(c.alterId), tEm = c.replyTo ? rosto(c.replyTo) : null;
@@ -83,7 +117,7 @@
         return `<div class="item-last" style="white-space:normal;display:flex;align-items:flex-start;justify-content:space-between;gap:6px;padding:4px 6px;border-left:2px solid var(--green-sage);background:rgba(0,0,0,0.12);"><div style="flex:1;min-width:0;word-break:break-word;">${prefix} ${esc(c.text)}</div><div style="display:flex;gap:4px;flex-shrink:0;"><button type="button" class="btn btn-sm" data-acao="responder" data-alvo="${esc(c.alterId)}">↳</button>${canDel ? `<button type="button" class="btn btn-sm" data-acao="descomentar" data-cid="${esc(c.id)}" data-legacy="${c.legacy ? '1' : '0'}">X</button>` : ''}</div></div>`;
       }).join('');
       const repBadge = rep ? `<div class="field-hint" style="display:flex;align-items:center;gap:6px;">Respondendo a <b>${esc(rosto(rep.replyToAlterId))}</b><button type="button" class="btn btn-sm" data-acao="cancelar-resp">X</button></div>` : '';
-      return `<article class="post" data-id="${esc(p.id)}" data-fim="${fim(p)}"><div class="item-meta"><span style="font-size:22px">${esc(rosto(p.alter))}</span>${p.alter === meu ? '(você) ' : ''}• ${new Date(Number(p.ts || 0)).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</div>${p.text ? `<p style="white-space:pre-wrap;word-break:break-word;">${esc(p.text)}</p>` : ''}${p.img ? `<img referrerpolicy="no-referrer" loading="lazy" src="${esc(p.img)}" alt="Foto do post" style="width:100%;max-height:360px;object-fit:contain" />` : ''}<div class="field-hint">some em ${Math.floor(restMs / 3600000)}h ${Math.floor(restMs / 60000) % 60}min</div><div style="display:flex;gap:8px"><button type="button" class="btn btn-sm ${likes.includes(meu) ? 'btn-primary' : ''}" data-acao="like">&#9829; ${likes.length}</button>${uid && p.ownerUid === uid ? '<button type="button" class="btn btn-danger btn-sm" data-acao="apagar">APAGAR</button>' : ''}</div><div style="display:flex;flex-direction:column;gap:5px;">${threadHtml}</div>${repBadge}<div style="display:flex;gap:6px"><input type="text" maxlength="200" placeholder="${rep ? 'Responder...' : 'Comentar'}" /><button type="button" class="btn btn-sm" data-acao="comentar" ${comentandoEm.has(p.id) ? 'disabled' : ''}>↳</button></div></article>`;
+      return `<article class="post" data-id="${esc(p.id)}" data-fim="${fim(p)}"><div class="item-meta"><span style="font-size:22px">${esc(rosto(p.alter))}</span>${p.alter === meu ? '(você) ' : ''}• ${new Date(Number(p.ts || 0)).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</div>${p.text ? `<p style="white-space:pre-wrap;word-break:break-word;">${esc(p.text)}</p>` : ''}${p.img ? `<img referrerpolicy="no-referrer" loading="lazy" src="${esc(p.img)}" alt="Foto do post" style="width:100%;max-height:360px;object-fit:contain" />` : ''}<div class="field-hint">some em ${Math.floor(restMs / 3600000)}h ${Math.floor(restMs / 60000) % 60}min</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-sm ${likes.includes(meu) ? 'btn-primary' : ''}" data-acao="like" aria-label="Curtir com coração">♥ CORAÇÃO ${likes.length}</button>${uid && p.ownerUid === uid ? '<button type="button" class="btn btn-danger btn-sm" data-acao="apagar">APAGAR</button>' : ''}</div><div class="chip-row" style="margin-top:6px">${reactionHtml}</div><div style="display:flex;gap:6px;margin-top:6px"><input type="text" class="reaction-input" maxlength="8" inputmode="text" placeholder="Outro emoji..." aria-label="Escolher emoji pelo teclado" /><button type="button" class="btn btn-sm" data-acao="reaction-custom">REAGIR</button></div><div style="display:flex;flex-direction:column;gap:5px;">${threadHtml}</div>${repBadge}<div style="display:flex;gap:6px"><input type="text" maxlength="200" placeholder="${rep ? 'Responder...' : 'Comentar'}" /><button type="button" class="btn btn-sm" data-acao="comentar" ${comentandoEm.has(p.id) ? 'disabled' : ''}>↳</button></div></article>`;
     }).join('') || '<div class="empty-box">Nada por aqui ainda.</div>';
 
     feed.querySelectorAll('.post').forEach((el) => {
@@ -134,6 +168,19 @@
     if (acao === 'responder') { replyState[p.id] = { replyToAlterId: b.dataset.alvo }; marca = ''; desenhar(); $('feed')?.querySelector(`.post[data-id="${CSS.escape(p.id)}"] input[type="text"]`)?.focus(); return; }
     if (acao === 'cancelar-resp') { delete replyState[p.id]; marca = ''; desenhar(); return; }
     if (acao === 'comentar') return enviarComentario(card, p, meu);
+    if (acao === 'reaction' || acao === 'reaction-custom') {
+      const emoji = acao === 'reaction' ? b.dataset.emoji : emojiDoTeclado(card.querySelector('.reaction-input')?.value || '');
+      if (!emoji) return alert('Escolha um emoji.');
+      try {
+        await alternarReacao(p.id, meu, emoji);
+        window.som?.('curtir');
+        marca = '';
+        desenhar();
+      } catch (err) {
+        alert(errMsg(err, 'Não foi possível reagir'));
+      }
+      return;
+    }
     if (acao === 'descomentar') {
       try {
         if (b.dataset.legacy === '1') await col().doc(p.id).update({ autor: meu, ['comments.' + meu]: firebase.firestore.FieldValue.delete() });
@@ -148,8 +195,13 @@
     }
     if (acao === 'like' && eu()) {
       const F = firebase.firestore.FieldValue, likes = Array.isArray(p.likes) ? p.likes : [], ja = likes.includes(meu);
-      window.registrar?.((w) => { w.curtiu[p.alter] = ja ? 0 : 1; });
-      col().doc(p.id).update({ likes: ja ? F.arrayRemove(meu) : F.arrayUnion(meu) }).catch(() => {});
+      try {
+        await col().doc(p.id).update({ likes: ja ? F.arrayRemove(meu) : F.arrayUnion(meu) });
+        window.registrar?.((w) => { w.curtiu[p.alter] = ja ? 0 : 1; });
+        window.som?.('curtir');
+      } catch (err) {
+        alert(errMsg(err, 'Não foi possível atualizar o coração'));
+      }
     }
   });
 
@@ -199,7 +251,7 @@
     }
     const meu = window.CEL?.state?.frontingId;
     cuidarEmojis();
-    const nova = JSON.stringify([meu, emojis, Math.floor(Date.now() / 60000), posts.map((p) => [p.id, p.ts, p.dur, p.likes?.length || 0, p.commentsThread?.length || 0]), matches(meu).map((a) => a.id), replyState]);
+    const nova = JSON.stringify([meu, emojis, Math.floor(Date.now() / 60000), posts.map((p) => [p.id, p.ts, p.dur, p.likes?.length || 0, p.reactions?.length || 0, p.commentsThread?.length || 0]), matches(meu).map((a) => a.id), replyState]);
     if (nova === marca) return;
     marca = nova;
     desenhar();

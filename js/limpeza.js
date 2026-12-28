@@ -65,20 +65,30 @@
    */
   async function apagarAlterCascata(alterId) {
     if (!eu() || !alterId) return;
-    const F = firebase.firestore.FieldValue;
+    const alterRef = db().collection('alters').doc(alterId);
+    const alter = await alterRef.get();
+    if (!alter.exists || alter.data()?.ownerUid !== eu()) throw new Error('Você não é dono deste perfil.');
     const batch = db().batch();
 
-    batch.delete(db().collection('alters').doc(alterId));
-    batch.delete(db().collection('alters').doc(alterId).collection('private').doc('data'));
-    batch.delete(db().collection('swipes').doc(alterId));
+    batch.delete(alterRef);
+    batch.delete(alterRef.collection('private').doc('data'));
+    batch.delete(alterRef.collection('private').doc('postMatch'));
     batch.delete(db().collection('placar').doc(alterId));
 
-    const swSnap = await db().collection('swipes').get();
-    swSnap.docs.forEach((d) => {
-      if (d.id !== alterId && d.data()?.[alterId] !== undefined) {
-        batch.set(d.ref, { [alterId]: F.delete() }, { merge: true });
-      }
+    const uid = eu();
+    const swSnaps = await Promise.all([
+      db().collection('swipes').where('fromUid', '==', uid).get(),
+      db().collection('swipes').where('toUid', '==', uid).get()
+    ]);
+    const swDocs = new Map();
+    swSnaps.forEach((snap) => snap.docs.forEach((d) => swDocs.set(d.id, d)));
+    [...swDocs.values()].forEach((d) => {
+      const s = d.data() || {};
+      if (s.de === alterId || s.para === alterId) batch.delete(d.ref);
     });
+
+    const grants = await alterRef.collection('privateAccess').get();
+    grants.docs.forEach((d) => batch.delete(d.ref));
 
     await batch.commit();
   }

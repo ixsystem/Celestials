@@ -5,7 +5,6 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const INTENTIONS = ['Amizade', 'Relação platônica', 'QPR', 'Alterous', 'Namoro', 'Família', 'Algo casual'];
-  const BLIND_SYSTEMS = new Set(['ix', 'corvideus', 'leciel', 'IX / Nihility', 'Corvideus', 'Le Ciel']);
   const norm = (v) => (typeof v === 'string' ? v.normalize('NFC') : '');
   const chatKey = (a, b) => [String(a || ''), String(b || '')].sort().join('__');
   const eu = () => (firebase.apps.length ? firebase.auth().currentUser?.uid : null);
@@ -33,9 +32,9 @@
     $('recadoOutro').insertAdjacentElement('afterend', intentsBanner);
   }
 
-  let chaveAtiva = null, unsubStatus = null, unsubChatDoc = null, unsubBlind = null;
+  let chaveAtiva = null, unsubStatus = null, unsubChatDoc = null;
   let outroLido = 0, digitouEm = 0, ultimoSinal = null, meuEnvio = 0, meuLido = 0;
-  let savingIntent = false, undoingMatch = false, lastBlindFlashKey = '', alterAnterior = null;
+  let savingIntent = false, undoingMatch = false, alterAnterior = null;
 
   const lidos = {}, intentsCache = {}, statusPeerCache = {}, ouvindoStatusEu = {}, ouvindoChatDoc = {};
   const vistas = new Set();
@@ -75,13 +74,17 @@
 
   const renderIntentsBanner = (k) => {
     if (!intentsBanner) return;
-    const list = Array.isArray(intentsCache[k]) ? intentsCache[k] : [];
-    if (!k || !list.length) {
+    const map = intentsCache[k] || {};
+    const me = S().frontingId, [a, b] = String(k || '').split('__'), peer = me === a ? b : a;
+    const mine = Array.isArray(map[me]) ? map[me] : [];
+    const outro = Array.isArray(map[peer]) ? map[peer] : [];
+    if (!k || (!mine.length && !outro.length)) {
       intentsBanner.innerHTML = '';
       intentsBanner.classList.add('hidden');
       return;
     }
-    intentsBanner.innerHTML = '<span class="field-label">INTENÇÕES:</span> ' + list.map((it) => `<span class="status-tag">${esc(norm(it))}</span>`).join(' ');
+    const bloco = (label, list) => list.length ? `<span class="field-label">${label}:</span> ${list.map((it) => `<span class="status-tag">${esc(norm(it))}</span>`).join(' ')}` : '';
+    intentsBanner.innerHTML = [bloco('VOCÊ', mine), bloco('OUTRO', outro)].filter(Boolean).join(' • ');
     intentsBanner.classList.remove('hidden');
   };
 
@@ -112,7 +115,7 @@
   function abrirModalIntencoes(peerId) {
     const me = S().frontingId, peer = getAlter(peerId);
     if (!me || !peer) return;
-    const k = chatKey(me, peerId), atuais = new Set(intentsCache[k] || []);
+    const k = chatKey(me, peerId), atuais = new Set(intentsCache[k]?.[me] || []);
     const bd = document.createElement('div');
     bd.className = 'modal-backdrop';
     bd.innerHTML = `<div class="modal-panel" style="max-width:390px;"><div class="modal-header"><div><h3 class="modal-title">INTENÇÕES</h3><p class="modal-sub">Com ${esc(peer.name)} (mín. 1)</p></div><button type="button" class="btn btn-sm" data-close>X</button></div><div class="modal-body"><div class="chip-row" data-chips></div><div class="alert-error hidden" data-err></div></div><div class="modal-footer"><button type="button" class="btn btn-primary" style="flex:1;" data-save>SALVAR</button></div></div>`;
@@ -144,17 +147,34 @@
       if (saveBtn) saveBtn.disabled = true;
       try {
         await garantirChatDoc(k);
+        let resultado = { intents: lista, incompatible: false };
         if (window.CEL_CLOUD?.saveIntentions) {
-          await window.CEL_CLOUD.saveIntentions(me, peerId, lista);
+          resultado = await window.CEL_CLOUD.saveIntentions(me, peerId, lista);
         } else {
           const [alterA, alterB] = k.split('__');
           const uids = [...new Set([getAlter(alterA)?.ownerUid, getAlter(alterB)?.ownerUid, eu()].filter(Boolean))];
-          await db().doc(`chats/${k}`).set({ alterA, alterB, uids, intents: lista, updatedAt: Date.now() }, { merge: true });
+          const ref = db().doc(`chats/${k}`);
+          await ref.set({ alterA, alterB, uids, intents: lista, intentsByAlter: { [me]: lista }, updatedAt: Date.now() }, { merge: true });
+          const snap = await ref.get();
+          const map = snap.data()?.intentsByAlter || {};
+          const mine = map[me] || [], peerList = map[peerId] || [];
+          resultado.incompatible = mine.length && peerList.length && !mine.some((x) => peerList.includes(x));
+          if (resultado.incompatible && window.CEL_CLOUD?.undoMatch) await window.CEL_CLOUD.undoMatch(me, peerId);
         }
-        intentsCache[k] = lista;
+        intentsCache[k] = { ...(intentsCache[k] || {}), [me]: lista };
         renderIntentsBanner(k);
         window.som?.('curtir');
         bd.remove();
+        if (resultado.incompatible) {
+          limparEstadoDoPar(me, peerId);
+          $('chatModal')?.classList.add('hidden');
+          const toast = $('toast');
+          if (toast) {
+            toast.textContent = 'MATCH DESFEITO — INTENÇÕES INCOMPATÍVEIS';
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2600);
+          }
+        }
       } catch (err) {
         const isPerm = err?.code === 'permission-denied' || /permission/i.test(err?.message || '');
         showErr(isPerm ? 'Permissão negada ao salvar intenções.' : 'Falha ao salvar intenções.');
@@ -230,35 +250,6 @@
 
   $('btnDesfazer')?.addEventListener('click', desfazerMatchAtual);
 
-  function iniciarMonitorBlindMsn() {
-    if (!eu() || unsubBlind) return;
-    unsubBlind = db().collection('blind_dates').limit(30).onSnapshot((snap) => {
-      const meId = S().frontingId, me = getAlter(meId);
-      if (!me || !BLIND_SYSTEMS.has(me.system)) return;
-      const agora = Date.now();
-      const ativo = snap.docs.map((d) => ({ id: d.id, ...d.data() })).find((b) => (b.expiresAt || 0) > agora && (b.alterA === meId || b.alterB === meId));
-      if (!ativo) return;
-      const key = `${ativo.id}_${ativo.updatedAt || ativo.expiresAt}`;
-      if (key === lastBlindFlashKey) return;
-      lastBlindFlashKey = key;
-      window.som?.('msg');
-      const abaMural = document.querySelector('.nav-btn[data-tab="mural"]');
-      if (abaMural && $('tab-mural')?.classList.contains('hidden')) {
-        abaMural.classList.remove('msn-blink');
-        void abaMural.offsetWidth;
-        abaMural.classList.add('msn-blink');
-        setTimeout(() => abaMural.classList.remove('msn-blink'), 4500);
-      }
-      const toast = $('toast');
-      if (toast) {
-        const ult = Array.isArray(ativo.emojis) && ativo.emojis.length ? ativo.emojis[ativo.emojis.length - 1] : '✦';
-        toast.textContent = `MSN // Encontro às Cegas ${ult} (2h)`;
-        toast.classList.remove('hidden');
-        setTimeout(() => toast.classList.add('hidden'), 2600);
-      }
-    }, () => { unsubBlind = null; });
-  }
-
   const somLigado = () => { try { return localStorage.getItem('celestials_som') === '1'; } catch { return false; } };
   const atualizarRotuloSom = () => { if ($('btnSom')) $('btnSom').textContent = `SOM: ${somLigado() ? 'LIGADO' : 'DESLIGADO'}`; };
   $('btnSom')?.addEventListener('click', () => {
@@ -272,8 +263,6 @@
     if (!eu()) return;
     const state = S(), data = D();
     if (!state.frontingId) return;
-    iniciarMonitorBlindMsn();
-
     if (state.frontingId !== alterAnterior) {
       alterAnterior = state.frontingId;
       const est = lerEstado();
@@ -318,7 +307,10 @@
       const parts = [];
       if (st?.humor) parts.push(`HUMOR: ${st.humor}`);
       if (st?.recado) parts.push(`RECADO: ${st.recado}`);
-      if (Array.isArray(ints) && ints.length) parts.push(`INTENÇÕES: ${ints.join(', ')}`);
+      const mine = Array.isArray(ints?.[state.frontingId]) ? ints[state.frontingId] : [];
+      const outro = Array.isArray(ints?.[peerId]) ? ints[peerId] : [];
+      if (mine.length) parts.push(`VOCÊ: ${mine.join(', ')}`);
+      if (outro.length) parts.push(`OUTRO: ${outro.join(', ')}`);
       if (metaEl && parts.length) metaEl.textContent = parts.join(' • ');
 
       const actions = card?.querySelector('.item-actions');
@@ -354,8 +346,13 @@
 
     if (chaveAtiva && !unsubChatDoc) {
       unsubChatDoc = db().doc(`chats/${chaveAtiva}`).onSnapshot((d) => {
-        if (d.exists && Array.isArray(d.data().intents)) {
-          intentsCache[chaveAtiva] = d.data().intents.map((x) => norm(x));
+        if (d.exists) {
+          const dados = d.data() || {};
+          if (dados.intentsByAlter && typeof dados.intentsByAlter === 'object') {
+            intentsCache[chaveAtiva] = Object.fromEntries(Object.entries(dados.intentsByAlter).map(([id, list]) => [id, Array.isArray(list) ? list.map((x) => norm(x)) : []]));
+          } else if (Array.isArray(dados.intents)) {
+            intentsCache[chaveAtiva] = { [S().frontingId]: dados.intents.map((x) => norm(x)) };
+          }
           renderIntentsBanner(chaveAtiva);
         }
       }, () => { unsubChatDoc = null; });
@@ -402,4 +399,3 @@
     gravarStatus({ digitando: 0 });
   });
 })();
-```

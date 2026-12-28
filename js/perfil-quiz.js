@@ -105,6 +105,44 @@
       if ($('fPrivSafewordOn') && $('fPrivSafeword')) $('fPrivSafeword').classList.toggle('hidden', $('fPrivSafewordOn').value !== 'sim');
     }
 
+    function limparCamposPrivadosNoForm() {
+      ['fPrivAvisos', 'fPrivAdeptoOutro', 'fPrivatePhoto', 'fPrivSafeword', 'fPrivLimites'].forEach((id) => {
+        if ($(id)) $(id).value = '';
+      });
+      if ($('fPrivSafewordOn')) $('fPrivSafewordOn').value = 'nao';
+      form.querySelectorAll('#fPrivAdeptos .chip').forEach((chip) => {
+        chip.classList.remove('active');
+        chip.setAttribute('aria-pressed', 'false');
+      });
+      $('fPrivSafeword')?.classList.add('hidden');
+    }
+
+    async function carregarDadosPrivadosNoForm(id) {
+      limparCamposPrivadosNoForm();
+      try {
+        const dados = await window.Nuvem?.getPrivateData?.(id);
+        if (!dados) return;
+        if ($('fPrivAvisos')) $('fPrivAvisos').value = dados.avisos || '';
+        if ($('fPrivAdeptoOutro')) $('fPrivAdeptoOutro').value = dados.adeptoOutro || '';
+        if ($('fPrivatePhoto')) $('fPrivatePhoto').value = dados.privatePhoto || '';
+        if ($('fPrivSafewordOn')) $('fPrivSafewordOn').value = dados.safewordOn ? 'sim' : 'nao';
+        if ($('fPrivSafeword')) {
+          $('fPrivSafeword').value = dados.safeword || '';
+          $('fPrivSafeword').classList.toggle('hidden', !dados.safewordOn);
+        }
+        if ($('fPrivLimites')) $('fPrivLimites').value = dados.limites || '';
+        const adeptos = new Set(Array.isArray(dados.adeptos) ? dados.adeptos : []);
+        form.querySelectorAll('#fPrivAdeptos .chip').forEach((chip) => {
+          const ativo = adeptos.has(chip.dataset.adepto || chip.dataset.val || chip.textContent.trim());
+          chip.classList.toggle('active', ativo);
+          chip.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+        });
+      } catch (err) {
+        setAviso('Não foi possível carregar os dados privados.');
+        console.warn('[CELESTIALS] Falha ao carregar dados privados:', err);
+      }
+    }
+
     function sincronizarRestricaoIdade() {
       const isMenor = menor();
       form.querySelectorAll('#fInterestChips .chip').forEach((c) => {
@@ -120,6 +158,8 @@
       INTERESSES_ARO: INTERESSES_COMPLETOS,
       ADEPTOS_OPCOES: ADEPTOS_VALIDOS,
       garantirCamposPrivadosNoForm: garantirChipsPrivados,
+      limparCamposPrivadosNoForm,
+      carregarDadosPrivadosNoForm,
       lerDadosPrivadosDoForm: () => {
         garantirChipsPrivados();
         const swOn = $('fPrivSafewordOn')?.value === 'sim';

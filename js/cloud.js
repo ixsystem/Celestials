@@ -6,23 +6,15 @@
     'NXdS8hK9ATMaZu2nefYjjxS5i4J2': 'Corvideus',
     'cLJvvhSfqlMFXSe5euKV2XYwaeB2': 'Le Ciel'
   };
-  const PRIV = ['peaceCoffin', 'position', 'vanillaBdsm', 'bdsmRole', 'aftercare', 'bdsmOutro', 'dinamicas', 'dinamicaTexto', 'fetiches'];
+  const PRIV = ['peaceCoffin', 'position', 'vanillaBdsm', 'bdsmRole', 'aftercare', 'bdsmOutro', 'dinamicaTexto', 'fetiches'];
   const ADEPTOS_VALIDOS = ['Roleplay', 'Dark kinks', 'Weird kinks'];
   const VALIDADE = 5 * 24 * 3600 * 1000;
-  const BLIND_VALIDADE = 2 * 3600 * 1000;
   const STORAGE_EMAIL_KEY = 'celestials_last_email';
 
   const menor = (a) => !!a && Number(a.age) < 18;
   window.ehMenor = menor;
   const norm = (v) => (typeof v === 'string' ? v.normalize('NFC') : '');
   const chatKey = (a, b) => [String(a || ''), String(b || '')].sort().join('__');
-
-  function extractEmojisOnly(text, maxCount = 3) {
-    const clean = norm(text).replace(/[\s\u200d\uFE0F]/g, '');
-    if (!clean) return '';
-    const matches = clean.match(/\p{Extended_Pictographic}/gu);
-    return matches ? matches.slice(0, maxCount).join('') : '';
-  }
 
   function limpar(a) {
     if (!menor(a)) return a;
@@ -237,6 +229,8 @@
       batch.delete(db.doc(`swipes/${a}__${b}`));
       batch.delete(db.doc(`swipes/${b}__${a}`));
       batch.delete(db.doc(`chats/${k}`));
+      batch.delete(db.doc(`alters/${a}/privateAccess/${uid}`));
+      batch.delete(db.doc(`alters/${b}/privateAccess/${uid}`));
       const st = await db.collection(`chats/${k}/status`).get().catch(() => null);
       st?.docs.forEach((d) => batch.delete(d.ref));
       const ms = await db.collection(`chats/${k}/messages`).get().catch(() => null);
@@ -244,6 +238,7 @@
       await batch.commit();
       delete swipes[`${a}__${b}`]; delete swipes[`${b}__${a}`];
       delete chats[k]; delete msgs[k];
+      delete grantsSincronizados[a]; delete grantsSincronizados[b];
       if (subMsg[k]) { subMsg[k](); delete subMsg[k]; }
       montar();
     });
@@ -254,8 +249,17 @@
     const k = chatKey(alterA, alterB), [id1, id2] = k.split('__');
     const clean = [...new Set((Array.isArray(intents) ? intents : []).map((x) => norm(x).trim()).filter(Boolean))];
     const uids = [...new Set([alters[id1]?.ownerUid, alters[id2]?.ownerUid, uid].filter(Boolean))];
-    await db.doc(`chats/${k}`).set({ alterA: id1, alterB: id2, uids, intents: clean, updatedAt: Date.now() }, { merge: true });
-    return clean;
+    const ref = db.doc(`chats/${k}`);
+    await runIdempotent(`intent:${k}:${alterA}`, async () => {
+      await ref.set({ alterA: id1, alterB: id2, uids, intents: clean, intentsByAlter: { [alterA]: clean }, updatedAt: Date.now() }, { merge: true });
+    });
+    const snap = await ref.get();
+    const map = snap.data()?.intentsByAlter || {};
+    const mine = Array.isArray(map[alterA]) ? map[alterA] : clean;
+    const peer = Array.isArray(map[alterB]) ? map[alterB] : [];
+    const incompatible = mine.length > 0 && peer.length > 0 && !mine.some((x) => peer.includes(x));
+    if (incompatible) await undoMatch(alterA, alterB);
+    return { intents: clean, incompatible };
   }
 
   async function updatePresenceStatus(alterA, alterB, patch) {
@@ -283,23 +287,6 @@
     };
     await db.doc(`posts/${postId}`).update({ autor: entry.alterId, commentsThread: firebase.firestore.FieldValue.arrayUnion(entry) });
     return entry;
-  }
-
-  async function upsertBlindDate(payload) {
-    if (!uid || !db || !payload) throw new Error('Sessão inválida.');
-    const a = String(payload.alterA || ''), b = String(payload.alterB || '');
-    if (!a || !b || a === b) throw new Error('Par inválido.');
-    const docId = String(payload.id || `blind_${[a, b].sort().join('__')}`);
-    const emojis = Array.isArray(payload.emojis) ? payload.emojis.map((e) => extractEmojisOnly(e, 3)).filter(Boolean).slice(-24) : [];
-    const now = Date.now();
-    const record = {
-      id: docId, alterA: a, alterB: b,
-      systemA: norm(payload.systemA || alters[a]?.system || ''), systemB: norm(payload.systemB || alters[b]?.system || ''),
-      ownerUidA: alters[a]?.ownerUid || uid, ownerUidB: alters[b]?.ownerUid || null,
-      emojis, createdAt: Number(payload.createdAt) || now, expiresAt: Number(payload.expiresAt) || now + BLIND_VALIDADE, updatedAt: now
-    };
-    await db.doc(`blind_dates/${docId}`).set(record, { merge: true });
-    return record;
   }
 
   window.Nuvem = {
@@ -369,6 +356,6 @@
 
   window.CEL_CLOUD = {
     getSavedEmail: () => { try { return localStorage.getItem(STORAGE_EMAIL_KEY) || ''; } catch { return ''; } },
-    undoMatch, saveIntentions, updatePresenceStatus, addPostComment, upsertBlindDate, extractEmojisOnly
+    undoMatch, saveIntentions, updatePresenceStatus, addPostComment
   };
 })();

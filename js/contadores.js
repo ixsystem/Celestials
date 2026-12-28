@@ -10,14 +10,14 @@
   const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
   const ehLike = (v) => v === 'like' || v === 'super';
 
-  let unsubPosts = null, unsubJogos = null, unsubPartidas = null, unsubFama = null, unsubBlind = null;
-  let totalPostsAtivos = 0, totalSuperlikesGlobal = 0, totalPartidas = 0, totalBlindAtivos = 0;
+  let unsubPosts = null, unsubJogos = null, unsubPartidas = null, unsubFama = null;
+  let totalPostsAtivos = 0, totalSuperlikesGlobal = 0, totalPartidas = 0;
   let totalComentariosExternos = null, ultimoUid = null, ultimaAssinatura = '';
 
   function pararListeners() {
-    [unsubPosts, unsubJogos, unsubPartidas, unsubFama, unsubBlind].forEach((fn) => { try { fn?.(); } catch {} });
-    unsubPosts = unsubJogos = unsubPartidas = unsubFama = unsubBlind = null;
-    totalPostsAtivos = totalSuperlikesGlobal = totalPartidas = totalBlindAtivos = 0;
+    [unsubPosts, unsubJogos, unsubPartidas, unsubFama].forEach((fn) => { try { fn?.(); } catch {} });
+    unsubPosts = unsubJogos = unsubPartidas = unsubFama = null;
+    totalPostsAtivos = totalSuperlikesGlobal = totalPartidas = 0;
     totalComentariosExternos = null;
     ultimaAssinatura = '';
   }
@@ -50,13 +50,6 @@
     }, 0);
   }
 
-  function calcularBlindAtivos(frontId) {
-    const lista = D()?.blindDates;
-    if (!Array.isArray(lista) || !lista.length) return num(totalBlindAtivos);
-    const agora = Date.now();
-    return lista.filter((b) => b && num(b.expiresAt) > agora && (!frontId || b.alterA === frontId || b.alterB === frontId)).length;
-  }
-
   function renderContadores() {
     const box = $('contadores'), state = S();
     if (!box || !state?.frontingId) return;
@@ -65,10 +58,10 @@
 
     const frontId = state.frontingId;
     const m = calcularMatches(frontId), l = calcularLikesDados(frontId), sr = calcularSuperRestantes(frontId);
-    const c = calcularComentarios(), b = calcularBlindAtivos(frontId);
+    const c = calcularComentarios();
     const r = (D()?.alters || []).filter((a) => a.system === state.loggedSystem && a.status === 'draft').length;
 
-    const sig = `${frontId}|${totalPostsAtivos}|${m}|${l}|${sr}|${totalSuperlikesGlobal}|${totalPartidas}|${c}|${b}|${r}`;
+    const sig = `${frontId}|${totalPostsAtivos}|${m}|${l}|${sr}|${totalSuperlikesGlobal}|${totalPartidas}|${c}|${r}`;
     if (sig === ultimaAssinatura) return;
     ultimaAssinatura = sig;
 
@@ -78,8 +71,7 @@
       `<span>LIKES: <b>${num(l)}</b></span>`,
       `<span>SUPER REST.: <b>${num(sr)}/${SUPER_LIMIT}</b></span>`,
       `<span>PARTIDAS: <b>${num(totalPartidas)}</b></span>`,
-      `<span>COMENTÁRIOS: <b>${num(c)}</b></span>`,
-      `<span>CEGAS: <b>${num(b)}</b></span>`
+      `<span>COMENTÁRIOS: <b>${num(c)}</b></span>`
     ];
     if (r > 0) partes.push(`<span>RASCUNHOS: <b>${num(r)}</b></span>`);
     box.innerHTML = partes.join(' • ');
@@ -120,13 +112,6 @@
         () => { unsubJogos = null; }
       );
     }
-    if (!unsubBlind) {
-      unsubBlind = db().collection('blind_dates').limit(40).onSnapshot((snap) => {
-        const agora = Date.now(), frontId = S()?.frontingId;
-        totalBlindAtivos = snap.docs.filter((d) => { const b = d.data() || {}; return num(b.expiresAt) > agora && (!frontId || b.alterA === frontId || b.alterB === frontId); }).length;
-        renderContadores();
-      }, () => { unsubBlind = null; });
-    }
   }
 
   window.CEL_CONTADORES = {
@@ -149,4 +134,3 @@
     renderContadores();
   }, 2500);
 })();
-```

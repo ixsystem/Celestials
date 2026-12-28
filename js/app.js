@@ -30,8 +30,6 @@
     'Ciência', 'História', 'Viagens'
   ];
   const LOADER_ICONS = ['🪽', '🕯️', '<(￣︶￣)>', '⛧'];
-  const BLIND_ALLOWED_SYSTEMS = new Set(['IX / Nihility', 'Corvideus', 'Le Ciel']);
-  const BLIND_LABELS = { 'IX / Nihility': 'X', 'Le Ciel': 'Leciel', 'Corvideus': 'Corvídeos' };
   const SUPER_LIMIT = 5;
 
   const $ = (id) => document.getElementById(id);
@@ -62,8 +60,6 @@
   let deckGeracao = 0;
   let linguas = [];
   let gostos = [];
-  let blindDates = [];
-  let lastBlindNotifKey = '';
 
   const getMyAlters = () => data.alters.filter((a) => a.system === state.loggedSystem);
   const getAlter = (id) => data.alters.find((a) => a.id === id) || null;
@@ -240,83 +236,7 @@
   function switchMuralSec(sec) {
     state.activeMuralSec = sec || 'posts';
     document.querySelectorAll('#tab-mural [data-sec]').forEach((b) => b.classList.toggle('btn-primary', b.dataset.sec === state.activeMuralSec));
-    ['posts', 'blind', 'quiz', 'jogo', 'arcade', 'semana', 'ranking'].forEach((s) => $(`sec-${s}`)?.classList.toggle('hidden', s !== state.activeMuralSec));
-    if (state.activeMuralSec === 'blind') renderBlindDates();
-    if (state.activeMuralSec === 'ranking') renderRankingSection();
-  }
-
-  function isBlindMutual(a, b) {
-    if (!a || !b || a.system === b.system) return false;
-    if (!BLIND_ALLOWED_SYSTEMS.has(a.system) || !BLIND_ALLOWED_SYSTEMS.has(b.system)) return false;
-    const sw = data.swipes || {};
-    const ok1 = sw[a.id]?.[b.id] === 'like' || sw[a.id]?.[b.id] === 'super';
-    const ok2 = sw[b.id]?.[a.id] === 'like' || sw[b.id]?.[a.id] === 'super';
-    return ok1 && ok2 && window.ehMenor?.(a) === window.ehMenor?.(b);
-  }
-
-  function renderBlindDates() {
-    const box = $('sec-blind');
-    if (!box) return;
-    const me = getAlter(state.frontingId);
-    if (!me) { box.innerHTML = '<div class="empty-box">Selecione um alter na frente.</div>'; return; }
-    const candidates = data.alters.filter((a) => a.id !== me.id && a.status !== 'draft' && isBlindMutual(me, a));
-    const agora = Date.now();
-    const active = blindDates.filter((b) => (b.expiresAt || 0) > agora && (b.alterA === me.id || b.alterB === me.id));
-
-    box.innerHTML = `<div class="pin-box"><div class="field-label">ENCONTRO ÀS CEGAS (2H • SÓ EMOJIS)</div><select id="blindTargetSel"><option value="">Escolha um match de outro sistema...</option>${candidates.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(BLIND_LABELS[c.system] || c.system)} — ${escapeHtml(c.name)}</option>`).join('')}</select><div style="display:grid;grid-template-columns:1fr auto;gap:6px;"><input id="blindEmojiInput" type="text" maxlength="8" placeholder="Só emojis (ex.: 🌙✨)" /><button type="button" id="blindCreateBtn" class="btn btn-primary btn-sm">INICIAR 2H</button></div></div><div style="display:flex;flex-direction:column;gap:8px;">${active.length ? active.map((b) => {
-      const restMin = Math.max(1, Math.ceil(((b.expiresAt || 0) - agora) / 60000));
-      const emojis = Array.isArray(b.emojis) ? b.emojis : [];
-      return `<div class="post" data-bid="${escapeHtml(b.id)}"><div class="item-meta"><span>ATIVO • ${restMin} min</span><span class="status-tag">${escapeHtml(BLIND_LABELS[b.systemA] || '')} ↔ ${escapeHtml(BLIND_LABELS[b.systemB] || '')}</span></div><div style="font-size:20px;letter-spacing:4px;">${emojis.map((e) => escapeHtml(e)).join(' ') || '❔'}</div><div style="display:grid;grid-template-columns:1fr auto;gap:6px;"><input type="text" maxlength="8" class="blind-reply-input" placeholder="Enviar emoji..." /><button type="button" class="btn btn-sm blind-reply-btn">ENVIAR</button></div></div>`;
-    }).join('') : '<div class="empty-box">Nenhum encontro às cegas ativo.</div>'}</div>`;
-
-    const onlyEmoji = (txt) => {
-      const m = String(txt || '').replace(/[\s\u200d\uFE0F]/g, '').match(/\p{Extended_Pictographic}/gu);
-      return m ? m.slice(0, 3).join('') : '';
-    };
-
-    $('blindCreateBtn')?.addEventListener('click', () => {
-      const target = getAlter($('blindTargetSel')?.value || '');
-      const em = onlyEmoji($('blindEmojiInput')?.value || '') || '🌙';
-      if (!target || !isBlindMutual(me, target)) return UI.toast('Selecione um match mútuo de outro sistema.');
-      const id = `blind_${[me.id, target.id].sort().join('__')}`;
-      const payload = { id, alterA: me.id, alterB: target.id, systemA: me.system, systemB: target.system, emojis: [em], expiresAt: Date.now() + 2 * 3600 * 1000 };
-      blindDates = blindDates.filter((x) => x.id !== id).concat(payload);
-      firebase.firestore().collection('blind_dates').doc(id).set(payload, { merge: true }).catch(() => {});
-      window.som?.('msg');
-      renderBlindDates();
-    });
-
-    box.querySelectorAll('.blind-reply-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const card = btn.closest('[data-bid]'), bid = card?.dataset.bid, inp = card?.querySelector('.blind-reply-input');
-        const em = onlyEmoji(inp?.value || '');
-        if (!bid || !em) return UI.toast('Use apenas emojis.');
-        const entry = blindDates.find((x) => x.id === bid);
-        if (!entry) return;
-        entry.emojis = (entry.emojis || []).concat(em).slice(-24);
-        if (inp) inp.value = '';
-        firebase.firestore().collection('blind_dates').doc(bid).set({ emojis: entry.emojis }, { merge: true }).catch(() => {});
-        window.som?.('curtir');
-        renderBlindDates();
-      });
-    });
-  }
-
-  function renderRankingSection() {
-    const box = $('sec-ranking');
-    if (!box) return;
-    const scored = data.alters.filter((a) => a.status !== 'draft').map((a) => {
-      let likesRec = 0, supersRec = 0;
-      Object.entries(data.swipes || {}).forEach(([fromId, targets]) => {
-        if (fromId === a.id || !targets) return;
-        if (targets[a.id] === 'like') likesRec += 1;
-        if (targets[a.id] === 'super') supersRec += 1;
-      });
-      const emoji = Array.isArray(a.peaceCoffin) && a.peaceCoffin[0] ? a.peaceCoffin[0] : '✦';
-      return { id: a.id, emoji, likesRec, supersRec, score: likesRec + supersRec * 3 };
-    }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 10);
-
-    box.innerHTML = `<div class="pin-box"><div class="field-label">RANKING ANÔNIMO (1 SUPER = 3 LIKES)</div>${scored.length ? scored.map((x, i) => `<div class="item-card" style="padding:8px 10px;justify-content:space-between;"><span>#${i + 1} <span style="font-size:18px;">${escapeHtml(x.emoji)}</span></span><span class="status-tag">${x.score} PTS (${x.likesRec}♥ / ${x.supersRec}★)</span></div>`).join('') : '<div class="empty-box">Sem pontos no ranking ainda.</div>'}</div>`;
+    ['posts', 'quiz', 'jogo', 'arcade', 'semana', 'ranking'].forEach((s) => $(`sec-${s}`)?.classList.toggle('hidden', s !== state.activeMuralSec));
   }
 
   function renderAll() {
@@ -509,27 +429,6 @@
     if ($('closeMatchModalBtn')) $('closeMatchModalBtn').onclick = () => $('matchModal')?.classList.add('hidden');
     if ($('matchOpenChatBtn')) $('matchOpenChatBtn').onclick = () => { $('matchModal')?.classList.add('hidden'); if (state.lastMatchedPeerId) openChatModal(state.lastMatchedPeerId); };
     if ($('closeChatModalBtn')) $('closeChatModalBtn').onclick = () => { $('chatModal')?.classList.add('hidden'); state.activeChatPeerId = null; };
-    if ($('btnDesfazer')) {
-      $('btnDesfazer').onclick = async () => {
-        const peer = state.activeChatPeerId, eu = state.frontingId;
-        if (!peer || !eu || !confirm('Desfazer este match? A conversa sai da sua lista.')) return;
-        if (data.swipes[eu]) delete data.swipes[eu][peer];
-        if (data.swipes[peer]) delete data.swipes[peer][eu];
-        const meuDoc = firebase.firestore().doc('swipes/' + eu + '__' + peer);
-        const outroDoc = firebase.firestore().doc('swipes/' + peer + '__' + eu);
-        const res = await Promise.allSettled([meuDoc.delete(), outroDoc.delete()]);
-        if (res[0].status === 'rejected' && res[0].reason?.code === 'permission-denied') {
-          await meuDoc.set({ de: eu, para: peer, acao: 'unmatched', fromUid: firebase.auth().currentUser?.uid || '' }, { merge: true }).catch(() => {});
-        }
-        delete data.chats[chatKey(eu, peer)];
-        Storage.save(data);
-        reembaralharDeck();
-        $('chatModal')?.classList.add('hidden');
-        state.activeChatPeerId = null;
-        renderAll();
-        UI.toast('MATCH DESFEITO — PERFIL REINSERIDO');
-      };
-    }
     if ($('btnLimpar')) {
       $('btnLimpar').onclick = async () => {
         if (!confirm('Apagar todas as mensagens deste chat, para os dois lados?')) return;
@@ -834,22 +733,6 @@
     renderAll();
     if (!$('chatModal')?.classList.contains('hidden')) renderChatMessages();
   }, (e) => UI.toast('NÃO SALVOU: ' + (e?.code || 'erro')));
-
-  if (firebase.apps?.length) {
-    firebase.auth().onAuthStateChanged((user) => {
-      if (!user) return;
-      firebase.firestore().collection('blind_dates').limit(40).onSnapshot((snap) => {
-        blindDates = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        const me = getAlter(state.frontingId);
-        const active = me ? blindDates.filter((b) => (b.expiresAt || 0) > Date.now() && (b.alterA === me.id || b.alterB === me.id)) : [];
-        if (active.length) {
-          const latest = active[0], key = `${latest.id}_${latest.expiresAt}`;
-          if (key !== lastBlindNotifKey) { lastBlindNotifKey = key; window.som?.('msg'); UI.toast('MSN // Encontro às Cegas ativo (2h)'); }
-        }
-        if (state.activeTab === 'mural' && state.activeMuralSec === 'blind') renderBlindDates();
-      }, () => {});
-    });
-  }
 
   async function mudarConta(acao, ok) {
     try {
