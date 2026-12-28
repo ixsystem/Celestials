@@ -49,7 +49,7 @@
     }
   };
 
-    const DS_PALETAS = {
+  const DS_PALETAS = {
     neon: { nome: 'Neon Void', cor: '#f10393' },
     aqua: { nome: 'Cyber Aqua', cor: '#00d9ff' },
     crimson: { nome: 'Crimson Grid', cor: '#ff2e55' },
@@ -62,7 +62,7 @@
     mint: { nome: 'Mint CRT', cor: '#00f0ff' },
     arcade: { nome: 'Arcade Gold', cor: '#ffb86b' }
   };
-  
+
   const THEME_COLORS = {
     crt: '#050805',
     aero: '#58cbff',
@@ -124,7 +124,7 @@
     });
   }
 
-    function renderPresetsExtras(skin) {
+  function renderPresetsExtras(skin) {
     const box = $('skinPresetBox');
     const list = $('skinPresetList');
     const label = $('skinPresetLabel');
@@ -199,7 +199,7 @@
     root.dataset.bwPreset = bwPal;
     root.dataset.bitwavePalette = bwPal;
     root.dataset.bwMode = safeGet(BW_MODE_KEY, 'grid');
-    
+
     const isCrt = valida === 'crt';
     const isAero = valida === 'aero';
     const isBw = valida === 'bitwave';
@@ -219,7 +219,7 @@
       if ($('aeroFundoSel')) $('aeroFundoSel').value = safeGet(AERO_BUB_KEY, 'bubbles');
     } else if (isCrt) {
       window.aplicarTema?.(window.lerTema?.() || 'oliva');
-        } else {
+    } else {
       limparVarsCrtInline();
       if (isBw) {
         if ($('bitwaveModeSel')) $('bitwaveModeSel').value = safeGet(BW_MODE_KEY, 'grid');
@@ -317,5 +317,18 @@
     { passive: true }
   );
 
-  aplicarSkin(safeGet(SKIN_KEY, 'crt'));
+  const sincronizarTudo = () => {
+    const atual = safeGet(SKIN_KEY, 'crt');
+    aplicarSkin(atual);
+    if (atual !== 'crt') {
+      $('crtThemeBox')?.classList.add('hidden');
+      $('crtFundoBox')?.classList.add('hidden');
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', sincronizarTudo, { once: true });
+  } else {
+    sincronizarTudo();
+  }
 })();
