@@ -23,10 +23,20 @@
     damas: 'Damas'
   };
 
+  const EMOJIS_FALLBACK = ['🌙', '⭐', '🔥', '🌊', '🔮', '🗝', '💎', '🪐'];
+
   let unsubPlacar = null;
   let unsubFama = null;
   let placares = [];
   let famaDocs = [];
+
+  function emojiAnonimo(id) {
+    const em = window.CEL_MURAL?.emojiDe?.(id);
+    if (em && em !== '❔') return em;
+    let h = 0;
+    for (const c of String(id || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    return EMOJIS_FALLBACK[h % EMOJIS_FALLBACK.length];
+  }
 
   function garantirContainer() {
     let box = $('rankingBox');
@@ -108,7 +118,7 @@
       ? topFama
           .map(
             (x, i) =>
-              `<div class="item-meta"><b>#${i + 1}</b> ${esc(nomeAlter(x.id))} — ${x.pts} pts (♥ ${x.likes} • ★ ${x.supers})</div>`
+              `<div class="item-meta"><b>#${i + 1}</b> <span style="font-size:16px">${esc(emojiAnonimo(x.id))}</span> — ${x.pts} pts (♥ ${x.likes} • ★ ${x.supers})</div>`
           )
           .join('')
       : '<div class="field-hint">Sem pontuações de fama ainda.</div>';
@@ -128,9 +138,9 @@
       const liderArcade = topJogos[0];
       awardBox.innerHTML = `
         <div class="field-label">🏅 AWARDS SEMANAIS (${esc(sem)})</div>
-        <div class="item-meta">Destaque anônimo: <b>${
-          liderFama ? `${esc(nomeAlter(liderFama.id))} (${liderFama.pts} pts)` : 'Sem dados'
-        }</b></div>
+        <div class="item-meta">Destaque anônimo: <b style="font-size:18px">${
+          liderFama ? `${esc(emojiAnonimo(liderFama.id))}</b> (${liderFama.pts} pts)` : 'Sem dados</b>'
+        }</div>
         <div class="item-meta">Campeão arcade: <b>${
           liderArcade ? `${esc(nomeAlter(liderArcade.id))} (${liderArcade.total} vit.)` : 'Sem dados'
         }</b></div>
