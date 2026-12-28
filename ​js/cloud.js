@@ -21,8 +21,26 @@
 
   let db, uid, data, avisar, erro, subs = [], fila = Promise.resolve();
   let alters = {}, privados = {}, swipes = {}, chats = {}, msgs = {}, subPriv = {}, subMsg = {};
+  const grantsSincronizados = {};
 
   const VALIDADE = 5 * 24 * 3600 * 1000;
+
+  function sincronizarAcessosPrivados() {
+    if (!uid || !db) return;
+    const meusPerfis = Object.values(alters).filter((a) => a.ownerUid === uid && !menor(a));
+    const alvos = Object.values(alters).filter((a) => a.ownerUid !== uid && !menor(a));
+    alvos.forEach((alvo) => {
+      const correspondente = meusPerfis.find((meuAlter) =>
+        swipes[meuAlter.id + '__' + alvo.id]?.acao === 'like' &&
+        swipes[alvo.id + '__' + meuAlter.id]?.acao === 'like'
+      );
+      if (!correspondente || grantsSincronizados[alvo.id] === correspondente.id) return;
+      grantsSincronizados[alvo.id] = correspondente.id;
+      db.doc(`alters/${alvo.id}/privateAccess/${uid}`)
+        .set({ viewerUid: uid, viewerAlterId: correspondente.id })
+        .catch((e) => { delete grantsSincronizados[alvo.id]; console.warn('[CELESTIALS] Falha ao sincronizar acesso pós-match:', e); });
+    });
+  }
   setInterval(() => {
     let mudou = false;
     Object.keys(msgs).forEach((k) => {
@@ -39,6 +57,7 @@
     Object.values(swipes).forEach((s) => { (data.swipes[s.de] = data.swipes[s.de] || {})[s.para] = s.acao; });
     data.chats = {};
     Object.keys(msgs).forEach((k) => { data.chats[k] = [...msgs[k]]; });
+    sincronizarAcessosPrivados();
     avisar();
   }
 
@@ -95,8 +114,11 @@
         alters[a.id] = pub;
       }
       const ref = db.doc(`alters/${a.id}/private/data`);
-      if (menor(a)) { await ref.delete(); delete privados[a.id]; }
-      else if (Object.keys(priv).length && estavel(priv) !== estavel(privados[a.id])) {
+      if (menor(a)) {
+        await ref.delete();
+        await db.doc(`alters/${a.id}/private/postMatch`).delete();
+        delete privados[a.id];
+      } else if (Object.keys(priv).length && estavel(priv) !== estavel(privados[a.id])) {
         await ref.set(priv); privados[a.id] = priv;
       }
      } catch (e) { console.warn(e); falha = e; }
@@ -104,6 +126,9 @@
     for (const id of Object.keys(alters)) {
       if (alters[id].ownerUid !== uid || meus.some((a) => a.id === id)) continue;
       await db.doc(`alters/${id}/private/data`).delete();
+      await db.doc(`alters/${id}/private/postMatch`).delete();
+      const grants = await db.collection(`alters/${id}/privateAccess`).get();
+      await Promise.all(grants.docs.map((grant) => grant.ref.delete()));
       await db.doc('alters/' + id).delete();
       delete alters[id];
     }
@@ -116,6 +141,24 @@
         await tentar(() => db.doc('swipes/' + id).set({ de, para, acao, fromUid: uid, toUid: alters[para].ownerUid }));
       }
     }
+    // Cada usuário registra o próprio acesso quando existe like mútuo entre
+    // dois alters adultos. As regras do Firestore revalidam os dois swipes.
+    const meusPerfis = snap.alters
+      .filter((a) => a.system === UIDS[uid])
+      .map((a) => ({ ...a, ownerUid: uid, age: Number(a.age) }));
+    for (const alvo of Object.values(alters)) {
+      if (!alvo || alvo.ownerUid === uid || menor(alvo)) continue;
+      const correspondente = meusPerfis.find((meuAlter) =>
+        !menor(meuAlter) &&
+        snap.swipes?.[meuAlter.id]?.[alvo.id] === 'like' &&
+        snap.swipes?.[alvo.id]?.[meuAlter.id] === 'like'
+      );
+      const acessoRef = db.doc(`alters/${alvo.id}/privateAccess/${uid}`);
+      if (correspondente) {
+        await tentar(() => acessoRef.set({ viewerUid: uid, viewerAlterId: correspondente.id }));
+      }
+    }
+
     for (const [k, lista] of Object.entries(snap.chats)) {
       const [alterA, alterB] = k.split('__');
       const A = alters[alterA], B = alters[alterB];
@@ -162,10 +205,39 @@
       });
     },
     pendente() { return fila.then(() => db.waitForPendingWrites()); },
+    async getPrivateData(id) {
+      if (!uid || !id || !alters[id] || menor(alters[id])) return null;
+      const snap = await db.doc(`alters/${id}/private/postMatch`).get();
+      return snap.exists ? snap.data() : null;
+    },
+    async salvarDadosPosMatch(id, dados) {
+      if (!uid || !id) throw new Error('Sessão inválida.');
+      const perfil = alters[id];
+      if (!perfil || perfil.ownerUid !== uid) throw new Error('Você não é dono deste perfil.');
+      const ref = db.doc(`alters/${id}/private/postMatch`);
+      if (menor(perfil)) {
+        await ref.delete();
+        return;
+      }
+      const permitido = {
+        avisos: String(dados?.avisos || '').trim().slice(0, 1200),
+        adeptos: Array.isArray(dados?.adeptos) ? dados.adeptos.filter((v) => ['Roleplay', 'Dark kinks', 'Weird kinks'].includes(v)).slice(0, 3) : [],
+        adeptoOutro: String(dados?.adeptoOutro || '').trim().slice(0, 120),
+        privatePhoto: /^https?:\/\//i.test(String(dados?.privatePhoto || '')) ? String(dados.privatePhoto).slice(0, 1500) : '',
+        safewordOn: dados?.safewordOn === true,
+        safeword: dados?.safewordOn === true ? String(dados?.safeword || '').trim().slice(0, 120) : '',
+        limites: String(dados?.limites || '').trim().slice(0, 600),
+        updatedAt: Date.now()
+      };
+      const temConteudo = permitido.avisos || permitido.adeptos.length || permitido.adeptoOutro || permitido.privatePhoto || permitido.safewordOn || permitido.limites;
+      if (!temConteudo) await ref.delete();
+      else await ref.set(permitido);
+    },
     salvar(dados) {
       const snap = JSON.parse(JSON.stringify(dados));
-      fila = fila.then(() => gravar(snap)).catch(erro);
-      return fila;
+      const operacao = fila.catch(() => {}).then(() => gravar(snap));
+      fila = operacao.catch(erro);
+      return operacao;
     }
   };
 })();
