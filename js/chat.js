@@ -1,35 +1,12 @@
-/**
- * CELESTIALS — Módulo de Matches, Intenções e Chat
- * Fase 3: Gestão de intenções mútuas, humor/recado por alter na frente,
- * confirmação de leitura (★), indicador digitando..., não lidas, desfazer match
- * com devolução ao Discover, aviso MSN do Encontro às Cegas e limpeza de listeners.
- */
+```javascript
 (function () {
   'use strict';
 
   const $ = (id) => document.getElementById(id);
-  const escapeHtml = (s) =>
-    String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#39;'
-    }[c]));
-
-  const INTENTIONS = [
-    'Amizade',
-    'Relação platônica',
-    'QPR',
-    'Alterous',
-    'Namoro',
-    'Família',
-    'Algo casual'
-  ];
-
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const INTENTIONS = ['Amizade', 'Relação platônica', 'QPR', 'Alterous', 'Namoro', 'Família', 'Algo casual'];
   const BLIND_SYSTEMS = new Set(['ix', 'corvideus', 'leciel', 'IX / Nihility', 'Corvideus', 'Le Ciel']);
-
-  const normalizeText = (v) => (typeof v === 'string' ? v.normalize('NFC') : '');
+  const norm = (v) => (typeof v === 'string' ? v.normalize('NFC') : '');
   const chatKey = (a, b) => [String(a || ''), String(b || '')].sort().join('__');
   const eu = () => (firebase.apps.length ? firebase.auth().currentUser?.uid : null);
   const db = () => firebase.firestore();
@@ -37,7 +14,6 @@
   const S = () => window.CEL?.state || {};
   const getAlter = (id) => D().alters.find((a) => a.id === id) || null;
 
-  // Injeta indicador "digitando..." acima do formulário do chat se não existir
   const chatForm = $('chatForm');
   let avisoDigitando = $('chatDigitandoAviso');
   if (!avisoDigitando && chatForm) {
@@ -48,93 +24,56 @@
     chatForm.before(avisoDigitando);
   }
 
-  // Injeta faixa de intenções no topo do modal de chat se não existir
   let intentsBanner = $('chatIntentsBanner');
-  if (!intentsBanner && $('chatModal')) {
-    const recadoEl = $('recadoOutro');
+  if (!intentsBanner && $('chatModal') && $('recadoOutro')?.parentElement) {
     intentsBanner = document.createElement('div');
     intentsBanner.id = 'chatIntentsBanner';
     intentsBanner.className = 'humor-bar hidden';
-    intentsBanner.style.gap = '6px';
-    intentsBanner.style.flexWrap = 'wrap';
-    if (recadoEl && recadoEl.parentElement) {
-      recadoEl.insertAdjacentElement('afterend', intentsBanner);
-    }
+    intentsBanner.style.cssText = 'gap:6px;flex-wrap:wrap;';
+    $('recadoOutro').insertAdjacentElement('afterend', intentsBanner);
   }
 
-  let chaveAtiva = null;
-  let unsubStatus = null;
-  let unsubChatDoc = null;
-  let unsubBlind = null;
-  let outroLido = 0;
-  let digitouEm = 0;
-  let ultimoSinal = null;
-  let meuEnvio = 0;
-  let meuLido = 0;
-  let savingIntent = false;
-  let undoingMatch = false;
-  let lastBlindFlashKey = '';
+  let chaveAtiva = null, unsubStatus = null, unsubChatDoc = null, unsubBlind = null;
+  let outroLido = 0, digitouEm = 0, ultimoSinal = null, meuEnvio = 0, meuLido = 0;
+  let savingIntent = false, undoingMatch = false, lastBlindFlashKey = '', alterAnterior = null;
 
-  const lidos = {};
-  const intentsCache = {};
-  const statusPeerCache = {};
-  const ouvindoStatusEu = {};
-  const ouvindoChatDoc = {};
+  const lidos = {}, intentsCache = {}, statusPeerCache = {}, ouvindoStatusEu = {}, ouvindoChatDoc = {};
   const vistas = new Set();
   const inicio = Date.now();
-  let alterAnterior = null;
-
   const mensagens = (k = chaveAtiva) => (k ? D().chats[k] || [] : []);
 
   const gravarStatus = (dados, k = chaveAtiva) => {
     if (!k || !eu()) return Promise.resolve();
-    const payload = {};
-    if ('humor' in dados) payload.humor = normalizeText(dados.humor).slice(0, 60);
-    if ('recado' in dados) payload.recado = normalizeText(dados.recado).slice(0, 60);
-    if ('digitando' in dados) payload.digitando = Number(dados.digitando) || 0;
-    if ('lido' in dados) payload.lido = Number(dados.lido) || 0;
-    payload.updatedAt = Date.now();
-
-    return db()
-      .doc(`chats/${k}/status/${eu()}`)
-      .set(payload, { merge: true })
-      .catch((err) => {
-        console.warn('[CELESTIALS] gravarStatus:', err);
-      });
+    const p = { updatedAt: Date.now() };
+    if ('humor' in dados) p.humor = norm(dados.humor).slice(0, 60);
+    if ('recado' in dados) p.recado = norm(dados.recado).slice(0, 60);
+    if ('digitando' in dados) p.digitando = Number(dados.digitando) || 0;
+    if ('lido' in dados) p.lido = Number(dados.lido) || 0;
+    return db().doc(`chats/${k}/status/${eu()}`).set(p, { merge: true }).catch(() => {});
   };
 
-  function garantirChatDoc(k) {
+  const garantirChatDoc = (k) => {
     if (!k || !eu()) return Promise.resolve();
     const [alterA, alterB] = k.split('__');
-    const dono = (id) => getAlter(id)?.ownerUid;
-    const uids = Array.from(new Set([dono(alterA), dono(alterB), eu()].filter(Boolean)));
-    return db()
-      .doc(`chats/${k}`)
-      .set({ alterA, alterB, uids }, { merge: true })
-      .catch((err) => {
-        console.warn('[CELESTIALS] garantirChatDoc:', err);
-      });
-  }
+    const uids = [...new Set([getAlter(alterA)?.ownerUid, getAlter(alterB)?.ownerUid, eu()].filter(Boolean))];
+    return db().doc(`chats/${k}`).set({ alterA, alterB, uids }, { merge: true }).catch(() => {});
+  };
 
-  function atualizarEstrelas() {
-    const container = $('chatMessagesContainer');
-    if (!container || !chaveAtiva) return;
+  const atualizarEstrelas = () => {
+    const c = $('chatMessagesContainer');
+    if (!c || !chaveAtiva) return;
     const lista = mensagens();
-    container.querySelectorAll('.chat-bubble').forEach((b, i) => {
+    c.querySelectorAll('.chat-bubble').forEach((b, i) => {
       if (!b.classList.contains('me') || !lista[i] || lista[i].ts > outroLido || b.querySelector('.visto')) return;
-      b.querySelector('.chat-time')?.insertAdjacentHTML(
-        'beforeend',
-        '<span class="visto" title="Visto">★</span>'
-      );
+      b.querySelector('.chat-time')?.insertAdjacentHTML('beforeend', '<span class="visto" title="Visto">★</span>');
     });
+  };
+
+  if ($('chatMessagesContainer')) {
+    new MutationObserver(atualizarEstrelas).observe($('chatMessagesContainer'), { childList: true });
   }
 
-  const msgContainer = $('chatMessagesContainer');
-  if (msgContainer) {
-    new MutationObserver(atualizarEstrelas).observe(msgContainer, { childList: true });
-  }
-
-  function renderIntentsBanner(k) {
+  const renderIntentsBanner = (k) => {
     if (!intentsBanner) return;
     const list = Array.isArray(intentsCache[k]) ? intentsCache[k] : [];
     if (!k || !list.length) {
@@ -142,234 +81,146 @@
       intentsBanner.classList.add('hidden');
       return;
     }
-    intentsBanner.innerHTML =
-      '<span class="field-label">INTENÇÕES:</span> ' +
-      list.map((it) => `<span class="status-tag">${escapeHtml(normalizeText(it))}</span>`).join(' ');
+    intentsBanner.innerHTML = '<span class="field-label">INTENÇÕES:</span> ' + list.map((it) => `<span class="status-tag">${esc(norm(it))}</span>`).join(' ');
     intentsBanner.classList.remove('hidden');
-  }
-
-  // ===== HUMOR E RECADO DO ALTER NA FRENTE =====
-  const chaveEstado = () => `celestials_estado_${S().frontingId || 'none'}`;
-  const lerEstado = () => {
-    try {
-      return JSON.parse(localStorage.getItem(chaveEstado())) || {};
-    } catch (_) {
-      return {};
-    }
   };
+
+  const chaveEstado = () => `celestials_estado_${S().frontingId || 'none'}`;
+  const lerEstado = () => { try { return JSON.parse(localStorage.getItem(chaveEstado())) || {}; } catch { return {}; } };
 
   const salvarEstado = () => {
     const me = S().frontingId;
     if (!me || !eu()) return;
-    const d = {
-      humor: normalizeText($('meuHumor')?.value || '').trim(),
-      recado: normalizeText($('meuRecado')?.value || '')
-    };
-    try {
-      localStorage.setItem(chaveEstado(), JSON.stringify(d));
-    } catch (_) {}
-
-    const sw = D().swipes || {};
-    const meAlter = getAlter(me);
-    D()
-      .alters.filter(
-        (a) =>
-          a.id !== me &&
-          (sw[me]?.[a.id] === 'like' || sw[me]?.[a.id] === 'super') &&
-          (sw[a.id]?.[me] === 'like' || sw[a.id]?.[me] === 'super') &&
-          (!meAlter || !window.ehMenor || window.ehMenor(a) === window.ehMenor(meAlter))
-      )
-      .forEach(async (a) => {
-        const k = chatKey(me, a.id);
-        await garantirChatDoc(k);
-        await gravarStatus(d, k);
-      });
+    const d = { humor: norm($('meuHumor')?.value).trim(), recado: norm($('meuRecado')?.value) };
+    try { localStorage.setItem(chaveEstado(), JSON.stringify(d)); } catch {}
+    const sw = D().swipes || {}, meAlter = getAlter(me);
+    D().alters.filter((a) =>
+      a.id !== me &&
+      (sw[me]?.[a.id] === 'like' || sw[me]?.[a.id] === 'super') &&
+      (sw[a.id]?.[me] === 'like' || sw[a.id]?.[me] === 'super') &&
+      (!meAlter || !window.ehMenor || window.ehMenor(a) === window.ehMenor(meAlter))
+    ).forEach(async (a) => {
+      const k = chatKey(me, a.id);
+      await garantirChatDoc(k);
+      await gravarStatus(d, k);
+    });
   };
 
   $('meuRecado')?.addEventListener('change', salvarEstado);
   $('meuHumor')?.addEventListener('change', salvarEstado);
 
-  // ===== MODAL DE INTENÇÕES DO MATCH =====
   function abrirModalIntencoes(peerId) {
-    const me = S().frontingId;
-    const peer = getAlter(peerId);
+    const me = S().frontingId, peer = getAlter(peerId);
     if (!me || !peer) return;
-    const k = chatKey(me, peerId);
-    const atuais = new Set(intentsCache[k] || []);
+    const k = chatKey(me, peerId), atuais = new Set(intentsCache[k] || []);
+    const bd = document.createElement('div');
+    bd.className = 'modal-backdrop';
+    bd.innerHTML = `<div class="modal-panel" style="max-width:390px;"><div class="modal-header"><div><h3 class="modal-title">INTENÇÕES</h3><p class="modal-sub">Com ${esc(peer.name)} (mín. 1)</p></div><button type="button" class="btn btn-sm" data-close>X</button></div><div class="modal-body"><div class="chip-row" data-chips></div><div class="alert-error hidden" data-err></div></div><div class="modal-footer"><button type="button" class="btn btn-primary" style="flex:1;" data-save>SALVAR</button></div></div>`;
 
-    const backdrop = document.createElement('div');
-    backdrop.className = 'modal-backdrop';
-    backdrop.innerHTML = `
-      <div class="modal-panel" style="max-width:390px;">
-        <div class="modal-header">
-          <div>
-            <h3 class="modal-title">INTENÇÕES</h3>
-            <p class="modal-sub">Com ${escapeHtml(peer.name)} (escolha ao menos 1)</p>
-          </div>
-          <button type="button" class="btn btn-sm" data-close>X</button>
-        </div>
-        <div class="modal-body">
-          <div class="chip-row" data-chips></div>
-          <div class="alert-error hidden" data-err></div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-primary" style="flex:1;" data-save>SALVAR</button>
-        </div>
-      </div>`;
+    const errEl = bd.querySelector('[data-err]');
+    const showErr = (m) => { if (errEl) { errEl.textContent = m; errEl.classList.remove('hidden'); } };
+    const chipsBox = bd.querySelector('[data-chips]');
 
-    const errEl = backdrop.querySelector('[data-err]');
-    const showErr = (msg) => {
-      if (!errEl) return;
-      errEl.textContent = msg;
-      errEl.classList.remove('hidden');
-    };
-
-    const chipsBox = backdrop.querySelector('[data-chips]');
     INTENTIONS.forEach((opt) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `chip ${atuais.has(opt) ? 'active' : ''}`;
       btn.textContent = opt;
       btn.onclick = () => {
-        if (atuais.has(opt)) atuais.delete(opt);
-        else atuais.add(opt);
+        atuais.has(opt) ? atuais.delete(opt) : atuais.add(opt);
         btn.classList.toggle('active', atuais.has(opt));
         errEl?.classList.add('hidden');
       };
       chipsBox.appendChild(btn);
     });
 
-    backdrop.querySelector('[data-close]').onclick = () => backdrop.remove();
-    backdrop.querySelector('[data-save]').onclick = async () => {
+    bd.querySelector('[data-close]').onclick = () => bd.remove();
+    bd.querySelector('[data-save]').onclick = async () => {
       if (savingIntent) return;
-      const lista = Array.from(atuais);
-      if (!lista.length) {
-        showErr('Escolha ao menos 1 intenção para este match.');
-        return;
-      }
+      const lista = [...atuais];
+      if (!lista.length) return showErr('Escolha ao menos 1 intenção.');
       savingIntent = true;
-      const saveBtn = backdrop.querySelector('[data-save]');
+      const saveBtn = bd.querySelector('[data-save]');
       if (saveBtn) saveBtn.disabled = true;
-
       try {
         await garantirChatDoc(k);
         if (window.CEL_CLOUD?.saveIntentions) {
           await window.CEL_CLOUD.saveIntentions(me, peerId, lista);
         } else {
           const [alterA, alterB] = k.split('__');
-          const uids = Array.from(new Set([getAlter(alterA)?.ownerUid, getAlter(alterB)?.ownerUid, eu()].filter(Boolean)));
-          await db()
-            .doc(`chats/${k}`)
-            .set({ alterA, alterB, uids, intents: lista, updatedAt: Date.now() }, { merge: true });
+          const uids = [...new Set([getAlter(alterA)?.ownerUid, getAlter(alterB)?.ownerUid, eu()].filter(Boolean))];
+          await db().doc(`chats/${k}`).set({ alterA, alterB, uids, intents: lista, updatedAt: Date.now() }, { merge: true });
         }
-        intentsCache[k] = lista.slice();
+        intentsCache[k] = lista;
         renderIntentsBanner(k);
         window.som?.('curtir');
-        backdrop.remove();
+        bd.remove();
       } catch (err) {
-        const code = err?.code || '';
-        const isPerm = code === 'permission-denied' || /permission/i.test(err?.message || '');
-        showErr(
-          isPerm
-            ? 'Permissão negada ao salvar intenções (verifique regras do chat/match).'
-            : 'Falha ao salvar intenções. Tente novamente.'
-        );
+        const isPerm = err?.code === 'permission-denied' || /permission/i.test(err?.message || '');
+        showErr(isPerm ? 'Permissão negada ao salvar intenções.' : 'Falha ao salvar intenções.');
       } finally {
         savingIntent = false;
         if (saveBtn) saveBtn.disabled = false;
       }
     };
-
-    document.body.appendChild(backdrop);
+    document.body.appendChild(bd);
   }
 
-  // ===== DESFAZER MATCH + DEVOLVER AO DISCOVER =====
   function limparEstadoDoPar(meId, peerId) {
     const k = chatKey(meId, peerId);
-    const idAB = `${meId}__${peerId}`;
-    const idBA = `${peerId}__${meId}`;
-
-    if (ouvindoStatusEu[k]) {
-      try { ouvindoStatusEu[k](); } catch (_) {}
-      delete ouvindoStatusEu[k];
-    }
-    if (ouvindoChatDoc[k]) {
-      try { ouvindoChatDoc[k](); } catch (_) {}
-      delete ouvindoChatDoc[k];
-    }
+    if (ouvindoStatusEu[k]) { try { ouvindoStatusEu[k](); } catch {} delete ouvindoStatusEu[k]; }
+    if (ouvindoChatDoc[k]) { try { ouvindoChatDoc[k](); } catch {} delete ouvindoChatDoc[k]; }
     if (chaveAtiva === k) {
-      if (unsubStatus) { try { unsubStatus(); } catch (_) {} unsubStatus = null; }
-      if (unsubChatDoc) { try { unsubChatDoc(); } catch (_) {} unsubChatDoc = null; }
+      if (unsubStatus) { try { unsubStatus(); } catch {} unsubStatus = null; }
+      if (unsubChatDoc) { try { unsubChatDoc(); } catch {} unsubChatDoc = null; }
       chaveAtiva = null;
     }
-
-    delete lidos[k];
-    delete intentsCache[k];
-    delete statusPeerCache[k];
-
+    delete lidos[k]; delete intentsCache[k]; delete statusPeerCache[k];
     const data = D();
-    if (data.swipes) {
-      if (data.swipes[meId]) delete data.swipes[meId][peerId];
-      if (data.swipes[peerId]) delete data.swipes[peerId][meId];
-    }
+    if (data.swipes) { delete data.swipes[meId]?.[peerId]; delete data.swipes[peerId]?.[meId]; }
     if (data.chats) delete data.chats[k];
-
     try {
       const raw = JSON.parse(localStorage.getItem('celestials_local_backup_v1') || 'null');
       if (raw && typeof raw === 'object') {
-        if (raw.swipes) {
-          if (raw.swipes[meId]) delete raw.swipes[meId][peerId];
-          if (raw.swipes[peerId]) delete raw.swipes[peerId][meId];
-        }
-        if (raw.chats) delete raw.chats[k];
+        delete raw.swipes?.[meId]?.[peerId];
+        delete raw.swipes?.[peerId]?.[meId];
+        delete raw.chats?.[k];
         localStorage.setItem('celestials_local_backup_v1', JSON.stringify(raw));
       }
-    } catch (_) {}
-
+    } catch {}
     if (window.CEL?.state) {
-      if (window.CEL.state.activeChatPeerId === peerId) {
-        window.CEL.state.activeChatPeerId = null;
-      }
+      if (window.CEL.state.activeChatPeerId === peerId) window.CEL.state.activeChatPeerId = null;
       window.CEL.state.deckIndex = 0;
       window.CEL.state.deckOrderSeed = String(Date.now());
     }
-
-    window.dispatchEvent(
-      new CustomEvent('celestials:match-undone', {
-        detail: { alterA: meId, alterB: peerId, chatKey: k, swipeIds: [idAB, idBA] }
-      })
-    );
+    window.dispatchEvent(new CustomEvent('celestials:match-undone', {
+      detail: { alterA: meId, alterB: peerId, chatKey: k, swipeIds: [`${meId}__${peerId}`, `${peerId}__${meId}`] }
+    }));
   }
 
   async function desfazerMatchAtual() {
     if (undoingMatch) return;
-    const meId = S().frontingId;
-    const peerId = S().activeChatPeerId;
+    const meId = S().frontingId, peerId = S().activeChatPeerId;
     if (!meId || !peerId) return;
-
     const peer = getAlter(peerId);
     if (!confirm(`Desfazer o match com ${peer?.name || 'este perfil'}? Ele voltará ao Discover.`)) return;
-
     undoingMatch = true;
     const btn = $('btnDesfazer');
     if (btn) btn.disabled = true;
-
     try {
       if (window.CEL_CLOUD?.undoMatch && eu()) {
         await window.CEL_CLOUD.undoMatch(meId, peerId);
       } else if (eu()) {
-        const k = chatKey(meId, peerId);
-        const batch = db().batch();
-        batch.delete(db().doc(`swipes/${meId}__${peerId}`));
-        batch.delete(db().doc(`swipes/${peerId}__${meId}`));
-        batch.delete(db().doc(`chats/${k}`));
-        await batch.commit();
+        const b = db().batch();
+        b.delete(db().doc(`swipes/${meId}__${peerId}`));
+        b.delete(db().doc(`swipes/${peerId}__${meId}`));
+        b.delete(db().doc(`chats/${chatKey(meId, peerId)}`));
+        await b.commit();
       }
       limparEstadoDoPar(meId, peerId);
       $('chatModal')?.classList.add('hidden');
       window.som?.('passar');
-    } catch (err) {
-      console.warn('[CELESTIALS] desfazerMatch:', err);
+    } catch {
       alert('Não foi possível desfazer o match agora.');
     } finally {
       undoingMatch = false;
@@ -379,82 +230,50 @@
 
   $('btnDesfazer')?.addEventListener('click', desfazerMatchAtual);
 
-  // ===== NOTIFICAÇÃO MSN — ENCONTRO ÀS CEGAS =====
   function iniciarMonitorBlindMsn() {
     if (!eu() || unsubBlind) return;
-    unsubBlind = db()
-      .collection('blind_dates')
-      .limit(30)
-      .onSnapshot(
-        (snap) => {
-          const meId = S().frontingId;
-          const me = getAlter(meId);
-          if (!me || !BLIND_SYSTEMS.has(me.system)) return;
-
-          const agora = Date.now();
-          const ativo = snap.docs
-            .map((d) => ({ id: d.id, ...d.data() }))
-            .find((b) => (b.expiresAt || 0) > agora && (b.alterA === meId || b.alterB === meId));
-          if (!ativo) return;
-
-          const key = `${ativo.id}_${ativo.updatedAt || ativo.expiresAt}`;
-          if (key === lastBlindFlashKey) return;
-          lastBlindFlashKey = key;
-
-          window.som?.('msg');
-          const abaMural = document.querySelector('.nav-btn[data-tab="mural"]');
-          if (abaMural && $('tab-mural')?.classList.contains('hidden')) {
-            abaMural.classList.remove('msn-blink');
-            void abaMural.offsetWidth;
-            abaMural.classList.add('msn-blink');
-            setTimeout(() => abaMural.classList.remove('msn-blink'), 4500);
-          }
-
-          const toastEl = $('toast');
-          if (toastEl) {
-            const ult = Array.isArray(ativo.emojis) && ativo.emojis.length ? ativo.emojis[ativo.emojis.length - 1] : '✦';
-            toastEl.textContent = `MSN // Encontro às Cegas ${ult} (2h)`;
-            toastEl.classList.remove('hidden');
-            setTimeout(() => toastEl.classList.add('hidden'), 2600);
-          }
-        },
-        () => {
-          unsubBlind = null;
-        }
-      );
+    unsubBlind = db().collection('blind_dates').limit(30).onSnapshot((snap) => {
+      const meId = S().frontingId, me = getAlter(meId);
+      if (!me || !BLIND_SYSTEMS.has(me.system)) return;
+      const agora = Date.now();
+      const ativo = snap.docs.map((d) => ({ id: d.id, ...d.data() })).find((b) => (b.expiresAt || 0) > agora && (b.alterA === meId || b.alterB === meId));
+      if (!ativo) return;
+      const key = `${ativo.id}_${ativo.updatedAt || ativo.expiresAt}`;
+      if (key === lastBlindFlashKey) return;
+      lastBlindFlashKey = key;
+      window.som?.('msg');
+      const abaMural = document.querySelector('.nav-btn[data-tab="mural"]');
+      if (abaMural && $('tab-mural')?.classList.contains('hidden')) {
+        abaMural.classList.remove('msn-blink');
+        void abaMural.offsetWidth;
+        abaMural.classList.add('msn-blink');
+        setTimeout(() => abaMural.classList.remove('msn-blink'), 4500);
+      }
+      const toast = $('toast');
+      if (toast) {
+        const ult = Array.isArray(ativo.emojis) && ativo.emojis.length ? ativo.emojis[ativo.emojis.length - 1] : '✦';
+        toast.textContent = `MSN // Encontro às Cegas ${ult} (2h)`;
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 2600);
+      }
+    }, () => { unsubBlind = null; });
   }
 
-  // ===== BOTÃO DE SOM =====
-  const somLigado = () => {
-    try {
-      return localStorage.getItem('celestials_som') === '1';
-    } catch (_) {
-      return false;
-    }
-  };
-  const atualizarRotuloSom = () => {
-    const btn = $('btnSom');
-    if (btn) btn.textContent = `SOM: ${somLigado() ? 'LIGADO' : 'DESLIGADO'}`;
-  };
+  const somLigado = () => { try { return localStorage.getItem('celestials_som') === '1'; } catch { return false; } };
+  const atualizarRotuloSom = () => { if ($('btnSom')) $('btnSom').textContent = `SOM: ${somLigado() ? 'LIGADO' : 'DESLIGADO'}`; };
   $('btnSom')?.addEventListener('click', () => {
-    try {
-      localStorage.setItem('celestials_som', somLigado() ? '0' : '1');
-    } catch (_) {}
+    try { localStorage.setItem('celestials_som', somLigado() ? '0' : '1'); } catch {}
     atualizarRotuloSom();
     window.som?.('novo');
   });
   atualizarRotuloSom();
 
-  // ===== LOOP DE SINCRONIZAÇÃO LEVE (SEM RE-RENDER DE INPUTS) =====
   setInterval(() => {
     if (!eu()) return;
-    const state = S();
-    const data = D();
+    const state = S(), data = D();
     if (!state.frontingId) return;
-
     iniciarMonitorBlindMsn();
 
-    // Carrega humor/recado ao trocar alter na frente
     if (state.frontingId !== alterAnterior) {
       alterAnterior = state.frontingId;
       const est = lerEstado();
@@ -467,16 +286,10 @@
 
     Object.entries(data.chats || {}).forEach(([k, lista]) => {
       if (!ouvindoStatusEu[k]) {
-        ouvindoStatusEu[k] = db()
-          .doc(`chats/${k}/status/${eu()}`)
-          .onSnapshot(
-            (d) => {
-              lidos[k] = d.data()?.lido || 0;
-            },
-            () => {
-              delete ouvindoStatusEu[k];
-            }
-          );
+        ouvindoStatusEu[k] = db().doc(`chats/${k}/status/${eu()}`).onSnapshot(
+          (d) => { lidos[k] = d.data()?.lido || 0; },
+          () => { delete ouvindoStatusEu[k]; }
+        );
       }
       (lista || []).forEach((m) => {
         const mid = `${k}_${m.ts}_${m.senderId}`;
@@ -485,49 +298,39 @@
         if (m.ts > inicio && !meusIds.includes(m.senderId)) tocar = true;
       });
     });
-
     if (tocar) window.som?.('msg');
 
-    // Atualiza cards da lista de matches (não lidas + intenções + status)
     let temNaoLida = false;
-    $('matchesList')
-      ?.querySelectorAll('.open-chat-btn')
-      .forEach((btn) => {
-        const peerId = btn.dataset.id;
-        const k = chatKey(state.frontingId, peerId);
-        const ultimaPeer = (data.chats[k] || []).filter((m) => m.senderId === peerId).pop();
-        const nova = !!ultimaPeer && lidos[k] !== undefined && ultimaPeer.ts > lidos[k];
-        temNaoLida = temNaoLida || nova;
+    $('matchesList')?.querySelectorAll('.open-chat-btn').forEach((btn) => {
+      const peerId = btn.dataset.id, k = chatKey(state.frontingId, peerId);
+      const ultimaPeer = (data.chats[k] || []).filter((m) => m.senderId === peerId).pop();
+      const nova = !!ultimaPeer && lidos[k] !== undefined && ultimaPeer.ts > lidos[k];
+      temNaoLida = temNaoLida || nova;
 
-        const card = btn.closest('.item-card');
-        const nomeEl = card?.querySelector('.item-name');
-        if (nomeEl) {
-          const dot = nomeEl.querySelector('.nao-lida');
-          if (nova && !dot) nomeEl.insertAdjacentHTML('beforeend', '<span class="nao-lida" title="Não lida"></span>');
-          if (!nova && dot) dot.remove();
-        }
+      const card = btn.closest('.item-card'), nomeEl = card?.querySelector('.item-name');
+      if (nomeEl) {
+        const dot = nomeEl.querySelector('.nao-lida');
+        if (nova && !dot) nomeEl.insertAdjacentHTML('beforeend', '<span class="nao-lida" title="Não lida"></span>');
+        if (!nova && dot) dot.remove();
+      }
 
-        const metaEl = card?.querySelector('.item-meta');
-        const st = statusPeerCache[k];
-        const ints = intentsCache[k];
-        const parts = [];
-        if (st?.humor) parts.push(`HUMOR: ${st.humor}`);
-        if (st?.recado) parts.push(`RECADO: ${st.recado}`);
-        if (Array.isArray(ints) && ints.length) parts.push(`INTENÇÕES: ${ints.join(', ')}`);
-        if (metaEl && parts.length) {
-          metaEl.textContent = parts.join(' • ');
-        }
+      const metaEl = card?.querySelector('.item-meta'), st = statusPeerCache[k], ints = intentsCache[k];
+      const parts = [];
+      if (st?.humor) parts.push(`HUMOR: ${st.humor}`);
+      if (st?.recado) parts.push(`RECADO: ${st.recado}`);
+      if (Array.isArray(ints) && ints.length) parts.push(`INTENÇÕES: ${ints.join(', ')}`);
+      if (metaEl && parts.length) metaEl.textContent = parts.join(' • ');
 
-        const actions = card?.querySelector('.item-actions');
-        if (actions && !actions.querySelector('.open-intents-btn')) {
-          const iBtn = document.createElement('button');
-          iBtn.type = 'button';
-          iBtn.className = 'btn btn-sm open-intents-btn';
-          iBtn.textContent = 'INTENÇÕES';
-          iBtn.onclick = () => abrirModalIntencoes(peerId);
-          actions.appendChild(iBtn);
-        }
-      });
+      const actions = card?.querySelector('.item-actions');
+      if (actions && !actions.querySelector('.open-intents-btn')) {
+        const iBtn = document.createElement('button');
+        iBtn.type = 'button';
+        iBtn.className = 'btn btn-sm open-intents-btn';
+        iBtn.textContent = 'INTENÇÕES';
+        iBtn.onclick = () => abrirModalIntencoes(peerId);
+        actions.appendChild(iBtn);
+      }
+    });
 
     const abaMatches = document.querySelector('.nav-btn[data-tab="matches"]');
     if (abaMatches) {
@@ -536,77 +339,45 @@
       if (!temNaoLida && marca) marca.remove();
     }
 
-    // Monitora o chat aberto no modal
     const aberto = !$('chatModal')?.classList.contains('hidden') && state.activeChatPeerId;
     const novaChave = aberto ? chatKey(state.frontingId, state.activeChatPeerId) : null;
 
     if (novaChave !== chaveAtiva) {
-      if (unsubStatus) { try { unsubStatus(); } catch (_) {} unsubStatus = null; }
-      if (unsubChatDoc) { try { unsubChatDoc(); } catch (_) {} unsubChatDoc = null; }
-      chaveAtiva = novaChave;
-      outroLido = 0;
-      digitouEm = 0;
-      ultimoSinal = null;
-      meuLido = 0;
-
+      if (unsubStatus) { try { unsubStatus(); } catch {} unsubStatus = null; }
+      if (unsubChatDoc) { try { unsubChatDoc(); } catch {} unsubChatDoc = null; }
+      chaveAtiva = novaChave; outroLido = 0; digitouEm = 0; ultimoSinal = null; meuLido = 0;
       if ($('humorOutro')) $('humorOutro').textContent = '';
-      if ($('recadoOutro')) {
-        $('recadoOutro').textContent = '';
-        $('recadoOutro').classList.add('hidden');
-      }
+      if ($('recadoOutro')) { $('recadoOutro').textContent = ''; $('recadoOutro').classList.add('hidden'); }
       renderIntentsBanner(null);
-
-      if (chaveAtiva) {
-        garantirChatDoc(chaveAtiva);
-        gravarStatus(lerEstado());
-        renderIntentsBanner(chaveAtiva);
-      }
+      if (chaveAtiva) { garantirChatDoc(chaveAtiva); gravarStatus(lerEstado()); renderIntentsBanner(chaveAtiva); }
     }
 
     if (chaveAtiva && !unsubChatDoc) {
-      unsubChatDoc = db()
-        .doc(`chats/${chaveAtiva}`)
-        .onSnapshot(
-          (d) => {
-            if (d.exists && Array.isArray(d.data().intents)) {
-              intentsCache[chaveAtiva] = d.data().intents.map((x) => normalizeText(x));
-              renderIntentsBanner(chaveAtiva);
-            }
-          },
-          () => {
-            unsubChatDoc = null;
-          }
-        );
+      unsubChatDoc = db().doc(`chats/${chaveAtiva}`).onSnapshot((d) => {
+        if (d.exists && Array.isArray(d.data().intents)) {
+          intentsCache[chaveAtiva] = d.data().intents.map((x) => norm(x));
+          renderIntentsBanner(chaveAtiva);
+        }
+      }, () => { unsubChatDoc = null; });
     }
 
     if (chaveAtiva && !unsubStatus) {
-      unsubStatus = db()
-        .collection(`chats/${chaveAtiva}/status`)
-        .onSnapshot(
-          (q) => {
-            q.forEach((d) => {
-              if (d.id === eu()) return;
-              const v = d.data() || {};
-              statusPeerCache[chaveAtiva] = v;
-              if ($('recadoOutro')) {
-                $('recadoOutro').textContent = v.recado ? `RECADO: ${normalizeText(v.recado)}` : '';
-                $('recadoOutro').classList.toggle('hidden', !v.recado);
-              }
-              if ($('humorOutro')) {
-                $('humorOutro').textContent = v.humor ? `HUMOR: ${normalizeText(v.humor)}` : '';
-              }
-              outroLido = v.lido || 0;
-              if (ultimoSinal !== null && v.digitando !== ultimoSinal) {
-                digitouEm = v.digitando ? Date.now() : 0;
-              }
-              ultimoSinal = v.digitando || 0;
-            });
-            atualizarEstrelas();
-          },
-          () => {
-            unsubStatus = null;
+      unsubStatus = db().collection(`chats/${chaveAtiva}/status`).onSnapshot((q) => {
+        q.forEach((d) => {
+          if (d.id === eu()) return;
+          const v = d.data() || {};
+          statusPeerCache[chaveAtiva] = v;
+          if ($('recadoOutro')) {
+            $('recadoOutro').textContent = v.recado ? `RECADO: ${norm(v.recado)}` : '';
+            $('recadoOutro').classList.toggle('hidden', !v.recado);
           }
-        );
+          if ($('humorOutro')) $('humorOutro').textContent = v.humor ? `HUMOR: ${norm(v.humor)}` : '';
+          outroLido = v.lido || 0;
+          if (ultimoSinal !== null && v.digitando !== ultimoSinal) digitouEm = v.digitando ? Date.now() : 0;
+          ultimoSinal = v.digitando || 0;
+        });
+        atualizarEstrelas();
+      }, () => { unsubStatus = null; });
     }
 
     avisoDigitando?.classList.toggle('hidden', !chaveAtiva || Date.now() - digitouEm > 4000);
@@ -631,3 +402,4 @@
     gravarStatus({ digitando: 0 });
   });
 })();
+```
