@@ -388,10 +388,17 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
 
       function renderInfoModal() {
         const a = getAlter(state.activeInfoId); if (!a) return;
-        const isOwner = a.system === state.loggedSystem, canSeePrivate = isOwner || !!a.privatePublic;
+        const uid = firebase.auth().currentUser?.uid;
+        const isOwner = a.ownerUid === uid || a.system === state.loggedSystem;
+        const me = getAlter(state.frontingId);
+        const isMatch = !!me && !ehMenor(me) && !ehMenor(a)
+          && data.swipes?.[me.id]?.[a.id] === 'like'
+          && data.swipes?.[a.id]?.[me.id] === 'like';
+        const canSeePrivate = isOwner || !!a.privatePublic || isMatch;
         const tabs = [{ id: 'sobre', label: '1. SOBRE' }, { id: 'favs', label: '2. FAVS' }, { id: 'relacoes', label: '3. RELAÇÕES' }, { id: 'abo', label: '4. ABO' }];
-        if (canSeePrivate) tabs.push({ id: 'privado', label: '5. PRIVADO/+18' });
+        if (canSeePrivate && !ehMenor(a)) tabs.push({ id: 'privado', label: '5. PRIVADO/+18' });
         if (ehMenor(a)) tabs.splice(3);
+        if (!tabs.some((t) => t.id === state.activeInfoTab)) state.activeInfoTab = 'sobre';
         $('infoSubtabs').innerHTML = tabs.map((t) => `<button type="button" class="subtab-btn ${state.activeInfoTab === t.id ? 'active' : ''}" data-it="${t.id}">${t.label}</button>`).join('');
         $('infoSubtabs').querySelectorAll('.subtab-btn').forEach((b) => b.onclick = () => { state.activeInfoTab = b.dataset.it; renderInfoModal(); });
         const body = $('infoModalBody');
@@ -406,8 +413,14 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
           body.innerHTML = `${infoBlock('Interesses', (a.interests || []).join(', '))}${infoBlock('Mono/N-mono', a.monoType)}${infoBlock('Conversa', a.commPref)}${infoBlock('Afeto', amor(a.loveLang))}${infoBlock('Relações insys', a.hasInsys === 'Sim' ? a.insysDesc || 'Sim' : '')}${infoBlock('Formato', a.monoType === 'N-mono' ? a.openType : '')}`;
         } else if (state.activeInfoTab === 'abo') {
           body.innerHTML = `${infoBlock('Role', a.aboRole === 'Outros' && a.aboOutro ? a.aboOutro : a.aboRole)}${infoBlock('Cio', a.aboHeat)}${infoBlock('Mesmo role', a.aboHomo)}`;
-        } else if (state.activeInfoTab === 'privado' && canSeePrivate) {
-          body.innerHTML = `${infoBlock('🕊️⚰️', (a.peaceCoffin || []).join(' '))}${infoBlock('Posição', a.position)}${infoBlock('Estilo', a.vanillaBdsm)}${infoBlock('Papel', a.vanillaBdsm === 'BDSM' ? (a.bdsmRole === 'Outros' ? a.bdsmOutro : a.bdsmRole) : '')}${infoBlock('Dinâmicas', a.dinamicaTexto || (a.dinamicas || []).join(', '))}${infoBlock('Fetiches', a.fetiches)}${infoBlock('Aftercare', a.vanillaBdsm === 'BDSM' ? a.aftercare : '')}`;
+        } else if (state.activeInfoTab === 'privado' && canSeePrivate && !ehMenor(a)) {
+          const legadoVisivel = isOwner || !!a.privatePublic;
+          body.innerHTML = legadoVisivel
+            ? `${infoBlock('🕊️⚰️', (a.peaceCoffin || []).join(' '))}${infoBlock('Posição', a.position)}${infoBlock('Estilo', a.vanillaBdsm)}${infoBlock('Papel', a.vanillaBdsm === 'BDSM' ? (a.bdsmRole === 'Outros' ? a.bdsmOutro : a.bdsmRole) : '')}${infoBlock('Dinâmicas', a.dinamicaTexto || (a.dinamicas || []).join(', '))}${infoBlock('Fetiches', a.fetiches)}${infoBlock('Aftercare', a.vanillaBdsm === 'BDSM' ? a.aftercare : '')}`
+            : '<div class="field-hint">A seção +18 pública não foi habilitada por este perfil.</div>';
+          if (isOwner || isMatch) {
+            window.CEL_PERFIL?.renderSecaoPrivadaNoDossie(body, a)?.catch((err) => console.warn('[CELESTIALS] Falha ao carregar dados pós-match:', err));
+          }
         }
       }
 
@@ -420,10 +433,20 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
       }
 
       function switchFormTab(tab) {
+        const idade = Number($('fAge')?.value || 0);
+        const menor = idade > 0 && idade < 18;
+        const botaoPrivado = document.querySelector('#formSubtabs [data-ftab="privado"]');
+        botaoPrivado?.classList.toggle('hidden', menor);
+        if (menor && tab === 'privado') tab = 'sobre';
         state.activeFormTab = tab;
         document.querySelectorAll('#formSubtabs .subtab-btn').forEach((b) => b.classList.toggle('active', b.dataset.ftab === tab));
         ['sobre', 'favs', 'relacoes', 'abo', 'privado'].forEach((t) => $('fpane-' + t).classList.toggle('hidden', t !== tab));
       }
+      $('fAge')?.addEventListener('change', () => {
+        const idade = Number($('fAge').value || 0);
+        if (idade > 0 && idade < 18 && state.activeFormTab === 'privado') switchFormTab('sobre');
+        else switchFormTab(state.activeFormTab);
+      });
 
       function renderFormDynamicChips() {
         UI.renderChips('fMonoChips', MONO_OPTS, state.form.monoType, (v) => { state.form.monoType = state.form.monoType === v ? '' : v; renderFormDynamicChips(); });
@@ -475,6 +498,7 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
 
       function openAlterForm(editId) {
         $('alterForm').reset(); $('alterFormError').classList.add('hidden'); state.form.photos = [];
+        window.CEL_PERFIL?.limparCamposPrivadosNoForm?.();
         if (editId) {
           const a = getAlter(editId); if (!a || a.system !== state.loggedSystem) return;
           $('alterFormTitle').textContent = 'EDITAR PERFIL'; $('editAlterId').value = a.id;
@@ -516,34 +540,45 @@ const Storage = { save: (d) => Nuvem.salvar(d) };
         linguas = [...(atual?.linguas || [])]; $('fLinguaOutra').value = atual?.linguaOutra || ''; desenharLinguas();
         gostos = [...(atual?.gostos || [])]; desenharGostos();
         renderFormDynamicChips(); renderFormPhotosPreview(); switchFormTab('sobre'); $('alterFormModal').classList.remove('hidden');
+        if (editId) window.CEL_PERFIL?.carregarDadosPrivadosNoForm?.(editId);
       }
 
-      function saveAlterForm() {
+      async function saveAlterForm() {
         const name = $('fName').value.trim(), ageRaw = $('fAge').value.trim(), gender = $('fGender').value;
         const sexualidade = $('fSexTipo').value === 'Outro' ? $('fSexuality').value.trim() : $('fSexTipo').value;
-        if (!name || ageRaw === '' || !gender || !sexualidade || !state.form.interests.length) {
-          $('alterFormError').textContent = 'Preencha Nome, Idade, Gênero, Sexualidade e ao menos 1 Interesse.';
+        const idade = Number(ageRaw);
+        if (!name || ageRaw === '' || !Number.isInteger(idade) || idade < 0 || !gender || !sexualidade || !state.form.interests.length) {
+          $('alterFormError').textContent = 'Preencha Nome, uma idade válida, Gênero, Sexualidade e ao menos 1 Interesse.';
           $('alterFormError').classList.remove('hidden'); return;
         }
         const urls = [$('fPhotoUrl1').value.trim(), $('fPhotoUrl2').value.trim()].filter(Boolean);
         const editId = $('editAlterId').value;
         const payload = {
-          id: editId || ('alt-' + Date.now()), system: state.loggedSystem, name, age: +ageRaw, gender,
+          id: editId || ('alt-' + Date.now()), system: state.loggedSystem, name, age: idade, gender,
           pronouns: $('fPronouns').value.trim(), sexuality: sexualidade, altura: $('fAltura').value.trim(), especie: $('fEspTipo').value === 'Não humano' ? $('fEspecie').value.trim() || 'Não humano' : $('fEspTipo').value, linguas: [...linguas], linguaOutra: linguas.includes('Outros') ? $('fLinguaOutra').value.trim() : '', gostos: [...gostos], xeno: $('fXeno').value, xenoDesc: $('fXeno').value === 'Sim' ? $('fXenoDesc').value.trim() : '', systemRole: $('fSystemRole').value.trim(),
           symptomHolder: $('fSymptomHolder').value.trim(), hasFamily: $('fHasFamily').value, familyNames: $('fHasFamily').value === 'Sim' ? $('fFamilyNames').value.trim() : '',
           bio: $('fBio').value.trim(), appearance: $('fAppearance').value.trim(), favColor: $('fFavColor').value, pet: $('fPet').value,
           song: $('fSong').value.trim(), songUrl: $('fSongUrl').value.trim(), niver: $('fNiver').value, comfort: $('fComfort').value.trim(), petPeeve: $('fPetPeeve').value.trim(),
           commPref: $('fCommPref').value, loveLang: $('fLoveLang').value, hasInsys: $('fHasInsys').value, insysDesc: $('fHasInsys').value === 'Sim' ? $('fInsysDesc').value.trim() : '',
-          monoType: state.form.monoType, openType: state.form.monoType === 'N-mono' ? state.form.openType : '', interests: [...state.form.interests], boundaries: $('fBoundaries').value.trim(),
-          aboRole: state.form.aboRole, aboOutro: state.form.aboRole === 'Outros' ? $('fAboOutro').value.trim() : '', aboHeat: state.form.aboHeat, privatePublic: $('fPrivatePublic').checked,
+          monoType: idade < 18 ? '' : state.form.monoType, openType: idade >= 18 && state.form.monoType === 'N-mono' ? state.form.openType : '', interests: idade < 18 ? state.form.interests.filter((v) => ['Amizade', 'Família'].includes(v)) : [...state.form.interests], boundaries: $('fBoundaries').value.trim(),
+          aboRole: idade < 18 ? '' : state.form.aboRole, aboOutro: idade < 18 ? '' : (state.form.aboRole === 'Outros' ? $('fAboOutro').value.trim() : ''), aboHeat: idade < 18 ? '' : state.form.aboHeat, privatePublic: idade >= 18 && $('fPrivatePublic').checked,
           peaceCoffin: [...state.form.peaceCoffin], position: state.form.position, vanillaBdsm: state.form.vanillaBdsm,
           bdsmRole: state.form.vanillaBdsm === 'BDSM' ? state.form.bdsmRole : 'Nenhum', aftercare: state.form.vanillaBdsm === 'BDSM' && $('fAfterSim').value === 'Sim' ? $('fAftercare').value.trim() || 'Sim' : '',
           gostoOutro: $('fGostoOutro').value.trim(), aboHomo: $('fAboHomo').value, bdsmOutro: state.form.bdsmRole === 'Outros' ? $('fBdsmOutro').value.trim() : '', dinamicaTexto: $('fDinTexto').value.trim(), fetiches: $('fFetiches').value.trim(),
           photos: urls
         };
+        if (idade < 18 && !payload.interests.length) payload.interests = ['Amizade'];
         if (editId) { const i = data.alters.findIndex((a) => a.id === editId); if (i !== -1) data.alters[i] = payload; }
         else { data.alters.push(payload); if (!state.frontingId) state.frontingId = payload.id; }
-        Storage.save(data); $('alterFormModal').classList.add('hidden'); renderAll(); UI.toast('SALVO');
+        try {
+          await Storage.save(data);
+          await Nuvem.salvarDadosPosMatch(payload.id, window.CEL_PERFIL?.lerDadosPrivadosDoForm?.() || {});
+        } catch (err) {
+          console.warn('[CELESTIALS] Falha ao salvar perfil/dados privados:', err);
+          UI.toast('PERFIL SALVO COM AVISO: confira a sincronização.');
+          return;
+        }
+        $('alterFormModal').classList.add('hidden'); renderAll(); UI.toast('SALVO');
       }
 
       function deleteAlter(id) {
