@@ -32,6 +32,8 @@ html[data-skin="bitwave"] {
   --bg-input: var(--bw-input);
   --rgb: var(--bw-rgb);
   --green-glow: rgba(var(--bw-rgb), 0.26);
+
+  background: transparent;
 }
 
 html[data-skin="bitwave"][data-bw-preset="sunset"],
@@ -100,6 +102,25 @@ html[data-skin="bitwave"][data-bitwave-palette="arcade"] {
   --bw-sky-c: #03ccff;
 }
 
+html[data-skin="bitwave"][data-bw-preset="sunset"],
+html[data-skin="bitwave"][data-bitwave-palette="sunset"],
+html[data-skin="bitwave"][data-bw-preset="mint"],
+html[data-skin="bitwave"][data-bitwave-palette="mint"],
+html[data-skin="bitwave"][data-bw-preset="arcade"],
+html[data-skin="bitwave"][data-bitwave-palette="arcade"] {
+  --green-main: var(--bw-main);
+  --green-bright: var(--bw-bright);
+  --green-dim: var(--bw-dim);
+  --green-sage: var(--bw-sage);
+  --green-border: var(--bw-border);
+  --bg-void: var(--bw-bg);
+  --bg-panel: var(--bw-panel);
+  --bg-panel-alt: var(--bw-panel-alt);
+  --bg-input: var(--bw-input);
+  --rgb: var(--bw-rgb);
+  --green-glow: rgba(var(--bw-rgb), 0.26);
+}
+
 html[data-skin="bitwave"] .btn,
 html[data-skin="bitwave"] .chip,
 html[data-skin="bitwave"] .nav-btn {
@@ -140,7 +161,8 @@ html[data-skin="bitwave"]::before {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: -2;  pointer-events: none;
+  z-index: 0;
+  pointer-events: none;
   background:
     repeating-linear-gradient(0deg, var(--bw-scan) 0 2px, transparent 2px 6px),
     radial-gradient(var(--bw-dot) 1px, transparent 1.5px) 0 0 / 41px 43px,
