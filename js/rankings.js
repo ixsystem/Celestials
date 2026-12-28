@@ -29,9 +29,11 @@
   let unsubFama = null;
   let placares = [];
   let famaDocs = [];
+  let cacheEmojis = {};
+  let carregouEmojis = false;
 
   function emojiAnonimo(id) {
-    const em = window.CEL_MURAL?.emojiDe?.(id);
+    const em = window.CEL_MURAL?.emojiDe?.(id) || cacheEmojis[id];
     if (em && em !== '❔') return em;
     let h = 0;
     for (const c of String(id || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0;
@@ -136,20 +138,35 @@
     if (awardBox) {
       const liderFama = topFama[0];
       const liderArcade = topJogos[0];
+      const famaTxt = liderFama
+        ? `<b style="font-size:18px">${esc(emojiAnonimo(liderFama.id))}</b> (${liderFama.pts} pts)`
+        : '<b>Sem dados</b>';
+      const arcadeTxt = liderArcade
+        ? `<b>${esc(nomeAlter(liderArcade.id))}</b> (${liderArcade.total} vit.)`
+        : '<b>Sem dados</b>';
       awardBox.innerHTML = `
         <div class="field-label">🏅 AWARDS SEMANAIS (${esc(sem)})</div>
-        <div class="item-meta">Destaque anônimo: <b style="font-size:18px">${
-          liderFama ? `${esc(emojiAnonimo(liderFama.id))}</b> (${liderFama.pts} pts)` : 'Sem dados</b>'
-        }</div>
-        <div class="item-meta">Campeão arcade: <b>${
-          liderArcade ? `${esc(nomeAlter(liderArcade.id))} (${liderArcade.total} vit.)` : 'Sem dados'
-        }</b></div>
+        <div class="item-meta">Destaque anônimo: ${famaTxt}</div>
+        <div class="item-meta">Campeão arcade: ${arcadeTxt}</div>
       `;
     }
   }
 
   function iniciar() {
     if (!eu()) return;
+    if (!carregouEmojis) {
+      carregouEmojis = true;
+      db()
+        .doc('mural/emojis')
+        .get()
+        .then((d) => {
+          cacheEmojis = d.data()?.de || {};
+          desenhar();
+        })
+        .catch(() => {
+          carregouEmojis = false;
+        });
+    }
     if (!unsubPlacar) {
       unsubPlacar = db()
         .collection('placar')
