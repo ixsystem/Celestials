@@ -206,7 +206,7 @@
   });
 
   $('feed')?.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' || e.shiftKey || !e.target?.matches?.'.post .comment-input')) return;
+if (e.key !== 'Enter' || e.shiftKey || !e.target?.matches?.('.post .comment-input')) return;
     e.preventDefault();
     const card = e.target.closest('.post'), p = posts.find((x) => x.id === card?.dataset.id), meu = window.CEL?.state?.frontingId;
     if (card && p && meu) enviarComentario(card, p, meu);
@@ -259,4 +259,4 @@
 
   $('frontingSelect')?.addEventListener('change', () => { marca = ''; desenhar(); });
   window.CEL_MURAL = { emojiDe: (id) => rosto(id), refresh: () => { marca = ''; desenhar(); } };
-})();
+})()
