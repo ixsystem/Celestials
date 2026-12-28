@@ -60,131 +60,107 @@
 
     const state = window.CEL?.state;
     const data = window.CEL?.data;
-
-    if (!state || !data) return;
-
-    const me = data.alters.find((a) => a.id === state.frontingId);
-    if (!me) return;
-
+    const me = data?.alters?.find((a) => a.id === state?.frontingId);
+    if (!state || !data || !me) return;
     if (window.ehMenor?.(me) || window.ehMenor?.(targetAlter)) return;
 
-    const isOwner = targetAlter.system === state.loggedSystem;
-
-    const isMatch =
-      data.swipes?.[me.id]?.[targetAlter.id] === 'like' &&
+    const uid = window.firebase?.auth?.()?.currentUser?.uid;
+    const isOwner = targetAlter.ownerUid === uid || targetAlter.system === state.loggedSystem;
+    const isMatch = data.swipes?.[me.id]?.[targetAlter.id] === 'like' &&
       data.swipes?.[targetAlter.id]?.[me.id] === 'like';
-
     if (!isOwner && !isMatch) return;
 
-    const priv = await window.CEL_CLOUD?.getPrivateData?.(targetAlter.id);
+    const priv = await window.Nuvem?.getPrivateData?.(targetAlter.id);
     if (!priv) return;
 
+    container.querySelector('#privatePostMatchBlock')?.remove();
     const adeptos = Array.isArray(priv.adeptos) ? priv.adeptos.slice() : [];
-
     if (priv.adeptoOutro) adeptos.push(priv.adeptoOutro);
 
     const bloco = document.createElement('div');
+    bloco.id = 'privatePostMatchBlock';
     bloco.className = 'info-block';
     bloco.style.borderColor = 'var(--green-bright)';
+    const foto = (() => {
+      try {
+        const url = new URL(priv.privatePhoto || '');
+        return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+      } catch (_) { return ''; }
+    })();
 
     bloco.innerHTML = `
-      <div class="field-label">🔒 SEÇÃO PRIVADA PÓS-MATCH</div>
-
+      <div class="field-label">SEÇÃO PRIVADA PÓS-MATCH</div>
       ${priv.avisos ? `<div><b>Avisos:</b> ${esc(priv.avisos)}</div>` : ''}
-
       ${adeptos.length ? `<div><b>Adepto de:</b> ${esc(adeptos.join(', '))}</div>` : ''}
-
-      ${
-        priv.safewordOn
-          ? `<div><b>Palavra de segurança:</b> ${esc(priv.safeword || 'Sim (combinar no chat)')}</div>`
-          : '<div><b>Palavra de segurança:</b> Não definida</div>'
-      }
-
+      ${priv.safewordOn
+        ? `<div><b>Palavra de segurança:</b> ${esc(priv.safeword || 'Combinar no chat')}</div>`
+        : '<div><b>Palavra de segurança:</b> Não definida</div>'}
       ${priv.limites ? `<div><b>Limites / pausa:</b> ${esc(priv.limites)}</div>` : ''}
-
-      ${
-        priv.privatePhoto && /^https?:\/\//i.test(priv.privatePhoto)
-          ? `<img referrerpolicy="no-referrer" loading="lazy"
-              src="${esc(priv.privatePhoto)}"
-              alt="Foto privada"
-              style="width:100%;max-height:280px;object-fit:contain;border:1px solid var(--green-sage);margin-top:4px;" />`
-          : ''
-      }
+      ${foto ? `<img referrerpolicy="no-referrer" loading="lazy" src="${esc(foto)}" alt="Foto privada" style="width:100%;max-height:280px;object-fit:contain;border:1px solid var(--green-sage);margin-top:4px;" />` : ''}
     `;
-
     container.appendChild(bloco);
   }
 
   function garantirCamposPrivadosNoForm() {
-    const form = $('alterFormModal')?.querySelector('.modal-body');
-
-    if (!form || $('privSectionBox')) return;
+    const pane = $('fpane-privado');
+    if (!pane || $('privSectionBox')) return;
 
     const box = document.createElement('div');
     box.id = 'privSectionBox';
-    box.className = 'info-block quiz-oculto';
-
+    box.className = 'form-section-box';
     box.innerHTML = `
-      <div class="field-label">🔒 DADOS PRIVADOS (PÓS-MATCH +18)</div>
-
+      <h4 class="form-section-title">DADOS PRIVADOS PÓS-MATCH (+18)</h4>
       <div class="field-group">
-        <label class="field-label" for="fPrivAvisos">Avisos</label>
-        <textarea id="fPrivAvisos" rows="2"
-          placeholder="Avisos importantes após o match..."></textarea>
+        <label class="field-label" for="fPrivAvisos">Avisos importantes</label>
+        <textarea id="fPrivAvisos" rows="2" maxlength="1200"></textarea>
       </div>
-
       <div class="field-group">
-        <div class="field-label">Adepto de</div>
-        <div id="fPrivAdeptos" class="chip-row">
-          ${ADEPTOS_OPCOES.map((op) =>
-            `<button type="button" class="chip" data-adepto="${esc(op)}">${esc(op)}</button>`
-          ).join('')}
-        </div>
-        <input id="fPrivAdeptoOutro" type="text"
-          placeholder="Outro (opcional)..." style="margin-top:4px;" />
+        <span class="field-label">Adepto de</span>
+        <div id="fPrivAdeptos" class="chip-row">${ADEPTOS_OPCOES.map((op) => `<button type="button" class="chip" data-adepto="${esc(op)}">${esc(op)}</button>`).join('')}</div>
+        <input id="fPrivAdeptoOutro" type="text" maxlength="120" placeholder="Outro (opcional)" />
       </div>
-
       <div class="field-group">
         <label class="field-label" for="fPrivatePhoto">Foto privada (URL)</label>
-        <input id="fPrivatePhoto" type="url" placeholder="https://..." />
+        <input id="fPrivatePhoto" type="url" maxlength="1500" placeholder="https://..." />
       </div>
-
       <div class="field-group">
-        <label class="field-label" for="fPrivSafewordOn">Palavra de segurança?</label>
-        <select id="fPrivSafewordOn">
-          <option value="nao">Não</option>
-          <option value="sim">Sim</option>
-        </select>
-
-        <input id="fPrivSafeword" type="text"
-          class="hidden"
-          placeholder="Qual a palavra/frase de segurança?"
-          style="margin-top:4px;" />
+        <label class="field-label" for="fPrivSafewordOn">Deseja combinar uma palavra de segurança?</label>
+        <select id="fPrivSafewordOn"><option value="nao">Não</option><option value="sim">Sim</option></select>
+        <input id="fPrivSafeword" type="text" class="hidden" maxlength="120" placeholder="Palavra ou frase de segurança" />
       </div>
-
       <div class="field-group">
         <label class="field-label" for="fPrivLimites">Limites rápidos / tempo de pausa</label>
-        <input id="fPrivLimites" type="text"
-          placeholder="Ex.: Pausar se demorar a responder..." />
+        <input id="fPrivLimites" type="text" maxlength="600" />
       </div>
+      <p class="field-hint">Somente o dono ou um match mútuo entre adultos poderá ler estes dados.</p>
     `;
+    pane.appendChild(box);
+    ligarEventosPrivados(box);
+  }
 
-    form.appendChild(box);
-
-    box.querySelectorAll('[data-adepto]').forEach((btn) => {
+  function ligarEventosPrivados(root = $('privSectionBox')) {
+    if (!root || root.dataset.eventsReady === 'true') return;
+    root.dataset.eventsReady = 'true';
+    root.querySelectorAll('[data-adepto]').forEach((btn) => {
       btn.addEventListener('click', () => btn.classList.toggle('active'));
     });
-
     $('fPrivSafewordOn')?.addEventListener('change', (e) => {
       $('fPrivSafeword')?.classList.toggle('hidden', e.target.value !== 'sim');
     });
   }
 
-  function lerDadosPrivadosDoForm() {
-    const adeptos = Array.from(
-      document.querySelectorAll('#fPrivAdeptos .chip.active')
-    ).map((b) => b.dataset.adepto);
+  function limparCamposPrivadosNoForm() {
+    ['fPrivAvisos', 'fPrivAdeptoOutro', 'fPrivatePhoto', 'fPrivSafeword', 'fPrivLimites'].forEach((id) => {
+      if ($(id)) $(id).value = '';
+    });
+    if ($('fPrivSafewordOn')) $('fPrivSafewordOn').value = 'nao';
+    $('fPrivSafeword')?.classList.add('hidden');
+    document.querySelectorAll('#fPrivAdeptos .chip').forEach((b) => b.classList.remove('active'));
+  }
 
+  function lerDadosPrivadosDoForm() {
+    const adeptos = Array.from(document.querySelectorAll('#fPrivAdeptos .chip.active'))
+      .map((b) => b.dataset.adepto).filter(Boolean);
     return {
       avisos: ($('fPrivAvisos')?.value || '').trim(),
       adeptos,
@@ -194,6 +170,28 @@
       safeword: ($('fPrivSafeword')?.value || '').trim(),
       limites: ($('fPrivLimites')?.value || '').trim()
     };
+  }
+
+  async function carregarDadosPrivadosNoForm(id) {
+    limparCamposPrivadosNoForm();
+    if (!id) return;
+    try {
+      const priv = await window.Nuvem?.getPrivateData?.(id);
+      if (!priv) return;
+      if ($('fPrivAvisos')) $('fPrivAvisos').value = priv.avisos || '';
+      if ($('fPrivAdeptoOutro')) $('fPrivAdeptoOutro').value = priv.adeptoOutro || '';
+      if ($('fPrivatePhoto')) $('fPrivatePhoto').value = priv.privatePhoto || '';
+      if ($('fPrivSafewordOn')) $('fPrivSafewordOn').value = priv.safewordOn ? 'sim' : 'nao';
+      if ($('fPrivSafeword')) {
+        $('fPrivSafeword').value = priv.safeword || '';
+        $('fPrivSafeword').classList.toggle('hidden', !priv.safewordOn);
+      }
+      if ($('fPrivLimites')) $('fPrivLimites').value = priv.limites || '';
+      const ativos = new Set(priv.adeptos || []);
+      document.querySelectorAll('#fPrivAdeptos [data-adepto]').forEach((b) => b.classList.toggle('active', ativos.has(b.dataset.adepto)));
+    } catch (err) {
+      console.warn('[CELESTIALS] Não foi possível carregar os dados pós-match:', err);
+    }
   }
 
   // ==========================================
@@ -445,11 +443,14 @@
     limparRascunhoLocal,
     renderSecaoPrivadaNoDossie,
     garantirCamposPrivadosNoForm,
-    lerDadosPrivadosDoForm
+    lerDadosPrivadosDoForm,
+    limparCamposPrivadosNoForm,
+    carregarDadosPrivadosNoForm
   };
 
   document.addEventListener('DOMContentLoaded', () => {
     garantirCamposPrivadosNoForm();
+    ligarEventosPrivados();
     iniciarConversacao();
   });
 
