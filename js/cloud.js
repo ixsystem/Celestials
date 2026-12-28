@@ -328,9 +328,10 @@
       return UIDS[uid];
     },
     retomar(aoEntrar) {
-      const parar = firebase.auth().onAuthStateChanged?.((u) => {
-        parar();
-        if (u && UIDS[u.uid] && !uid) { uid = u.uid; ouvir(); aoEntrar(UIDS[uid]); }
+      let parar = null;
+      parar = firebase.auth().onAuthStateChanged?.((u) => {
+        if (parar) { try { parar(); } catch {} parar = null; }
+        if (u && UIDS[u.uid] && !uid) { uid = u.uid; ouvir(); aoEntrar(UIDS[u.uid]); }
       });
     },
     pendente: () => fila.then(() => db.waitForPendingWrites()),
