@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>CELESTIALS </title>
-    <link rel="manifest" href="./manifest.json?v=2" />
+    <link rel="manifest" href="./manifest.json?v=3" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20192%20192%27%3E%3Crect%20width%3D%27192%27%20height%3D%27192%27%20fill%3D%27%230a0b08%27/%3E%3Cg%20transform%3D%27translate%2896%2096%29%20scale%28.66%29%20translate%28-96%20-96%29%27%20fill%3D%27none%27%20stroke%3D%27%23dce5b8%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2796%27%20cy%3D%2796%27%20r%3D%2774%27%20stroke-width%3D%278%27/%3E%3Cpath%20stroke-width%3D%277%27%20d%3D%27M96%20164L137%2040%2032%20114h128L55%2040z%27/%3E%3C/g%3E%3C/svg%3E" />
   <meta name="theme-color" content="#050805" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -17,6 +17,7 @@
   <script src="js/skins.js"></script>
 </head>
 <body>
+  <canvas id="crt-bg-canvas" aria-hidden="true"></canvas>
   <div id="aero-bg-layer" aria-hidden="true"></div>
   <svg id="aero-bubbles-svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs>
@@ -147,6 +148,7 @@
         </form>
         <div id="feed" style="display:flex;flex-direction:column;gap:10px"></div>
         </div>
+        <div id="sec-quiz" class="hidden" style="display:flex;flex-direction:column;gap:10px"></div>
         <div id="sec-jogo" class="hidden" style="display:flex;flex-direction:column;gap:10px"></div>
         <div id="sec-arcade" class="hidden" style="display:flex;flex-direction:column;gap:10px"></div>
         <div id="sec-semana" class="hidden" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -383,6 +385,39 @@
           <div class="form-section-box">
             <h4 class="form-section-title">🕊️⚰️</h4>
             <div class="field-group"><div id="fPeaceCoffinChips" class="chip-row"></div></div>
+          </div>
+          <div id="privSectionBox" class="form-section-box">
+            <h4 class="form-section-title">DADOS PRIVADOS PÓS-MATCH (+18)</h4>
+            <div class="field-group">
+              <label class="field-label" for="fPrivAvisos">Avisos importantes</label>
+              <textarea id="fPrivAvisos" rows="2" maxlength="1200" placeholder="Informações que só devem aparecer após um match mútuo..."></textarea>
+            </div>
+            <div class="field-group">
+              <span class="field-label">Adepto de</span>
+              <div id="fPrivAdeptos" class="chip-row">
+                <button type="button" class="chip" data-adepto="Roleplay">Roleplay</button>
+                <button type="button" class="chip" data-adepto="Dark kinks">Dark kinks</button>
+                <button type="button" class="chip" data-adepto="Weird kinks">Weird kinks</button>
+              </div>
+              <input id="fPrivAdeptoOutro" type="text" maxlength="120" placeholder="Outro (opcional)" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="fPrivatePhoto">Foto privada (URL)</label>
+              <input id="fPrivatePhoto" type="url" maxlength="1500" placeholder="https://..." />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="fPrivSafewordOn">Deseja combinar uma palavra de segurança?</label>
+              <select id="fPrivSafewordOn">
+                <option value="nao">Não</option>
+                <option value="sim">Sim</option>
+              </select>
+              <input id="fPrivSafeword" type="text" class="hidden" maxlength="120" placeholder="Palavra ou frase de segurança" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="fPrivLimites">Limites rápidos / tempo de pausa</label>
+              <input id="fPrivLimites" type="text" maxlength="600" placeholder="Ex.: combinar uma pausa se demorar a responder..." />
+            </div>
+            <p class="field-hint">Esses dados ficam em um documento separado e só podem ser lidos pelo dono ou por um match mútuo entre adultos.</p>
           </div>
           <div class="form-section-box">
             <h4 class="form-section-title">DINÂMICA +18</h4>
