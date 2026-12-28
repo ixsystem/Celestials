@@ -836,16 +836,19 @@
   }, (e) => UI.toast('NÃO SALVOU: ' + (e?.code || 'erro')));
 
   if (firebase.apps?.length) {
-    firebase.firestore().collection('blind_dates').limit(40).onSnapshot((snap) => {
-      blindDates = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      const me = getAlter(state.frontingId);
-      const active = me ? blindDates.filter((b) => (b.expiresAt || 0) > Date.now() && (b.alterA === me.id || b.alterB === me.id)) : [];
-      if (active.length) {
-        const latest = active[0], key = `${latest.id}_${latest.expiresAt}`;
-        if (key !== lastBlindNotifKey) { lastBlindNotifKey = key; window.som?.('msg'); UI.toast('MSN // Encontro às Cegas ativo (2h)'); }
-      }
-      if (state.activeTab === 'mural' && state.activeMuralSec === 'blind') renderBlindDates();
-    }, () => {});
+    firebase.auth().onAuthStateChanged((user) => {
+      if (!user) return;
+      firebase.firestore().collection('blind_dates').limit(40).onSnapshot((snap) => {
+        blindDates = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const me = getAlter(state.frontingId);
+        const active = me ? blindDates.filter((b) => (b.expiresAt || 0) > Date.now() && (b.alterA === me.id || b.alterB === me.id)) : [];
+        if (active.length) {
+          const latest = active[0], key = `${latest.id}_${latest.expiresAt}`;
+          if (key !== lastBlindNotifKey) { lastBlindNotifKey = key; window.som?.('msg'); UI.toast('MSN // Encontro às Cegas ativo (2h)'); }
+        }
+        if (state.activeTab === 'mural' && state.activeMuralSec === 'blind') renderBlindDates();
+      }, () => {});
+    });
   }
 
   async function mudarConta(acao, ok) {
