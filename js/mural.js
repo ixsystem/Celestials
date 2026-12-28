@@ -11,7 +11,19 @@
   const eu = () => (firebase.apps?.length ? firebase.auth().currentUser?.uid || null : null);
   const col = () => firebase.firestore().collection('posts');
   const alter = (id) => window.CEL?.data?.alters?.find((a) => a.id === id) || null;
-  const EMOJIS = [...'🌙⭐🔥🌊🌵🌹🍒🍓🍋🍉🍇🍑🥝🍕🍩🍪🧁🍫🍬🍜🍣🥐☕🧋🔮🗝🕯💎🎲🎭🎧🎸🎹📷📚🧸🎈🎀👑💍🪐☄🌈❄⚡🌋🗻🌅🌌🏰⛺🚀⚓🧭⌛💌🪞🧪'];
+    const EMOJIS = [...'🌙⭐🔥🌊🌵🌹🍒🍓🍋🍉🍇🍑🥝🍕🍩🍪🧁🍫🍬🍜🍣🥐☕🧋🔮🗝🕯💎🎲🎭🎧🎸🎹📷📚🧸🎈🎀👑💍🪐☄🌈❄⚡🌋🗻🌅🌌🏰⛺🚀⚓🧭⌛💌🪞🧪🦋🐞🐝🐢🐙🐬🦊🐺🦁🐯🐼🐨🐸🦄🐲🌻🌷🌺🌸🌼🍀🍁🍄🍉🍌🍍🥥🥑🌶🥐🧀🍔🍟🌭🍿🎂🍦🍨🍧🍡🍭🍬🍯🥛🍵🍶🍷🍸🍹🍺🥂🥃🎵🎶🎤🎷🎺🎻🪕🥁🎬🎨🧩♟🎯🎳🎮🕹🛸🛰🌠🌌🌃🌉🏙🏝🏜🏔🏕🏖'];
+    for (const [ini, fimCode] of [
+    [0x1F300, 0x1F5FF],
+    [0x1F600, 0x1F64F],
+    [0x1F680, 0x1F6FF],
+    [0x1F900, 0x1F9FF],
+    [0x1FA70, 0x1FAFF]
+  ]) {
+    for (let c = ini; c <= fimCode; c++) {
+      const ch = String.fromCodePoint(c);
+      if (!EMOJIS.includes(ch)) EMOJIS.push(ch);
+    }
+  }
   const REACTION_EMOJIS = EMOJIS.slice(0, 32);
   const rosto = (id) => (EMOJIS.includes(emojis[id]) ? emojis[id] : '❔');
   const emojiDoTeclado = (text) => {
@@ -41,7 +53,7 @@
       (cel.data.alters || []).forEach((a) => { if (EMOJIS.includes(atual[a.id])) de[a.id] = atual[a.id]; });
       (cel.data.alters || []).filter((a) => a.system === cel.state.loggedSystem && !de[a.id]).forEach((a) => {
         const usados = new Set(Object.values(de)), livres = EMOJIS.filter((e) => !usados.has(e));
-        if (livres.length) de[a.id] = livres[(Math.random() * livres.length) | 0];
+        de[a.id] = (livres.length ? livres : EMOJIS)[(Math.random() * (livres.length || EMOJIS.length)) | 0];
       });
       t.set(ref, { de });
     }).catch(() => {}).finally(() => setTimeout(() => { sorteando = false; }, 3000));
