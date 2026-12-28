@@ -196,7 +196,7 @@
         })
         .join('') || '<div class="empty-box">Nada por aqui ainda.</div>';
 
-        feed.querySelectorAll('.post').forEach((el) => {
+    feed.querySelectorAll('.post').forEach((el) => {
       const i = el.querySelector('input');
       if (!i) return;
       i.value = rascunho[el.dataset.id] || '';
@@ -209,6 +209,7 @@
     );
     window.CEL_CONTADORES?.setComentariosCount?.(totalComentariosAtivos);
   }
+
   $('feed')?.addEventListener('click', (e) => {
     const b = e.target.closest('[data-acao]');
     if (!b) return;
@@ -219,11 +220,11 @@
 
     const acao = b.dataset.acao;
 
-        if (acao === 'responder') {
+    if (acao === 'responder') {
       replyState[p.id] = { replyToAlterId: b.dataset.alvo };
       marca = '';
       desenhar();
-      feed.querySelector(`.post[data-id="${CSS.escape(p.id)}"] input`)?.focus();
+      $('feed')?.querySelector(`.post[data-id="${CSS.escape(p.id)}"] input`)?.focus();
       return;
     }
 
@@ -352,4 +353,8 @@
     marca = nova;
     desenhar();
   }, 1000);
+
+  window.CEL_MURAL = {
+    emojiDe: (id) => rosto(id)
+  };
 })();
