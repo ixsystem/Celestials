@@ -1,31 +1,84 @@
-  (function () {
-    const $ = (id) => document.getElementById(id);
-    let supers = [], placar = {}, quiz = false, chave = '', parar = [];
-    const falta = (ate) => { const m = Math.max(0, Math.ceil((ate - Date.now()) / 60000)); return `${Math.floor(m / 60)}h ${m % 60}min`; };
-    setInterval(() => {
-      const uid = firebase.apps.length && firebase.auth().currentUser?.uid, id = window.CEL.state.frontingId;
-      if (!uid || !id || $('tab-mural').classList.contains('hidden')) return;
-      const db = firebase.firestore(), diaQuiz = new Date().toISOString().slice(0, 10), nova = id + diaQuiz;
-      if (nova !== chave) {
-        parar.forEach((p) => p()); chave = nova; supers = []; placar = {}; quiz = false;
-        const erro = () => { chave = ''; };
-        parar = [
-          db.doc('limites/' + uid).onSnapshot((d) => { supers = d.data()?.porPerfil?.[id] || []; }, erro),
-          db.doc('placar/' + id).onSnapshot((d) => { placar = d.data() || {}; }, erro),
-          db.collection('jogos').where('uids', 'array-contains', uid).onSnapshot((q) => { quiz = q.docs.some((d) => d.id === id + '_' + diaQuiz); }, erro)
-        ];
-      }
-      const ativos = supers.filter((t) => t > Date.now() - 48 * 3600000).sort();
-      const amanha = new Date(); amanha.setHours(24, 0, 0, 0);
-      const amanhaUtc = new Date(); amanhaUtc.setUTCHours(24, 0, 0, 0);
-      const usos = placar.dia === new Date().toLocaleDateString('sv-SE') ? placar.usos || {} : {};
-      const somem = [...document.querySelectorAll('#feed .post')].map((p) => +p.dataset.fim);
-      $('contadores').innerHTML = `<div class="field-label">SEUS CONTADORES</div>
-        <div>⌛ Posts: ${somem.length ? 'o próximo some em ' + falta(Math.min(...somem)) : 'duram até 12h'}</div>
-        <div>★ Super like: restam ${Math.max(0, 5 + (window.bonusSuper?.(id) || 0) - ativos.length)}${window.bonusSuper?.(id) ? ' (bônus +' + window.bonusSuper(id) + ')' : ''}${ativos.length ? ' • volta 1 em ' + falta(ativos[0] + 48 * 3600000) : ''}</div>
-        <div>? Quiz: resta ${quiz ? 0 : 1} • renova em ${falta(amanhaUtc.getTime())}</div>
-        <div>▦ Partidas restantes: ${[['tetris', 'Tetris'], ['minado', 'Minado'], ['damas', 'Damas']].map(([j, n]) => `${n} ${Math.max(0, 3 - (usos[j] || 0))}`).join(' • ')}</div>
-        <div class="field-hint">Partidas renovam em ${falta(amanha.getTime())}</div>`;
-    }, 1000);
-  })();
-  
+/**
+ * CELESTIALS — Módulo de Contadores em Tempo Real
+ * Atualiza badges e métricas rápidas (posts ativos, matches, não lidas)
+ * usando listeners Firestore (onSnapshot) em vez de depender só de polling.
+ */
+(function () {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const eu = () => (firebase.apps.length ? firebase.auth().currentUser?.uid : null);
+  const db = () => firebase.firestore();
+  const D = () => window.CEL?.data;
+  const S = () => window.CEL?.state;
+
+  let unsubPosts = null;
+  let totalPostsAtivos = 0;
+
+  function calcularMatches(frontId) {
+    const data = D();
+    if (!data || !frontId) return 0;
+    const sw = data.swipes || {};
+    const me = data.alters.find((a) => a.id === frontId);
+    if (!me) return 0;
+    return data.alters.filter(
+      (a) =>
+        a.id !== frontId &&
+        a.status !== 'draft' &&
+        sw[frontId]?.[a.id] === 'like' &&
+        sw[a.id]?.[frontId] === 'like' &&
+        window.ehMenor(a) === window.ehMenor(me)
+    ).length;
+  }
+
+  function renderContadores() {
+    const box = $('contadores');
+    const state = S();
+    if (!box || !state?.frontingId) return;
+
+    const totalMatches = calcularMatches(state.frontingId);
+    const totalRascunhos = (D()?.alters || []).filter(
+      (a) => a.system === state.loggedSystem && a.status === 'draft'
+    ).length;
+
+    box.innerHTML =
+      `<span>POSTS ATIVOS: <b>${totalPostsAtivos}</b></span> • ` +
+      `<span>MATCHES: <b>${totalMatches}</b></span>` +
+      (totalRascunhos > 0 ? ` • <span>RASCUNHOS: <b>${totalRascunhos}</b></span>` : '');
+  }
+
+  function iniciarListeners() {
+    if (!eu() || unsubPosts) return;
+    unsubPosts = db()
+      .collection('posts')
+      .limit(100)
+      .onSnapshot(
+        (snap) => {
+          const agora = Date.now();
+          totalPostsAtivos = snap.docs.filter((d) => {
+            const p = d.data();
+            const fim = (p.ts || 0) + (p.dur || 12) * 3600000;
+            return fim > agora;
+          }).length;
+          renderContadores();
+        },
+        (err) => {
+          console.warn('contadores posts:', err);
+          unsubPosts = null;
+        }
+      );
+  }
+
+  window.CEL_CONTADORES = {
+    refresh: renderContadores,
+    start: iniciarListeners
+  };
+
+  $('frontingSelect')?.addEventListener('change', renderContadores);
+
+  setInterval(() => {
+    if (!eu()) return;
+    if (!unsubPosts) iniciarListeners();
+    renderContadores();
+  }, 2500);
+})();
