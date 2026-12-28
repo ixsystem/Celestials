@@ -96,18 +96,18 @@
     const lista = posts.filter((p) => fim(p) > agora && ids.includes(p.alter) && alter(p.alter)).sort((a, b) => Number(b.ts || 0) - Number(a.ts || 0));
 
     const rascunho = {}, activeEl = document.activeElement;
-    const focoId = activeEl?.matches?.('.post input[type="text"]') ? activeEl.closest('.post')?.dataset.id : null;
+    const focoId = activeEl?.matches?.('.post .comment-input') ? activeEl.closest('.post')?.dataset.id : null;
     const sStart = focoId ? activeEl.selectionStart : null, sEnd = focoId ? activeEl.selectionEnd : null;
-    feed.querySelectorAll('.post').forEach((el) => { const inp = el.querySelector('input[type="text"]'); if (inp && el.dataset.id) rascunho[el.dataset.id] = inp.value; });
+    feed.querySelectorAll('.post').forEach((el) => { const inp = el.querySelector('.comment-input'); if (inp && el.dataset.id) rascunho[el.dataset.id] = inp.value; });
 
     feed.innerHTML = lista.map((p) => {
       const likes = Array.isArray(p.likes) ? p.likes : [], reactions = Array.isArray(p.reactions) ? p.reactions : [];
       const thread = obterThread(p, ids), rep = replyState[p.id];
-      const reactionCounts = {};
+            const reactionCounts = {};
       reactions.forEach((r) => { if (r?.emoji) reactionCounts[r.emoji] = (reactionCounts[r.emoji] || 0) + 1; });
-      const reactionHtml = REACTION_EMOJIS.map((emoji) => {
+      const reactionHtml = Object.keys(reactionCounts).map((emoji) => {
         const ativa = reactions.some((r) => r?.alterId === meu && r?.emoji === emoji);
-        return `<button type="button" class="btn btn-sm ${ativa ? 'btn-primary' : ''}" data-acao="reaction" data-emoji="${esc(emoji)}" aria-label="Reagir com ${esc(emoji)}">${esc(emoji)} ${reactionCounts[emoji] || 0}</button>`;
+        return `<button type="button" class="btn btn-sm ${ativa ? 'btn-primary' : ''}" data-acao="reaction" data-emoji="${esc(emoji)}" aria-label="Reagir com ${esc(emoji)}">${esc(emoji)} ${reactionCounts[emoji]}</button>`;
       }).join('');
       const restMs = Math.max(0, fim(p) - agora);
       const threadHtml = thread.map((c) => {
@@ -117,11 +117,11 @@
         return `<div class="item-last" style="white-space:normal;display:flex;align-items:flex-start;justify-content:space-between;gap:6px;padding:4px 6px;border-left:2px solid var(--green-sage);background:rgba(0,0,0,0.12);"><div style="flex:1;min-width:0;word-break:break-word;">${prefix} ${esc(c.text)}</div><div style="display:flex;gap:4px;flex-shrink:0;"><button type="button" class="btn btn-sm" data-acao="responder" data-alvo="${esc(c.alterId)}">↳</button>${canDel ? `<button type="button" class="btn btn-sm" data-acao="descomentar" data-cid="${esc(c.id)}" data-legacy="${c.legacy ? '1' : '0'}">X</button>` : ''}</div></div>`;
       }).join('');
       const repBadge = rep ? `<div class="field-hint" style="display:flex;align-items:center;gap:6px;">Respondendo a <b>${esc(rosto(rep.replyToAlterId))}</b><button type="button" class="btn btn-sm" data-acao="cancelar-resp">X</button></div>` : '';
-      return `<article class="post" data-id="${esc(p.id)}" data-fim="${fim(p)}"><div class="item-meta"><span style="font-size:22px">${esc(rosto(p.alter))}</span>${p.alter === meu ? '(você) ' : ''}• ${new Date(Number(p.ts || 0)).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</div>${p.text ? `<p style="white-space:pre-wrap;word-break:break-word;">${esc(p.text)}</p>` : ''}${p.img ? `<img referrerpolicy="no-referrer" loading="lazy" src="${esc(p.img)}" alt="Foto do post" style="width:100%;max-height:360px;object-fit:contain" />` : ''}<div class="field-hint">some em ${Math.floor(restMs / 3600000)}h ${Math.floor(restMs / 60000) % 60}min</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-sm ${likes.includes(meu) ? 'btn-primary' : ''}" data-acao="like" aria-label="Curtir com coração">♥ CORAÇÃO ${likes.length}</button>${uid && p.ownerUid === uid ? '<button type="button" class="btn btn-danger btn-sm" data-acao="apagar">APAGAR</button>' : ''}</div><div class="chip-row" style="margin-top:6px">${reactionHtml}</div><div style="display:flex;gap:6px;margin-top:6px"><input type="text" class="reaction-input" maxlength="8" inputmode="text" placeholder="Outro emoji..." aria-label="Escolher emoji pelo teclado" /><button type="button" class="btn btn-sm" data-acao="reaction-custom">REAGIR</button></div><div style="display:flex;flex-direction:column;gap:5px;">${threadHtml}</div>${repBadge}<div style="display:flex;gap:6px"><input type="text" maxlength="200" placeholder="${rep ? 'Responder...' : 'Comentar'}" /><button type="button" class="btn btn-sm" data-acao="comentar" ${comentandoEm.has(p.id) ? 'disabled' : ''}>↳</button></div></article>`;
+      return `<article class="post" data-id="${esc(p.id)}" data-fim="${fim(p)}"><div class="item-meta"><span style="font-size:22px">${esc(rosto(p.alter))}</span>${p.alter === meu ? '(você) ' : ''}• ${new Date(Number(p.ts || 0)).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</div>${p.text ? `<p style="white-space:pre-wrap;word-break:break-word;">${esc(p.text)}</p>` : ''}${p.img ? `<img referrerpolicy="no-referrer" loading="lazy" src="${esc(p.img)}" alt="Foto do post" style="width:100%;max-height:360px;object-fit:contain" />` : ''}<div class="field-hint">some em ${Math.floor(restMs / 3600000)}h ${Math.floor(restMs / 60000) % 60}min</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-sm ${likes.includes(meu) ? 'btn-primary' : ''}" data-acao="like" aria-label="Curtir com coração">♥ CORAÇÃO ${likes.length}</button>${uid && p.ownerUid === uid ? '<button type="button" class="btn btn-danger btn-sm" data-acao="apagar">APAGAR</button>' : ''}</div><div class="chip-row" style="margin-top:6px">${reactionHtml}</div><div style="display:flex;gap:6px;margin-top:6px"><input type="text" class="reaction-input" maxlength="8" inputmode="text" placeholder="Outro emoji..." aria-label="Escolher emoji pelo teclado" /><button type="button" class="btn btn-sm" data-acao="reaction-custom">REAGIR</button></div><div style="display:flex;flex-direction:column;gap:5px;">${threadHtml}</div>${repBadge}<div style="display:flex;gap:6px"><input type="text" class="comment-input" maxlength="200" placeholder="${rep ? 'Responder...' : 'Comentar'}" /><button type="button" class="btn btn-sm" data-acao="comentar" ${comentandoEm.has(p.id) ? 'disabled' : ''}>↳</button></div></article>`;
     }).join('') || '<div class="empty-box">Nada por aqui ainda.</div>';
 
     feed.querySelectorAll('.post').forEach((el) => {
-      const inp = el.querySelector('input[type="text"]');
+      const inp = el.querySelector('.comment-input');
       if (!inp) return;
       if (Object.prototype.hasOwnProperty.call(rascunho, el.dataset.id)) inp.value = rascunho[el.dataset.id];
       if (el.dataset.id === focoId) {
@@ -138,7 +138,7 @@
     const uid = eu();
     if (!uid) return alert('Faça login para comentar.');
     if (comentandoEm.has(p.id)) return;
-    const input = card.querySelector('input[type="text"]'), texto = norm(input?.value || '').trim();
+    const input = card.querySelector('.comment-input'), texto = norm(input?.value || '').trim();
     if (!texto) return;
     const novo = { id: `c_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, alterId: meu, ownerUid: uid, text: texto, replyTo: replyState[p.id]?.replyToAlterId || null, ts: Date.now() };
     comentandoEm.add(p.id);
@@ -165,7 +165,7 @@
     const b = e.target.closest('[data-acao]'), card = b?.closest('.post'), p = posts.find((x) => x.id === card?.dataset.id), meu = window.CEL?.state?.frontingId;
     if (!b || !p || !meu) return;
     const acao = b.dataset.acao;
-    if (acao === 'responder') { replyState[p.id] = { replyToAlterId: b.dataset.alvo }; marca = ''; desenhar(); $('feed')?.querySelector(`.post[data-id="${CSS.escape(p.id)}"] input[type="text"]`)?.focus(); return; }
+    if (acao === 'responder') { replyState[p.id] = { replyToAlterId: b.dataset.alvo }; marca = ''; desenhar(); $('feed')?.querySelector(`.post[data-id="${CSS.escape(p.id)}"] .comment-input`)?.focus(); return; }
     if (acao === 'cancelar-resp') { delete replyState[p.id]; marca = ''; desenhar(); return; }
     if (acao === 'comentar') return enviarComentario(card, p, meu);
     if (acao === 'reaction' || acao === 'reaction-custom') {
@@ -206,7 +206,7 @@
   });
 
   $('feed')?.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' || e.shiftKey || !e.target?.matches?.('.post input[type="text"]')) return;
+    if (e.key !== 'Enter' || e.shiftKey || !e.target?.matches?.'.post .comment-input')) return;
     e.preventDefault();
     const card = e.target.closest('.post'), p = posts.find((x) => x.id === card?.dataset.id), meu = window.CEL?.state?.frontingId;
     if (card && p && meu) enviarComentario(card, p, meu);
