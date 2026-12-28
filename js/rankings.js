@@ -31,18 +31,43 @@
   function garantirContainer() {
     let box = $('rankingBox');
     if (box) return box;
-    const secQuiz = $('sec-quiz');
-    if (!secQuiz) return null;
+    const host = $('sec-ranking') || $('sec-semana') || $('sec-quiz');
+    if (!host) return null;
     box = document.createElement('div');
     box.id = 'rankingBox';
     box.className = 'pin-box';
-    secQuiz.appendChild(box);
+    host.appendChild(box);
     return box;
+  }
+
+  function garantirAwardBox() {
+    const secSemana = $('sec-semana');
+    if (!secSemana) return null;
+    let box = $('awardSemanalBox');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'awardSemanalBox';
+      box.className = 'pin-box';
+      secSemana.appendChild(box);
+    }
+    return box;
+  }
+
+  function calcularFama(f) {
+    if (f?.de && typeof f.de === 'object') {
+      const vals = Object.values(f.de);
+      const likes = vals.filter((v) => v === 'likes').length;
+      const supers = vals.filter((v) => v === 'supers').length;
+      return { likes, supers, pts: likes + supers * 2 };
+    }
+    const likes = Number(f?.likes || 0);
+    const supers = Number(f?.supers || f?.superLikes || 0);
+    const pts = Number(f?.pontos ?? likes + supers * 2);
+    return { likes, supers, pts };
   }
 
   function desenhar() {
     const box = garantirContainer();
-    if (!box) return;
     const sem = semanaAtual();
     const alters = window.CEL?.data?.alters || [];
     const nomeAlter = (id) => alters.find((a) => a.id === id)?.name || 'Anônimo';
@@ -63,7 +88,7 @@
       .slice(0, 5);
 
     const topFama = famaDocs
-      .map((f) => ({ id: f.id, pts: Number(f.pontos || f.likes || 0) }))
+      .map((f) => ({ id: f.id, ...calcularFama(f) }))
       .filter((x) => x.pts > 0)
       .sort((a, b) => b.pts - a.pts)
       .slice(0, 5);
@@ -81,16 +106,36 @@
 
     const htmlFama = topFama.length
       ? topFama
-          .map((x, i) => `<div class="item-meta"><b>#${i + 1}</b> ${esc(nomeAlter(x.id))} — ${x.pts} pts</div>`)
+          .map(
+            (x, i) =>
+              `<div class="item-meta"><b>#${i + 1}</b> ${esc(nomeAlter(x.id))} — ${x.pts} pts (♥ ${x.likes} • ★ ${x.supers})</div>`
+          )
           .join('')
       : '<div class="field-hint">Sem pontuações de fama ainda.</div>';
 
-    box.innerHTML = `
-      <div class="field-label">🏆 RANKING DA SEMANA (ARCADE)</div>
-      <div style="display:flex;flex-direction:column;gap:4px;">${htmlJogos}</div>
-      <div class="field-label" style="margin-top:8px;">✦ DESTAQUES (FAMA)</div>
-      <div style="display:flex;flex-direction:column;gap:4px;">${htmlFama}</div>
-    `;
+    if (box) {
+      box.innerHTML = `
+        <div class="field-label">🏆 RANKING DA SEMANA (ARCADE)</div>
+        <div style="display:flex;flex-direction:column;gap:4px;">${htmlJogos}</div>
+        <div class="field-label" style="margin-top:8px;">✦ DESTAQUES (FAMA)</div>
+        <div style="display:flex;flex-direction:column;gap:4px;">${htmlFama}</div>
+      `;
+    }
+
+    const awardBox = garantirAwardBox();
+    if (awardBox) {
+      const liderFama = topFama[0];
+      const liderArcade = topJogos[0];
+      awardBox.innerHTML = `
+        <div class="field-label">🏅 AWARDS SEMANAIS (${esc(sem)})</div>
+        <div class="item-meta">Destaque anônimo: <b>${
+          liderFama ? `${esc(nomeAlter(liderFama.id))} (${liderFama.pts} pts)` : 'Sem dados'
+        }</b></div>
+        <div class="item-meta">Campeão arcade: <b>${
+          liderArcade ? `${esc(nomeAlter(liderArcade.id))} (${liderArcade.total} vit.)` : 'Sem dados'
+        }</b></div>
+      `;
+    }
   }
 
   function iniciar() {
