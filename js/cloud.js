@@ -3,403 +3,242 @@
 
   const SUPABASE_URL = 'https://avyfsyijeixnrlfrsinw.supabase.co';
   const SUPABASE_KEY = 'sb_publishable__Yww_cDSeWXLI42LcY0B8Q_OCG0IHn_';
-
-  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  if (!window.supabase?.createClient) throw new Error('Supabase JS v2 não foi carregado.');
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+    realtime: { params: { eventsPerSecond: 10 } }
+  });
   window.SUPA = sb;
 
   const PRIV = ['peaceCoffin', 'position', 'vanillaBdsm', 'bdsmRole', 'aftercare', 'bdsmOutro', 'dinamicaTexto', 'fetiches'];
-  const ADEPTOS_VALIDOS = [
-    'Roleplay', 'Dark kinks', 'Weird kinks',
-    'Bondage / Shibari', 'Dominação e submissão (D/s)', 'Sadismo e masoquismo',
-    'Impact play', 'Humilhação', 'Elogios', 'Edging / Negação de orgasmo',
-    'Pet play', 'Daddy/Mommy kink', 'Inversão de papéis',
-    'Privação sensorial', 'Temperature play', 'Dirty talk', 'Claustrofilia',
-    'Exibicionismo', 'Voyeurismo', 'Mirror play', 'Cuckolding / Hotwifing / Candaulismo',
-    'Fetiche por pés', 'Roupas e materiais', 'Body worship', 'Estigmatofilia',
-    'Lactofilia', 'Mecanofilia', 'CNC', 'NC', 'ageplay', 'DDLG'
-  ];
-  const VALIDADE = 5 * 24 * 3600 * 1000;
-  const STORAGE_EMAIL_KEY = 'celestials_last_email';
-
+  const ADEPTOS_VALIDOS = ['Roleplay','Dark kinks','Weird kinks','Bondage / Shibari','Dominação e submissão (D/s)','Sadismo e masoquismo','Impact play','Humilhação','Elogios','Edging / Negação de orgasmo','Pet play','Daddy/Mommy kink','Inversão de papéis','Privação sensorial','Temperature play','Dirty talk','Claustrofilia','Exibicionismo','Voyeurismo','Mirror play','Cuckolding / Hotwifing / Candaulismo','Fetiche por pés','Roupas e materiais','Body worship','Estigmatofilia','Lactofilia','Mecanofilia','CNC','NC','ageplay','DDLG'];
+  const VALIDADE = 5 * 24 * 3600 * 1000, STORAGE_EMAIL_KEY = 'celestials_last_email';
   const menor = (a) => !!a && Number(a.age) < 18;
   window.ehMenor = menor;
-  const norm = (v) => (typeof v === 'string' ? v.normalize('NFC') : '');
-  const chatKey = (a, b) => [String(a || ''), String(b || '')].sort().join('__');
-
-  function systemFromEmail(email) {
+  const norm = (v) => typeof v === 'string' ? v.normalize('NFC') : '';
+  const chatKey = (a,b) => [String(a || ''),String(b || '')].sort().join('__');
+  const isUuid = (v) => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);
+  const systemFromEmail = (email) => {
     const e = String(email || '').toLowerCase();
     if (e.includes('corvideus')) return 'Corvideus';
     if (e.includes('ciel')) return 'Le Ciel';
     return 'IX / Nihility';
-  }
-
+  };
   function limpar(a) {
     if (!menor(a)) return a;
-    const ok = (a.interests || []).filter((i) => i === 'Amizade' || i === 'Família');
-    const c = {
-      ...a,
-      interests: ok.length ? ok : ['Amizade'],
-      monoType: '', openType: '', aboRole: '', aboOutro: '', aboHeat: '', aboHomo: '',
-      privatePublic: false
-    };
-    PRIV.forEach((k) => delete c[k]);
+    const c = {...a, interests:(a.interests || []).filter(i => i === 'Amizade' || i === 'Família')};
+    if (!c.interests.length) c.interests = ['Amizade'];
+    c.monoType=''; c.openType=''; c.aboRole=''; c.aboOutro=''; c.aboHeat=''; c.aboHomo=''; c.privatePublic=false;
+    PRIV.forEach(k => delete c[k]);
     return c;
   }
 
-  let uid = null;
-  let userEmail = '';
-  let data = null;
-  let avisar = null;
-  let erro = null;
-  let fila = Promise.resolve();
-  let salvando = false;
-  let realtimeSub = null;
-
-  let alters = {};
-  let privados = {};
-  let swipes = {};
-  let msgs = {};
-  const inflightLocks = new Map();
-
-  function runIdempotent(lockKey, fn) {
-    if (inflightLocks.has(lockKey)) return inflightLocks.get(lockKey);
-    const p = Promise.resolve().then(fn).finally(() => inflightLocks.delete(lockKey));
-    inflightLocks.set(lockKey, p);
-    return p;
-  }
-
-  setInterval(() => {
-    let mudou = false;
-    const corte = Date.now() - VALIDADE;
-    Object.keys(msgs).forEach((k) => {
-      const vivas = msgs[k].filter((m) => m.ts >= corte);
-      if (vivas.length !== msgs[k].length) {
-        msgs[k] = vivas;
-        mudou = true;
-      }
-    });
-    if (mudou) montar();
-  }, 60000);
-
+  let uid=null, userEmail='', data=null, avisar=null, erro=null, fila=Promise.resolve(), salvando=false;
+  let channels=[], alters={}, privados={}, swipes={}, msgs={}, presence={}, intents={};
+  const locks=new Map();
+  const runIdempotent=(k,fn)=>{ if(locks.has(k)) return locks.get(k); const p=Promise.resolve().then(fn).finally(()=>locks.delete(k)); locks.set(k,p); return p; };
+  const report=(e)=>{ console.warn('[SUPA]',e); erro?.(e); };
   function montar() {
     if (!data) return;
-    data.alters = Object.values(alters).map((a) => ({ ...a, ...(privados[a.id] || {}) }));
-    data.swipes = {};
-    Object.values(swipes).forEach((s) => {
-      if (s?.de && s?.para) (data.swipes[s.de] = data.swipes[s.de] || {})[s.para] = s.acao;
-    });
-    data.chats = {};
-    Object.keys(msgs).forEach((k) => { data.chats[k] = [...msgs[k]]; });
+    data.alters=Object.values(alters).map(a=>({...a,...(privados[a.id]||{})}));
+    data.swipes={};
+    Object.values(swipes).forEach(s=>{ if(s?.de && s?.para) (data.swipes[s.de]=data.swipes[s.de]||{})[s.para]=s.acao; });
+    data.chats={};
+    Object.keys(msgs).forEach(k=>data.chats[k]=[...msgs[k]]);
     avisar?.();
   }
-
   async function carregarTudo() {
-    if (!data || !uid) return;
-    try {
-      const corte = Date.now() - VALIDADE;
-      const [altersRes, swipesRes, msgsRes] = await Promise.all([
-        sb.from('alters').select('*'),
-        sb.from('swipes').select('*'),
-        sb.from('chat_messages').select('*').gte('ts', corte).order('ts', { ascending: true })
-      ]);
-
-      if (altersRes.error) throw altersRes.error;
-      if (swipesRes.error) throw swipesRes.error;
-      if (msgsRes.error) throw msgsRes.error;
-
-      alters = {};
-      (altersRes.data || []).forEach((row) => {
-        alters[row.id] = {
-          ...(row.data || {}),
-          id: row.id,
-          system: row.system,
-          status: row.status || 'published',
-          ownerUid: row.owner_uid
-        };
-      });
-
-      swipes = {};
-      (swipesRes.data || []).forEach((s) => {
-        swipes[`${s.de}__${s.para}`] = {
-          de: s.de,
-          para: s.para,
-          acao: s.acao,
-          fromUid: s.from_uid,
-          toUid: s.to_uid
-        };
-      });
-
-      msgs = {};
-      (msgsRes.data || []).forEach((m) => {
-        if (!msgs[m.chat_key]) msgs[m.chat_key] = [];
-        msgs[m.chat_key].push({
-          id: m.id,
-          senderId: m.sender_id,
-          text: m.text,
-          ts: Number(m.ts)
-        });
-      });
-
-      montar();
-    } catch (e) {
-      console.warn('[SUPA] Erro ao carregar:', e);
-      erro?.(e);
-    }
+    if(!uid || !data) return;
+    const corte=Date.now()-VALIDADE;
+    const [ar,sr,mr,ir,pr] = await Promise.all([
+      sb.from('alters').select('*'),
+      sb.from('swipes').select('*'),
+      sb.from('chat_messages').select('*').gte('ts',corte).order('ts',{ascending:true}),
+      sb.from('chat_intents').select('*'),
+      sb.from('chat_status').select('*')
+    ]);
+    for(const r of [ar,sr,mr,ir,pr]) if(r.error) throw r.error;
+    alters={};
+    (ar.data||[]).forEach(r=>{ alters[r.id]={...(r.data||{}),id:r.id,system:r.system,status:r.status||'published',ownerUid:r.owner_uid}; });
+    swipes={};
+    (sr.data||[]).forEach(s=>{ swipes[`${s.de}__${s.para}`]={de:s.de,para:s.para,acao:s.acao,fromUid:s.from_uid,toUid:s.to_uid}; });
+    msgs={};
+    (mr.data||[]).forEach(m=>{ (msgs[m.chat_key]=msgs[m.chat_key]||[]).push({id:m.id,senderId:m.sender_id,text:m.text,ts:Number(m.ts)}); });
+    intents={}; (ir.data||[]).forEach(r=>{ (intents[r.chat_key]=intents[r.chat_key]||{})[r.alter_id]=r.intents||[]; });
+    presence={}; (pr.data||[]).forEach(r=>{ (presence[r.chat_key]=presence[r.chat_key]||{})[r.alter_id]=r.status||{}; });
+    montar();
   }
-
   function iniciarRealtime() {
-    if (realtimeSub) return;
-    realtimeSub = sb
-      .channel('celestials-realtime')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'alters' }, () => carregarTudo())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'swipes' }, () => carregarTudo())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_messages' }, () => carregarTudo())
-      .subscribe();
+    if(channels.length) return;
+    const c=sb.channel('celestials-core-realtime')
+      .on('postgres_changes',{event:'*',schema:'public',table:'alters'},()=>carregarTudo().catch(report))
+      .on('postgres_changes',{event:'*',schema:'public',table:'swipes'},()=>carregarTudo().catch(report))
+      .on('postgres_changes',{event:'*',schema:'public',table:'chat_messages'},payload=>{
+        const m=payload.new;
+        if(m?.chat_key && m?.id && payload.eventType!=='DELETE') {
+          const list=msgs[m.chat_key]=msgs[m.chat_key]||[];
+          if(!list.some(x=>x.id===m.id)) list.push({id:m.id,senderId:m.sender_id,text:m.text,ts:Number(m.ts)});
+          list.sort((a,b)=>a.ts-b.ts); montar();
+        } else carregarTudo().catch(report);
+      })
+      .on('postgres_changes',{event:'*',schema:'public',table:'chat_intents'},()=>carregarTudo().catch(report))
+      .on('postgres_changes',{event:'*',schema:'public',table:'chat_status'},()=>carregarTudo().catch(report))
+      .subscribe((status)=>{ if(status==='CHANNEL_ERROR'||status==='TIMED_OUT') console.warn('[SUPA] Realtime:',status); });
+    channels.push(c);
   }
-
   async function gravar(snap) {
-    if (!uid) return;
-    const sys = systemFromEmail(userEmail);
-    const meus = (snap.alters || []).filter((a) => !a.system || a.system === sys || a.ownerUid === uid);
-    salvando = true;
+    if(!uid) return;
+    const sys=systemFromEmail(userEmail);
+    salvando=true;
     try {
-      const rows = meus.filter((a) => a?.id).map((orig) => {
-        const a = limpar(orig);
-        const pub = {
-          ...a,
-          name: norm(a.name),
-          bio: norm(a.bio),
-          appearance: norm(a.appearance),
-          boundaries: norm(a.boundaries),
-          comfort: norm(a.comfort),
-          petPeeve: norm(a.petPeeve),
-          humor: norm(a.humor || ''),
-          recado: norm(a.recado || ''),
-          status: a.status === 'draft' ? 'draft' : 'published',
-          ownerUid: uid,
-          age: Number(a.age) || 0
-        };
-        return {
-          id: pub.id,
-          owner_uid: uid,
-          system: pub.system || sys,
-          status: pub.status,
-          data: pub,
-          updated_at: new Date().toISOString()
-        };
+      const meus=(snap.alters||[]).filter(a=>a?.id && (!a.system || a.system===sys || a.ownerUid===uid));
+      const rows=meus.map(orig=>{
+        const a=limpar(orig), pub={...a,name:norm(a.name),bio:norm(a.bio),appearance:norm(a.appearance),boundaries:norm(a.boundaries),comfort:norm(a.comfort),petPeeve:norm(a.petPeeve),humor:norm(a.humor||''),recado:norm(a.recado||''),status:a.status==='draft'?'draft':'published',ownerUid:uid,age:Number(a.age)||0};
+        return {id:String(pub.id),owner_uid:uid,system:pub.system||sys,status:pub.status,data:pub,updated_at:new Date().toISOString()};
       });
-
-      if (rows.length) {
-        const { error } = await sb.from('alters').upsert(rows, { onConflict: 'id' });
-        if (error) throw error;
-        rows.forEach((r) => { alters[r.id] = r.data; });
-      }
-
-      // Salva também os swipes (likes/passes/matches) dos seus alters no Supabase
-      const meusIds = new Set(Object.values(alters).filter((a) => a.ownerUid === uid || a.system === sys).map((a) => a.id));
-      const swipeRows = [];
-      Object.entries(snap.swipes || {}).forEach(([de, alvos]) => {
-        if (!meusIds.has(de) || !alvos || typeof alvos !== 'object') return;
-        Object.entries(alvos).forEach(([para, acao]) => {
-          if (!para || (acao !== 'like' && acao !== 'pass' && acao !== 'super')) return;
-          const alvo = alters[para];
-          swipeRows.push({
-            de: String(de),
-            para: String(para),
-            acao: acao === 'pass' ? 'pass' : (acao === 'super' ? 'super' : 'like'),
-            from_uid: uid,
-            to_uid: alvo?.ownerUid || null
-          });
+      if(rows.length){ const {error}=await sb.from('alters').upsert(rows,{onConflict:'id'}); if(error) throw error; rows.forEach(r=>alters[r.id]={...r.data,id:r.id,system:r.system,status:r.status,ownerUid:uid}); }
+      const meusIds=new Set(Object.values(alters).filter(a=>a.ownerUid===uid).map(a=>a.id));
+      const swipeRows=[];
+      Object.entries(snap.swipes||{}).forEach(([de,alvos])=>{
+        if(!meusIds.has(de)||!alvos||typeof alvos!=='object') return;
+        Object.entries(alvos).forEach(([para,acao])=>{
+          if(!para||!['like','pass','super'].includes(acao)) return;
+          const alvo=alters[para];
+          if (!alvo) return;
+          swipeRows.push({de:String(de),para:String(para),acao,from_uid:uid,to_uid:isUuid(alvo?.ownerUid)?alvo.ownerUid:null});
         });
       });
-
-      if (swipeRows.length) {
-        const { error: swErr } = await sb.from('swipes').upsert(swipeRows, { onConflict: 'de,para' });
-        if (swErr) throw swErr;
-        swipeRows.forEach((s) => {
-          swipes[`${s.de}__${s.para}`] = {
-            de: s.de,
-            para: s.para,
-            acao: s.acao,
-            fromUid: s.from_uid,
-            toUid: s.to_uid
-          };
-        });
-      }
-    } finally {
-      salvando = false;
-    }
+      if(swipeRows.length){ const {error}=await sb.from('swipes').upsert(swipeRows,{onConflict:'de,para'}); if(error) throw error; }
+    } finally { salvando=false; }
   }
-
-  async function undoMatch(alterA, alterB) {
-    if (!uid || !alterA || !alterB) return;
-    const a = String(alterA), b = String(alterB), k = chatKey(a, b);
-    await runIdempotent(`undo:${k}`, async () => {
-      await Promise.all([
-        sb.from('swipes').delete().eq('de', a).eq('para', b),
-        sb.from('swipes').delete().eq('de', b).eq('para', a),
-        sb.from('chat_messages').delete().eq('chat_key', k),
-        sb.from('chat_intents').delete().eq('chat_key', k)
+  async function undoMatch(a,b) {
+    if(!uid||!a||!b) return;
+    const k=chatKey(a,b);
+    await runIdempotent(`undo:${k}`,async()=>{
+      const results=await Promise.all([
+        sb.from('swipes').delete().eq('de',String(a)).eq('para',String(b)),
+        sb.from('swipes').delete().eq('de',String(b)).eq('para',String(a)),
+        sb.from('chat_messages').delete().eq('chat_key',k),
+        sb.from('chat_intents').delete().eq('chat_key',k),
+        sb.from('chat_status').delete().eq('chat_key',k)
       ]);
-      delete swipes[`${a}__${b}`];
-      delete swipes[`${b}__${a}`];
-      delete msgs[k];
-      montar();
+      const bad=results.find(x=>x.error); if(bad) throw bad.error;
+      delete swipes[`${a}__${b}`]; delete swipes[`${b}__${a}`]; delete msgs[k]; montar();
     });
   }
+  async function saveIntentions(a,b,list) {
+    if(!uid||!a||!b) throw new Error('Sessão inválida.');
+    const k=chatKey(a,b), clean=[...new Set((Array.isArray(list)?list:[]).map(x=>norm(x).trim()).filter(Boolean))];
+    const {error}=await sb.from('chat_intents').upsert({chat_key:k,alter_id:String(a),owner_uid:uid,intents:clean,updated_at:new Date().toISOString()},{onConflict:'chat_key,alter_id'});
+    if(error) throw error;
+    const {data:rows,error:readError}=await sb.from('chat_intents').select('alter_id,intents').eq('chat_key',k);
+    if(readError) throw readError;
+    const peer=(rows||[]).find(r=>r.alter_id===String(b))?.intents||[];
+    const incompatible=clean.length>0&&peer.length>0&&!clean.some(x=>peer.includes(x));
+    if(incompatible) await undoMatch(a,b);
+    return {intents:clean,incompatible};
+  }
+  async function updatePresenceStatus(a,b,patch) {
+    if(!uid||!a||!b) return;
+    const k=chatKey(a,b), status={...(presence[k]?.[a]||{}),...(patch||{}),updatedAt:Date.now()};
+    const {error}=await sb.from('chat_status').upsert({chat_key:k,alter_id:String(a),owner_uid:uid,status,updated_at:new Date().toISOString()},{onConflict:'chat_key,alter_id'});
+    if(error) throw error;
+    (presence[k]=presence[k]||{})[a]=status;
+  }
+  async function addPostComment(postId,commentObj) {
+    if(!uid||!postId||!commentObj) throw new Error('Sessão inválida.');
+    const entry={id:String(commentObj.id||crypto.randomUUID()),alterId:String(commentObj.alterId||''),ownerUid:uid,text:norm(commentObj.text||'').trim().slice(0,240),replyTo:commentObj.replyTo?String(commentObj.replyTo):null,ts:Number(commentObj.ts)||Date.now()};
+    if(!entry.text) throw new Error('Comentário vazio.');
+    const {data,error}=await sb.rpc('cel_append_post_comment',{p_post_id:String(postId),p_comment:entry});
+    if(error) throw error;
+    return {entry,thread:data};
+  }
 
-  async function saveIntentions(alterA, alterB, intents) {
-    if (!uid || !alterA || !alterB) return { intents: [], incompatible: false };
-    const k = chatKey(alterA, alterB);
-    const clean = [...new Set((Array.isArray(intents) ? intents : []).map((x) => norm(x).trim()).filter(Boolean))];
-    await runIdempotent(`intent:${k}:${alterA}`, async () => {
-      const { error } = await sb.from('chat_intents').upsert({
-        chat_key: k,
-        alter_id: alterA,
-        intents: clean
-      }, { onConflict: 'chat_key,alter_id' });
-      if (error) throw error;
+  async function sendMessage(chatKeyValue,senderId,textValue) {
+    if(!uid) throw new Error('Sessão inválida.');
+    const text=norm(textValue).trim().slice(0,2000); if(!text) return;
+    const row={chat_key:chatKeyValue,sender_id:String(senderId),owner_uid:uid,text,ts:Date.now()};
+    const {data:inserted,error}=await sb.from('chat_messages').insert(row).select('*').single(); if(error) throw error;
+    (msgs[chatKeyValue]=msgs[chatKeyValue]||[]).push({id:inserted.id,senderId:inserted.sender_id,text:inserted.text,ts:Number(inserted.ts)}); montar();
+  }
+
+  async function restaurarPendencia() {
+    if(!uid||!data) return;
+    let pending=null;
+    try { pending=JSON.parse(localStorage.getItem('celestials_pending_sync_v2')||'null'); } catch {}
+    if(!pending||pending.uid!==uid||!pending.data) return;
+    const snap=pending.data;
+    const byId=new Map((data.alters||[]).map(a=>[String(a.id),a]));
+    (snap.alters||[]).forEach(a=>{if(a?.id!=null)byId.set(String(a.id),{...byId.get(String(a.id)),...a,ownerUid:uid});});
+    data.alters=[...byId.values()];
+    data.swipes=data.swipes||{};
+    Object.entries(snap.swipes||{}).forEach(([de,targets])=>{
+      data.swipes[de]=data.swipes[de]||{};
+      Object.entries(targets||{}).forEach(([para,acao])=>{if(['like','pass','super'].includes(acao))data.swipes[de][para]=acao;});
     });
-    const { data: rows } = await sb.from('chat_intents').select('*').eq('chat_key', k);
-    const peerRow = (rows || []).find((r) => r.alter_id === alterB);
-    const peer = Array.isArray(peerRow?.intents) ? peerRow.intents : [];
-    const incompatible = clean.length > 0 && peer.length > 0 && !clean.some((x) => peer.includes(x));
-    if (incompatible) await undoMatch(alterA, alterB);
-    return { intents: clean, incompatible };
+    data.chats=data.chats||{};
+    Object.entries(snap.chats||{}).forEach(([key,list])=>{
+      const current=data.chats[key]||[], seen=new Set(current.map(m=>`${m.senderId}|${m.ts}|${m.text}`));
+      data.chats[key]=[...current,...(Array.isArray(list)?list:[]).filter(m=>!seen.has(`${m.senderId}|${m.ts}|${m.text}`))].sort((a,b)=>(a.ts||0)-(b.ts||0));
+    });
+    await gravar(data);
+    await importLegacyData({ chats: snap.chats || {} });
+    try { localStorage.removeItem('celestials_pending_sync_v2'); } catch {}
+    montar();
   }
 
-  async function updatePresenceStatus(_alterA, _alterB, _patch) {
-    // Opcional no Supabase (pode ser conectado a uma tabela chat_status depois se quiser)
-  }
-
-  async function addPostComment(postId, commentObj) {
-    if (!uid || !postId || !commentObj) throw new Error('Sessão inválida.');
-    const text = norm(commentObj.text || '').trim().slice(0, 240);
-    if (!text) throw new Error('Comentário vazio.');
-    const entry = {
-      id: String(commentObj.id || `c_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`),
-      alterId: String(commentObj.alterId || ''),
-      ownerUid: uid,
-      text,
-      replyTo: commentObj.replyTo ? String(commentObj.replyTo) : null,
-      ts: Number(commentObj.ts) || Date.now()
-    };
-    const { data: post, error: e1 } = await sb.from('posts').select('comments_thread').eq('id', postId).single();
-    if (e1) throw e1;
-    const thread = Array.isArray(post?.comments_thread) ? [...post.comments_thread, entry] : [entry];
-    const { error: e2 } = await sb.from('posts').update({ comments_thread: thread }).eq('id', postId);
-    if (e2) throw e2;
-    return entry;
-  }
-
-  window.Nuvem = {
-    async limparChat(k) {
-      const { error } = await sb.from('chat_messages').delete().eq('chat_key', k);
-      if (error) throw error;
-      delete msgs[k];
-      montar();
-    },
-    iniciar(_config, dados, aoMudar, aoErrar) {
-      data = dados;
-      let espera = null;
-      avisar = () => { clearTimeout(espera); espera = setTimeout(aoMudar, 150); };
-      erro = (e) => { console.warn(e); aoErrar?.(e); };
-    },
-    async entrar(email, senha) {
-      const lembrar = document.getElementById('lembrar')?.checked;
-      const cleanEmail = norm(email).trim().toLowerCase();
-      try {
-        lembrar && cleanEmail ? localStorage.setItem(STORAGE_EMAIL_KEY, cleanEmail) : localStorage.removeItem(STORAGE_EMAIL_KEY);
-      } catch {}
-      const { data: authData, error } = await sb.auth.signInWithPassword({ email: cleanEmail, password: senha });
-      if (error) throw error;
-      uid = authData.user.id;
-      userEmail = authData.user.email || cleanEmail;
-      await carregarTudo();
-      iniciarRealtime();
-      return systemFromEmail(userEmail);
-    },
-    async sair() {
-      if (realtimeSub) {
-        sb.removeChannel(realtimeSub);
-        realtimeSub = null;
-      }
-      await sb.auth.signOut();
-      uid = null;
-    },
-    async retomar(aoEntrar) {
-      try {
-        const { data: sessionData } = await sb.auth.getSession();
-        const user = sessionData?.session?.user;
-        if (!user) return;
-        uid = user.id;
-        userEmail = user.email || '';
-        await carregarTudo();
-        iniciarRealtime();
-        aoEntrar(systemFromEmail(userEmail));
-      } catch (e) {
-        console.warn('[SUPA] Sessão não retomada:', e);
-      }
-    },
-    pendente: () => fila.then(() => {
-      if (!salvando) return true;
-      return new Promise((resolve) => {
-        const t = setInterval(() => {
-          if (!salvando) { clearInterval(t); resolve(true); }
-        }, 100);
+  async function importLegacyData(snapshot) {
+    if(!uid) throw new Error('Sessão inválida.');
+    const snap=snapshot||{};
+    await gravar(snap);
+    const rows=[];
+    Object.entries(snap.chats||{}).forEach(([key,list])=>{
+      (Array.isArray(list)?list:[]).forEach(m=>{
+        const sender=String(m?.senderId||'');
+        if(!sender || !alters[sender] || alters[sender].ownerUid!==uid) return;
+        const text=norm(m?.text||'').trim().slice(0,2000);
+        if(!text) return;
+        const ts=Number(m.ts)||Date.now();
+        rows.push({id:`legacy_${String(m.id||`${ts}_${sender}`).replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,100)}`,chat_key:String(key),sender_id:sender,owner_uid:uid,text,ts});
       });
-    }),
-    async getPrivateData(id) {
-      if (!uid || !id || menor(alters[id])) return null;
-      const { data: row, error: e } = await sb.from('alters_privado').select('data').eq('alter_id', id).maybeSingle();
-      if (e) return null;
-      return row?.data || null;
-    },
-    async salvarDadosPosMatch(id, dados) {
-      if (!uid || !id) throw new Error('Sessão inválida.');
-      const perfil = alters[id];
-      if (!perfil || (perfil.ownerUid && perfil.ownerUid !== uid)) throw new Error('Você não é dono deste perfil.');
-      if (menor(perfil)) {
-        await sb.from('alters_privado').delete().eq('alter_id', id);
-        return;
-      }
-      const p = {
-        avisos: norm(dados?.avisos || '').trim().slice(0, 1200),
-        adeptos: Array.isArray(dados?.adeptos) ? dados.adeptos.filter((v) => ADEPTOS_VALIDOS.includes(v)).slice(0, 37) : [],
-        adeptoOutro: norm(dados?.adeptoOutro || '').trim().slice(0, 120),
-        privatePhoto: /^https?:\/\//i.test(String(dados?.privatePhoto || '')) ? String(dados.privatePhoto).slice(0, 1500) : '',
-        safewordOn: dados?.safewordOn === true,
-        safeword: dados?.safewordOn === true ? norm(dados?.safeword || '').trim().slice(0, 120) : '',
-        limites: norm(dados?.limites || '').trim().slice(0, 600),
-        updatedAt: Date.now()
-      };
-      if (!p.avisos && !p.adeptos.length && !p.adeptoOutro && !p.privatePhoto && !p.safewordOn && !p.limites) {
-        await sb.from('alters_privado').delete().eq('alter_id', id);
-      } else {
-        const { error: e } = await sb.from('alters_privado').upsert({
-          alter_id: id,
-          owner_uid: uid,
-          data: p,
-          updated_at: new Date().toISOString()
-        }, { onConflict: 'alter_id' });
-        if (e) throw e;
-      }
-    },
-    salvar(dados) {
-      const snap = JSON.parse(JSON.stringify(dados));
-      const op = fila.catch(() => {}).then(() => gravar(snap));
-      fila = op.catch((e) => erro?.(e));
-      return op;
+    });
+    if(rows.length){
+      const {error}=await sb.from('chat_messages').upsert(rows,{onConflict:'id',ignoreDuplicates:true});
+      if(error) throw error;
     }
-  };
+    await carregarTudo();
+    return {profiles:(snap.alters||[]).length,swipes:Object.values(snap.swipes||{}).reduce((n,x)=>n+Object.keys(x||{}).length,0),messages:rows.length};
+  }
 
-  window.CEL_CLOUD = {
-    sb,
-    uid: () => uid,
-    getSavedEmail: () => { try { return localStorage.getItem(STORAGE_EMAIL_KEY) || ''; } catch { return ''; } },
-    undoMatch,
-    saveIntentions,
-    updatePresenceStatus,
-    addPostComment
+  window.Nuvem={
+    iniciar(_config,dados,aoMudar,aoErrar){ data=dados; let timer=null; avisar=()=>{clearTimeout(timer);timer=setTimeout(()=>aoMudar?.(),100);}; erro=aoErrar; },
+    async entrar(email,senha){
+      const clean=norm(email).trim().toLowerCase();
+      try { const lembrar=document.getElementById('lembrar')?.checked; if(lembrar&&clean)localStorage.setItem(STORAGE_EMAIL_KEY,clean);else localStorage.removeItem(STORAGE_EMAIL_KEY); } catch {}
+      const {data:d,error}=await sb.auth.signInWithPassword({email:clean,password:senha}); if(error) throw error;
+      uid=d.user.id; userEmail=d.user.email||clean;
+      await carregarTudo(); await restaurarPendencia(); iniciarRealtime(); return systemFromEmail(userEmail);
+    },
+    async sair(){ await Promise.all(channels.map(c=>sb.removeChannel(c))); channels=[]; const {error}=await sb.auth.signOut(); if(error) throw error; uid=null; userEmail=''; alters={};swipes={};msgs={};montar(); },
+    async retomar(onEnter){
+      const {data:d,error}=await sb.auth.getSession(); if(error) throw error;
+      const user=d.session?.user; if(!user) return;
+      uid=user.id; userEmail=user.email||''; await carregarTudo(); await restaurarPendencia(); iniciarRealtime(); onEnter?.(systemFromEmail(userEmail));
+      sb.auth.onAuthStateChange((event,session)=>{ if(event==='SIGNED_OUT'){uid=null;userEmail='';} else if(session?.user){uid=session.user.id;userEmail=session.user.email||'';} });
+    },
+    pendente:()=>fila.then(()=>!salvando),
+    async limparChat(k){const {error}=await sb.from('chat_messages').delete().eq('chat_key',k);if(error)throw error;delete msgs[k];montar();},
+    async getPrivateData(id){ if(!uid||!id||menor(alters[id])) return null; const {data,error}=await sb.from('alters_privado').select('data').eq('alter_id',String(id)).maybeSingle(); if(error) throw error; return data?.data||null; },
+    async salvarDadosPosMatch(id,dados){
+      if(!uid||!id) throw new Error('Sessão inválida.'); const perfil=alters[id]; if(!perfil||perfil.ownerUid!==uid) throw new Error('Você não é dono deste perfil.');
+      if(menor(perfil)){await sb.from('alters_privado').delete().eq('alter_id',String(id));return;}
+      const p={avisos:norm(dados?.avisos||'').trim().slice(0,1200),adeptos:Array.isArray(dados?.adeptos)?dados.adeptos.filter(v=>ADEPTOS_VALIDOS.includes(v)).slice(0,37):[],adeptoOutro:norm(dados?.adeptoOutro||'').trim().slice(0,120),privatePhoto:/^https?:\/\//i.test(String(dados?.privatePhoto||''))?String(dados.privatePhoto).slice(0,1500):'',safewordOn:dados?.safewordOn===true,safeword:dados?.safewordOn===true?norm(dados?.safeword||'').trim().slice(0,120):'',limites:norm(dados?.limites||'').trim().slice(0,600),updatedAt:Date.now()};
+      const {error}=await sb.from('alters_privado').upsert({alter_id:String(id),owner_uid:uid,data:p,updated_at:new Date().toISOString()},{onConflict:'alter_id'}); if(error) throw error;
+    },
+    async importarLegado(dados){return importLegacyData(dados);},
+    salvar(dados){const snap=JSON.parse(JSON.stringify(dados));const op=fila.catch(()=>{}).then(()=>gravar(snap));fila=op.catch(report);return op;}
   };
+  window.CEL_CLOUD={sb,uid:()=>uid,isUuid,sendMessage,updatePresenceStatus,undoMatch,saveIntentions,addPostComment,get intents(){return intents;},get presence(){return presence;},getSavedEmail:()=>{try{return localStorage.getItem(STORAGE_EMAIL_KEY)||'';}catch{return '';}}};
+  window.addEventListener('pagehide',()=>{ if(uid&&data) { try { const snap=JSON.stringify(data); localStorage.setItem('celestials_pending_sync_v2',JSON.stringify({uid,data:JSON.parse(snap),savedAt:Date.now()})); } catch {} } });
+  window.addEventListener('online',()=>{ if(uid&&data) Nuvem.salvar(data).catch(report); });
 })();
