@@ -3,7 +3,7 @@
 
   const $ = (id) => document.getElementById(id);
   const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-  const fim = (p) => Number(p.ts || 0) + Number(p.dur || 12) * 3600000;
+  const fim = (p) => Number(p.ts || 0) + Number(p.dur || 0.5) * 3600000;
   const norm = (t) => (typeof t === 'string' ? t.normalize('NFC') : '');
 
   let parar = null, posts = [], marca = '', publicandoPost = false, emojis = {}, pararEmojis = null, sorteando = false;
@@ -269,7 +269,7 @@ if (e.key !== 'Enter' || e.shiftKey || !e.target?.matches?.('.post .comment-inpu
     if (nova === marca) return;
     marca = nova;
     desenhar();
-  }, 1200);
+  }, 4000);
 
   $('frontingSelect')?.addEventListener('change', () => { marca = ''; desenhar(); });
   window.CEL_MURAL = { emojiDe: (id) => rosto(id), refresh: () => { marca = ''; desenhar(); } };
