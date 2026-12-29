@@ -105,6 +105,10 @@
         <span>⛧ CELESTIALS // <span id="syncStatusText">LOCAL</span></span>
         <span id="loggedSystemBadge">SYS: IX / NIHILITY</span>
       </div>
+            <details class="post" style="margin:4px 0 0;padding:4px 8px;font-size:10px;align-self:flex-start;max-width:100%;">
+        <summary style="cursor:pointer;font-weight:700;list-style:none;">▾ CONTAGEM</summary>
+        <div id="contadores" style="padding-top:6px;display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:4px 8px;"></div>
+      </details>
       <div class="topbar-controls">
         <div class="front-picker">
           <span>FRENTE:</span>
@@ -172,7 +176,6 @@
 
       <section id="tab-mural" class="tab-panel hidden">
         <span class="status-tag" style="align-self:flex-end">VERSÃO 1.18</span>
-        <div id="contadores" class="post" style="font-size:10px;padding:7px 9px;display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:4px 8px;"></div>
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px">
           <button type="button" class="btn btn-sm btn-primary" data-sec="posts">POSTS</button>
           <button type="button" class="btn btn-sm" data-sec="arcade">JOGOS</button>
@@ -183,7 +186,7 @@
             <textarea id="postText" maxlength="280" placeholder="No que você está pensando?" style="min-height:48px"></textarea>
             <div style="display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center">
               <input id="postFoto" type="url" placeholder="Link da foto (opcional)" />
-              <select id="postDur" style="width:auto;padding:7px"><option value="12">12h</option><option value="8">8h</option><option value="6">6h</option></select>
+                    <select id="postDur" style="width:auto;padding:7px"><option value="0.5">30min</option></select>
             </div>
             <button type="submit" class="btn btn-primary btn-sm">PUBLICAR</button>
           </form>
@@ -490,8 +493,8 @@
               <input id="fPrivSafeword" type="text" class="hidden" maxlength="120" placeholder="Palavra ou frase de segurança" />
             </div>
             <div class="field-group">
-              <label class="field-label" for="fPrivLimites">Limites rápidos / tempo de pausa</label>
-              <input id="fPrivLimites" type="text" maxlength="600" placeholder="Ex.: combinar uma pausa se demorar a responder..." />
+                            <label class="field-label" for="fPrivLimites">AFAB, AMAB ou outro</label>
+              <input id="fPrivLimites" type="text" maxlength="600" placeholder="AFAB, AMAB ou digite outro..." />
             </div>
             <p class="field-hint">Esses dados ficam em um documento separado e só podem ser lidos pelo dono ou por um match mútuo entre adultos.</p>
           </div>
@@ -537,7 +540,8 @@
             <p id="chatHeaderSystem" class="modal-sub">SYS:</p>
           </div>
         </div>
-        <button id="btnDesfazer" type="button" class="btn btn-danger btn-sm" style="margin-left:auto">DESFAZER</button>
+        <button id="btnChatPriv" type="button" class="btn btn-sm" style="margin-left:auto">PRIV</button>
+        <button id="btnDesfazer" type="button" class="btn btn-danger btn-sm">DESFAZER</button>
         <button id="closeChatModalBtn" type="button" class="btn btn-sm">X</button>
       </div>
       <div class="humor-bar"><span id="humorOutro"></span></div>
