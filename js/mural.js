@@ -29,21 +29,7 @@
     }
   }
 
-  // Gera emoji determinístico para cada alter (sem depender de coleção extra no banco)
-  function emojiHash(id) {
-    if (!id) return '❔';
-    if (EMOJIS.includes(emojis[id])) return emojis[id];
-    let h = 0;
-    const s = String(id);
-    for (let i = 0; i < s.length; i++) {
-      h = ((h << 5) - h + s.charCodeAt(i)) | 0;
-    }
-    const chosen = EMOJIS[Math.abs(h) % EMOJIS.length] || '⭐';
-    emojis[id] = chosen;
-    return chosen;
-  }
-
-    const EMOJIS_FIXOS = {
+  const EMOJIS_FIXOS = {
     'alt-1798280451206': '🌅',
     'alt-1798320154027': '🚀',
     'alt-1798321441454': '⚓',
@@ -117,7 +103,26 @@
     'alt-1798503908951': '🚂',
     'alt-1798504214696': '🫄'
   };
-  const rosto = (id) => EMOJIS_FIXOS[id] || (EMOJIS.includes(emojis[id]) ? emojis[id] : '❔');
+
+  function emojiHash(id) {
+    if (!id) return '❔';
+    if (EMOJIS_FIXOS[id]) {
+      emojis[id] = EMOJIS_FIXOS[id];
+      return EMOJIS_FIXOS[id];
+    }
+    if (EMOJIS.includes(emojis[id])) return emojis[id];
+    let h = 0;
+    const s = String(id);
+    for (let i = 0; i < s.length; i++) {
+      h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+    }
+    const chosen = EMOJIS[Math.abs(h) % EMOJIS.length] || '⭐';
+    emojis[id] = chosen;
+    return chosen;
+  }
+
+
+  const rosto = (id) => emojiHash(id);
   const emojiDoTeclado = (text) => {
     const clean = norm(text).replace(/[\s\u200d\uFE0F]/g, '');
     return clean.match(/\p{Extended_Pictographic}/gu)?.slice(0, 3).join('') || '';
