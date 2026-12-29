@@ -395,9 +395,12 @@
         gravarStatus({ lido: ultimaRecebida.ts });
       }
     }
-  }, 1000);
+  }, 2500);
+
+  window.CEL_CHAT = { abrirModalIntencoes };
 
   $('chatMessageInput')?.addEventListener('input', () => {
+    
     if (Date.now() - meuEnvio < 2000) return;
     meuEnvio = Date.now();
     gravarStatus({ digitando: meuEnvio });
