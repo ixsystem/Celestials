@@ -316,10 +316,10 @@
       const parts = [];
       if (st?.humor) parts.push(`HUMOR: ${st.humor}`);
       if (st?.recado) parts.push(`RECADO: ${st.recado}`);
-      const mine = Array.isArray(ints?.[state.frontingId]) ? ints[state.frontingId] : [];
+            const mine = Array.isArray(ints?.[state.frontingId]) ? ints[state.frontingId] : [];
       const outro = Array.isArray(ints?.[peerId]) ? ints[peerId] : [];
-      if (mine.length) parts.push(`VOCÊ: ${mine.join(', ')}`);
-      if (outro.length) parts.push(`OUTRO: ${outro.join(', ')}`);
+      const comuns = mine.filter((it) => outro.includes(it));
+      if (comuns.length) parts.push(`EM COMUM: ${comuns.join(', ')}`);
       if (metaEl && parts.length) metaEl.textContent = parts.join(' • ');
 
       const actions = card?.querySelector('.item-actions');
