@@ -16,9 +16,6 @@
 
   let unsubPlacar = null, unsubFama = null, unsubEmojis = null;
   let placares = [], famaDocs = [], cacheEmojis = {}, ultimoUid = null, ultimaAssinatura = '';
-  const LOCAL_SCORE_KEY = 'celestials_arcade_scores_v2';
-  function lerPlacarLocal() { try { const v=JSON.parse(localStorage.getItem(LOCAL_SCORE_KEY)||'[]'); return Array.isArray(v)?v:[]; } catch { return []; } }
-  function salvarPlacarLocal(rows) { try { localStorage.setItem(LOCAL_SCORE_KEY,JSON.stringify(rows.slice(-500))); } catch {} }
 
   function normalizarEmoji(v) {
     if (typeof v !== 'string') return '';
@@ -125,105 +122,13 @@
     placares = []; famaDocs = []; cacheEmojis = {}; ultimaAssinatura = '';
   }
 
-  async function carregarPlacar() {
-    const client = window.SUPA || window.CEL_CLOUD?.sb;
-    if (!client || !eu()) return;
-    const { data, error } = await client.from('cel_game_scores').select('*').order('week', { ascending: false }).limit(500);
-    if (error) {
-      console.warn('[ARCADE] Placar:', error.message);
-      placares = lerPlacarLocal();
-      desenhar(true);
-      return;
-    }
-    const agrupado = new Map();
-    (data || []).forEach(r => {
-      const key = `${r.alter_id}_${r.week}`;
-      const item = agrupado.get(key) || { id:r.alter_id, semana:String(r.week), vitorias:{} };
-      item.vitorias[r.game] = Number(r.wins) || 0;
-      agrupado.set(key,item);
-    });
-    placares = [...agrupado.values()];
-    desenhar(true);
-  }
-
-  async function registrarVitoria(alterId, game, score = 0) {
-    const client = window.SUPA || window.CEL_CLOUD?.sb, uid = eu();
-    if (!client || !uid || !alterId || !NOMES_JOGOS[game]) throw new Error('Partida ou sessão inválida.');
-    const profile = (window.CEL?.data?.alters || []).find(a => a.id === alterId);
-    if (!profile || profile.ownerUid !== uid) throw new Error('O perfil não pertence à sessão atual.');
-    const week = semanaAtual();
-    const localRows = lerPlacarLocal();
-    const localKey = `${alterId}_${week}`;
-    let local = localRows.find(x => x.id === alterId && x.semana === week);
-    if (!local) { local = { id:alterId, semana:week, vitorias:{} }; localRows.push(local); }
-    local.vitorias[game] = (Number(local.vitorias[game]) || 0) + 1;
-    localRows.splice(0,localRows.length,...localRows.slice(-500));
-    salvarPlacarLocal(localRows);
-    const { error } = await client.rpc('cel_record_game_win', {
-      p_alter_id:String(alterId), p_game:game, p_week:week, p_score:Math.max(0,Number(score)||0)
-    });
-    if (error) throw error;
-    await carregarPlacar();
-  }
-
   function iniciar() {
-    const uid = eu(), client = window.SUPA || window.CEL_CLOUD?.sb;
-    if (!uid) { if (ultimoUid !== null) { ultimoUid = null; pararListeners(); if(unsubPlacar&&client)client.removeChannel(unsubPlacar);unsubPlacar=null; } return; }
-    if (ultimoUid !== uid) {
-      ultimoUid = uid; pararListeners();
-      if (unsubPlacar && client) client.removeChannel(unsubPlacar);
-      unsubPlacar = null;
-      if (client) unsubPlacar = client.channel('cel-arcade-scores').on('postgres_changes',{event:'*',schema:'public',table:'cel_game_scores'},carregarPlacar).subscribe();
-      carregarPlacar();
-    }
+    const uid = eu();
+    if (!uid) { if (ultimoUid !== null) { ultimoUid = null; pararListeners(); } return; }
+    if (ultimoUid !== uid) { ultimoUid = uid; pararListeners(); }
     desenhar();
   }
 
-  async function criarPartida(game, alterId, peerAlterId) {
-    const client=window.SUPA||window.CEL_CLOUD?.sb, uid=eu();
-    if(!client||!uid||!NOMES_JOGOS[game]) throw new Error('Jogo ou sessão inválida.');
-    const alters=window.CEL?.data?.alters||[];
-    const host=alters.find(a=>a.id===alterId), peer=alters.find(a=>a.id===peerAlterId);
-    if(!host||host.ownerUid!==uid||!peer||!window.CEL_CLOUD?.isUuid?.(peer.ownerUid)) throw new Error('Perfis inválidos para esta partida.');
-    const id=`arc_${crypto.randomUUID()}`;
-    const row={id,game,host_alter:String(alterId),participants:[String(alterId)],participant_uids:[uid,peer.ownerUid],status:'waiting',state:{},owner_uid:uid};
-    const {data,error}=await client.from('cel_arcade_matches').insert(row).select('*').single();
-    if(error) throw error;
-    return data;
-  }
-
-  async function entrarPartida(matchId, alterId) {
-    const client=window.SUPA||window.CEL_CLOUD?.sb, uid=eu();
-    if(!client||!uid||!matchId||!alterId) throw new Error('Partida ou sessão inválida.');
-    const {data:match,error:readError}=await client.from('cel_arcade_matches').select('*').eq('id',matchId).single();
-    if(readError) throw readError;
-    const profile=(window.CEL?.data?.alters||[]).find(a=>a.id===alterId);
-    if(!profile||profile.ownerUid!==uid||!match.participant_uids.includes(uid)) throw new Error('Este perfil não foi convidado para a partida.');
-    const participants=[...new Set([...(match.participants||[]),String(alterId)])];
-    const {data,error}=await client.from('cel_arcade_matches').update({participants,status:'playing',updated_at:new Date().toISOString()}).eq('id',matchId).select('*').single();
-    if(error) throw error;
-    return data;
-  }
-
-  async function atualizarPartida(matchId, state, status) {
-    const client=window.SUPA||window.CEL_CLOUD?.sb, uid=eu();
-    if(!client||!uid) throw new Error('Sessão inválida.');
-    const patch={state:state&&typeof state==='object'?state:{},updated_at:new Date().toISOString()};
-    if(['playing','finished','cancelled'].includes(status)) patch.status=status;
-    const {data,error}=await client.from('cel_arcade_matches').update(patch).eq('id',matchId).select('*').single();
-    if(error) throw error;
-    return data;
-  }
-
-  function ouvirPartidas(callback) {
-    const client=window.SUPA||window.CEL_CLOUD?.sb, uid=eu();
-    if(!client||!uid) throw new Error('Sessão inválida.');
-    const channel=client.channel(`arcade-matches-${uid}`).on('postgres_changes',{event:'*',schema:'public',table:'cel_arcade_matches'},payload=>callback?.(payload));
-    channel.subscribe();
-    return ()=>client.removeChannel(channel);
-  }
-
-  window.CEL_ARCADE = { registrarVitoria, refresh: carregarPlacar, placarLocal: lerPlacarLocal, criarPartida, entrarPartida, atualizarPartida, ouvirPartidas };
   window.CEL_RANKINGS = { start: iniciar, refresh: () => desenhar(true), stop: pararListeners };
   setInterval(() => {
     if (!eu()) { if (ultimoUid !== null) { ultimoUid = null; pararListeners(); } return; }
