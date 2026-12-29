@@ -410,4 +410,43 @@
     meuEnvio = 0;
     gravarStatus({ digitando: 0 });
   });
+      $('btnChatPriv')?.addEventListener('click', async () => {
+    const peerId = S().activeChatPeerId;
+    const peer = getAlter(peerId);
+    if (!peerId || !peer) return;
+    if (window.ehMenor?.(peer)) return alert('Não disponível para menores.');
+
+    const bd = document.createElement('div');
+    bd.className = 'modal-backdrop';
+    bd.innerHTML = `<div class="modal-panel" style="max-width:390px;"><div class="modal-header"><div><h3 class="modal-title">PRIV // +18</h3><p class="modal-sub">${esc(peer.name)}</p></div><button type="button" class="btn btn-sm" data-close>X</button></div><div class="modal-body" data-body><div class="field-hint">Carregando...</div></div></div>`;
+    bd.querySelector('[data-close]').onclick = () => bd.remove();
+    document.body.appendChild(bd);
+
+    const body = bd.querySelector('[data-body]');
+    try {
+      const priv = await window.Nuvem?.getPrivateData?.(peerId);
+      const row = (k, v) => (v ? `<div class="info-block"><div class="info-key">${esc(k)}</div><div class="info-val">${esc(v)}</div></div>` : '');
+      const adeptos = [
+        ...(Array.isArray(priv?.adeptos) ? priv.adeptos : []),
+        priv?.adeptoOutro
+      ].filter(Boolean).join(', ');
+      const foto = priv?.privatePhoto
+        ? `<img referrerpolicy="no-referrer" src="${esc(priv.privatePhoto)}" alt="Foto privada" style="width:100%;max-height:280px;object-fit:contain;border-radius:6px;margin-bottom:8px;" />`
+        : '';
+      const html = [
+        foto,
+        row('Avisos importantes', priv?.avisos),
+        row('Dinâmicas e fetiches', adeptos),
+        row('Fetiches (texto)', peer.fetiches),
+        row('Palavra de segurança', priv?.safewordOn ? (priv.safeword || 'Sim') : 'Não'),
+        row('AFAB / AMAB / outro', priv?.limites),
+        row('Posição', peer.position),
+        row('Estilo', peer.vanillaBdsm),
+        row('Aftercare', peer.aftercare)
+      ].filter(Boolean).join('');
+      body.innerHTML = html || '<div class="empty-box">Nenhuma informação privada preenchida ainda.</div>';
+    } catch {
+      body.innerHTML = '<div class="alert-error">Não foi possível carregar os dados privados.</div>';
+    }
+  });
 })();
