@@ -160,7 +160,7 @@
   async function gravar(snap) {
     if (!uid) return;
     const sys = systemFromEmail(userEmail);
-    const meus = (snap.alters || []).filter((a) => !a.ownerUid || a.ownerUid === uid || a.system === sys);
+        const meus = (snap.alters || []).filter((a) => !a.system || a.system === sys || a.ownerUid === uid);
     salvando = true;
     try {
       const rows = meus.filter((a) => a?.id).map((orig) => {
@@ -176,7 +176,7 @@
           humor: norm(a.humor || ''),
           recado: norm(a.recado || ''),
           status: a.status === 'draft' ? 'draft' : 'published',
-          ownerUid: alters[a.id]?.ownerUid || uid,
+          ownerUid: uid,
           age: Number(a.age) || 0
         };
         return {
