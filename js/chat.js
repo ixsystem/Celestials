@@ -83,10 +83,19 @@
       intentsBanner.classList.add('hidden');
       return;
     }
-    const bloco = (label, list) => list.length ? `<span class="field-label">${label}:</span> ${list.map((it) => `<span class="status-tag">${esc(norm(it))}</span>`).join(' ')}` : '';
-    intentsBanner.innerHTML = [bloco('VOCÊ', mine), bloco('OUTRO', outro)].filter(Boolean).join(' • ');
+        const comuns = mine.filter((it) => outro.includes(it));
+    if (mine.length && outro.length) {
+      if (comuns.length) {
+        intentsBanner.innerHTML = `<span class="field-label">EM COMUM:</span> ${comuns.map((it) => `<span class="status-tag">${esc(norm(it))}</span>`).join(' ')}`;
+      } else {
+        intentsBanner.innerHTML = '<span class="field-label">SEM INTENÇÕES EM COMUM</span>';
+      }
+    } else if (mine.length) {
+      intentsBanner.innerHTML = '<span class="field-label">INTENÇÕES DEFINIDAS • AGUARDANDO OUTRO PERFIL</span>';
+    } else {
+      intentsBanner.innerHTML = '<span class="field-label">O OUTRO PERFIL JÁ DEFINIU • CLIQUE EM INTENÇÕES</span>';
+    }
     intentsBanner.classList.remove('hidden');
-  };
 
   const chaveEstado = () => `celestials_estado_${S().frontingId || 'none'}`;
   const lerEstado = () => { try { return JSON.parse(localStorage.getItem(chaveEstado())) || {}; } catch { return {}; } };
