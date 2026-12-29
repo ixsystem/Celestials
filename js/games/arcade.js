@@ -151,6 +151,14 @@
     }
 
     window.som?.('derrota');
+        placarTx((p) => {
+      p.derrotas = p.derrotas || {};
+      p.perdeu = p.perdeu || {};
+      if (p.perdeu[jogoAtual] !== n) {
+        p.perdeu[jogoAtual] = n;
+        p.derrotas[jogoAtual] = (p.derrotas[jogoAtual] || 0) + 1;
+      }
+    });
     const overlay = document.createElement('div');
     overlay.className = 'loading-overlay';
     overlay.innerHTML = `
@@ -177,17 +185,39 @@
     atualizarTela = () => {};
   }
 
+  function renderResumoArcade() {
+    const id = frente();
+    const box = $('arcadeResumo');
+    if (!box || !id || !eu()) return;
+    firebase.firestore().doc(`placar/${id}`).get().then((snap) => {
+      const p = snap.data() || {};
+      const ehHoje = p.dia === hoje();
+      const usos = ehHoje ? (p.usos || {}) : {};
+      const vit = Object.values(p.vitorias || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+      const der = Object.values(p.derrotas || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+      const jogadas = vit + der;
+      const rest = (j) => Math.max(0, 3 - (usos[j] || 0));
+      box.innerHTML = `
+        <div><b>PARTIDAS REST. HOJE:</b> Tetris ${rest('tetris')}/3 • Minado ${rest('minado')}/3 • Damas ${rest('damas')}/3</div>
+        <div><b>TOTAL JOGADO:</b> ${jogadas} • <b>VITÓRIAS:</b> ${vit} • <b>DERROTAS:</b> ${der}</div>
+      `;
+    }).catch(() => {});
+  }
+
   function menu() {
     sair();
     jogo = '';
     par = '';
-    raiz.innerHTML = [
+    raiz.innerHTML = `
+      <div id="arcadeResumo" class="post" style="font-size:10px;padding:7px 9px;display:flex;flex-direction:column;gap:4px;">Carregando placar...</div>
+    ` + [
       ['tetris', '▦ Tetris (1 ou 2)'],
       ['minado', '✹ Campo minado (1 ou 2)'],
       ['damas', '♥● Damas (2)']
     ]
       .map(([id, label]) => `<button type="button" class="btn" data-j="${id}">${label}</button>`)
       .join('');
+    renderResumoArcade();
   }
 
   const topoHtml = () => `
@@ -743,18 +773,14 @@
       ?.querySelectorAll('.open-chat-btn')
       .forEach((b) => {
         const id = b.dataset.id;
-        if (!ouvindoPlacar[id]) {
-          ouvindoPlacar[id] = firebase
+                if (!ouvindoPlacar[id]) {
+          ouvindoPlacar[id] = true;
+          firebase
             .firestore()
             .doc(`placar/${id}`)
-            .onSnapshot(
-              (d) => {
-                placares[id] = d.data();
-              },
-              () => {
-                delete ouvindoPlacar[id];
-              }
-            );
+            .get()
+            .then((d) => { placares[id] = d.data(); })
+            .catch(() => { delete ouvindoPlacar[id]; });
         }
         const p = placares[id];
         const info = b.closest('.item-card')?.querySelector('.item-info');
@@ -777,7 +803,7 @@
         }
         linha.textContent = `🏆 Semana: ${texto}`;
       });
-  }, 1500);
+  }, 5000);
 
   menu();
   document.querySelectorAll('[data-sec]').forEach((b) => {
