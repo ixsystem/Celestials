@@ -118,9 +118,9 @@
         };
       });
 
-      swipes = {};
+            const novosSwipes = {};
       (swipesRes.data || []).forEach((s) => {
-        swipes[`${s.de}__${s.para}`] = {
+        novosSwipes[`${s.de}__${s.para}`] = {
           de: s.de,
           para: s.para,
           acao: s.acao,
@@ -128,6 +128,7 @@
           toUid: s.to_uid
         };
       });
+      swipes = { ...novosSwipes, ...(salvando ? swipes : {}) };
 
       msgs = {};
       (msgsRes.data || []).forEach((m) => {
@@ -147,15 +148,24 @@
     }
   }
 
+    let rtTimer = null;
+  function agendarCarga() {
+    clearTimeout(rtTimer);
+    rtTimer = setTimeout(() => {
+      if (!salvando) carregarTudo();
+    }, 600);
+  }
+
   function iniciarRealtime() {
     if (realtimeSub) return;
     realtimeSub = sb
       .channel('celestials-realtime')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'alters' }, () => carregarTudo())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'swipes' }, () => carregarTudo())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_messages' }, () => carregarTudo())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'alters' }, () => agendarCarga())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'swipes' }, () => agendarCarga())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_messages' }, () => agendarCarga())
       .subscribe();
   }
+
 
   async function gravar(snap) {
     if (!uid) return;
