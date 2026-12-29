@@ -160,7 +160,7 @@
   async function gravar(snap) {
     if (!uid) return;
     const sys = systemFromEmail(userEmail);
-        const meus = (snap.alters || []).filter((a) => !a.system || a.system === sys || a.ownerUid === uid);
+    const meus = (snap.alters || []).filter((a) => !a.system || a.system === sys || a.ownerUid === uid);
     salvando = true;
     try {
       const rows = meus.filter((a) => a?.id).map((orig) => {
@@ -181,7 +181,7 @@
         };
         return {
           id: pub.id,
-          owner_uid: pub.ownerUid,
+          owner_uid: uid,
           system: pub.system || sys,
           status: pub.status,
           data: pub,
@@ -193,6 +193,38 @@
         const { error } = await sb.from('alters').upsert(rows, { onConflict: 'id' });
         if (error) throw error;
         rows.forEach((r) => { alters[r.id] = r.data; });
+      }
+
+      // Salva também os swipes (likes/passes/matches) dos seus alters no Supabase
+      const meusIds = new Set(Object.values(alters).filter((a) => a.ownerUid === uid || a.system === sys).map((a) => a.id));
+      const swipeRows = [];
+      Object.entries(snap.swipes || {}).forEach(([de, alvos]) => {
+        if (!meusIds.has(de) || !alvos || typeof alvos !== 'object') return;
+        Object.entries(alvos).forEach(([para, acao]) => {
+          if (!para || (acao !== 'like' && acao !== 'pass' && acao !== 'super')) return;
+          const alvo = alters[para];
+          swipeRows.push({
+            de: String(de),
+            para: String(para),
+            acao: acao === 'pass' ? 'pass' : (acao === 'super' ? 'super' : 'like'),
+            from_uid: uid,
+            to_uid: alvo?.ownerUid || null
+          });
+        });
+      });
+
+      if (swipeRows.length) {
+        const { error: swErr } = await sb.from('swipes').upsert(swipeRows, { onConflict: 'de,para' });
+        if (swErr) throw swErr;
+        swipeRows.forEach((s) => {
+          swipes[`${s.de}__${s.para}`] = {
+            de: s.de,
+            para: s.para,
+            acao: s.acao,
+            fromUid: s.from_uid,
+            toUid: s.to_uid
+          };
+        });
       }
     } finally {
       salvando = false;
