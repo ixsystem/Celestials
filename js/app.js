@@ -125,10 +125,9 @@
 
   function abrir(sys) {
     state.loggedSystem = sys;
-    const uid = firebase.auth().currentUser?.uid;
-    if (uid) firebase.firestore().doc('limites/' + uid).get().then((d) => { superes = d.data()?.porPerfil || {}; }).catch(() => {});
-    aplicarTema(lerTema());
-    if ($('syncStatusText')) $('syncStatusText').textContent = 'FIRESTORE';
+      const uid = window.CEL_CLOUD?.uid?.();
+    if (uid && window.SUPA) window.SUPA.from('limites').select('por_perfil').eq('owner_uid', uid).maybeSingle().then(({ data }) => { superes = data?.por_perfil || {}; }).catch(() => {});
+    if ($('syncStatusText')) $('syncStatusText').textContent = 'SUPABASE';
     $('loginError')?.classList.add('hidden');
     $('loginScreen')?.classList.add('hidden');
     $('appShell')?.classList.remove('hidden');
@@ -152,7 +151,7 @@
       UI.toast('SALVANDO ANTES DE SAIR...');
       const ok = await Promise.race([Nuvem.pendente().then(() => true), new Promise((r) => setTimeout(() => r(false), 8000))]);
       if (ok || confirm('Ainda há dados não salvos. Sair mesmo assim?')) {
-        await firebase.auth().signOut?.();
+        await Nuvem.sair?.();
         location.reload();
       }
     });
@@ -223,7 +222,7 @@
     const area = document.querySelector('.main-content');
     if (area) { area.classList.remove('glitch'); void area.offsetWidth; area.classList.add('glitch'); }
     if (tab === 'settings') {
-      if ($('contaEmail')) $('contaEmail').textContent = firebase.auth().currentUser?.email || '';
+      if ($('contaEmail')) $('contaEmail').textContent = window.CEL_CLOUD?.getSavedEmail?.() || '';
       renderThemes();
       window.renderSkinUI?.();
     }
@@ -315,15 +314,15 @@
     }
     if (action !== 'pass') {
       const de = state.frontingId;
-      firebase.firestore().doc('fama/' + target.id).set({ autor: de, de: { [de]: action === 'super' ? 'supers' : 'likes' } }, { merge: true }).catch(() => {});
+        if (window.SUPA) window.SUPA.from('limites').upsert({ owner_uid: window.CEL_CLOUD.uid(), por_perfil: superes }, { onConflict: 'owner_uid' }).catch(() => {});
       window.registrar?.((w) => { w.dados[target.id] = { t: Date.now(), s: action === 'super' }; });
     }
     if (!data.swipes[state.frontingId]) data.swipes[state.frontingId] = {};
     data.swipes[state.frontingId][target.id] = action === 'pass' ? 'pass' : 'like';
-    firebase.firestore().doc('swipes/' + state.frontingId + '__' + target.id).set({
-      de: state.frontingId, para: target.id, acao: action === 'pass' ? 'pass' : 'like',
-      fromUid: firebase.auth().currentUser.uid, toUid: target.ownerUid
-    }).catch((e) => UI.toast('NÃO SALVOU: ' + (e.code || 'erro')));
+      if (window.SUPA) window.SUPA.from('swipes').upsert({
+    de: state.frontingId, para: target.id, acao: action === 'pass' ? 'pass' : 'like',
+    from_uid: window.CEL_CLOUD.uid(), to_uid: target.ownerUid || null
+  }, { onConflict: 'de,para' }).then(({ error }) => { if (error) UI.toast('NÃO SALVOU: ' + error.message); });
     Storage.save(data);
     const isMatch = action !== 'pass' && data.swipes[target.id]?.[state.frontingId] === 'like';
     state.photoIdx = 0;
@@ -426,21 +425,8 @@
     if ($('btnPass')) $('btnPass').onclick = () => doSwipe('pass');
     if ($('btnSuper')) $('btnSuper').onclick = () => doSwipe('super');
     if ($('btnLike')) $('btnLike').onclick = () => doSwipe('like');
-        if ($('closeMatchModalBtn')) {
-      $('closeMatchModalBtn').onclick = () => {
-        $('matchModal')?.classList.add('hidden');
-        if (state.lastMatchedPeerId) window.CEL_CHAT?.abrirModalIntencoes?.(state.lastMatchedPeerId);
-      };
-    }
-    if ($('matchOpenChatBtn')) {
-      $('matchOpenChatBtn').onclick = () => {
-        $('matchModal')?.classList.add('hidden');
-        if (state.lastMatchedPeerId) {
-          openChatModal(state.lastMatchedPeerId);
-          window.CEL_CHAT?.abrirModalIntencoes?.(state.lastMatchedPeerId);
-        }
-      };
-    }
+    if ($('closeMatchModalBtn')) $('closeMatchModalBtn').onclick = () => $('matchModal')?.classList.add('hidden');
+    if ($('matchOpenChatBtn')) $('matchOpenChatBtn').onclick = () => { $('matchModal')?.classList.add('hidden'); if (state.lastMatchedPeerId) openChatModal(state.lastMatchedPeerId); };
     if ($('closeChatModalBtn')) $('closeChatModalBtn').onclick = () => { $('chatModal')?.classList.add('hidden'); state.activeChatPeerId = null; };
     if ($('btnLimpar')) {
       $('btnLimpar').onclick = async () => {
@@ -456,6 +442,10 @@
         if (!text || !state.activeChatPeerId || !state.frontingId) return;
         const k = chatKey(state.frontingId, state.activeChatPeerId);
         (data.chats[k] = data.chats[k] || []).push({ senderId: state.frontingId, text, ts: Date.now() });
+          if (window.SUPA) window.SUPA.from('chat_messages').insert({
+    id: `m_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    chat_key: k, sender_id: state.frontingId, text, ts: Date.now()
+  }).then(({ error }) => { if (error) UI.toast('MSG NÃO SALVOU'); });
         window.registrar?.((w) => { w.msgs++; w.para[state.activeChatPeerId] = (w.para[state.activeChatPeerId] || 0) + 1; });
         Storage.save(data);
         $('chatMessageInput').value = '';
@@ -484,7 +474,7 @@
   function renderInfoModal() {
     const a = getAlter(state.activeInfoId);
     if (!a) return;
-    const uid = firebase.auth().currentUser?.uid, isOwner = a.ownerUid === uid || a.system === state.loggedSystem, me = getAlter(state.frontingId);
+    const uid = window.CEL_CLOUD?.uid?.(), isOwner = a.ownerUid === uid || a.system === state.loggedSystem, me = getAlter(state.frontingId);
     const isMatch = !!me && !window.ehMenor?.(me) && !window.ehMenor?.(a) && data.swipes?.[me.id]?.[a.id] === 'like' && data.swipes?.[a.id]?.[me.id] === 'like';
     const canSeePrivate = isOwner || !!a.privatePublic || isMatch;
     const tabs = [{ id: 'sobre', label: '1. SOBRE' }, { id: 'favs', label: '2. FAVS' }, { id: 'relacoes', label: '3. RELAÇÕES' }, { id: 'abo', label: '4. ABO' }];
