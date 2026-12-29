@@ -230,7 +230,7 @@ if (e.key !== 'Enter' || e.shiftKey || !e.target?.matches?.('.post .comment-inpu
     e.preventDefault();
     if (publicandoPost) return;
     const text = norm($('postText')?.value || '').trim(), meu = window.CEL?.state?.frontingId, uid = eu();
-    const img = ($('postFoto')?.value || '').trim(), dur = Math.min(24, Math.max(1, Number($('postDur')?.value) || 12));
+       const img = ($('postFoto')?.value || '').trim(), dur = 0.5;
     if ((!text && !img) || !meu || !uid) return;
     if (img && !/^https?:\/\//i.test(img)) return alert('O link da foto precisa começar com http.');
     publicandoPost = true;
@@ -238,7 +238,7 @@ if (e.key !== 'Enter' || e.shiftKey || !e.target?.matches?.('.post .comment-inpu
     if (btn) btn.disabled = true;
     const ts = Date.now();
     try {
-      await col().doc(`${1e13 - ts}_${meu}`).set({ alter: meu, ownerUid: uid, text, ts, dur, img, likes: [], commentsThread: [] });
+         await col().doc(`${1e13 - ts}_${meu}`).set({ alter: meu, ownerUid: uid, text, ts, dur, img, likes: [], reactions: [], commentsThread: [] });
       window.registrar?.((w) => { w.posts++; });
       if ($('postText')) $('postText').value = '';
       if ($('postFoto')) $('postFoto').value = '';
