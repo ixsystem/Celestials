@@ -61,7 +61,9 @@
   let linguas = [];
   let gostos = [];
 
-  const getMyAlters = () => data.alters.filter((a) => a.system === state.loggedSystem);
+  const getMyAlters = () => data.alters
+  .filter((a) => a.system === state.loggedSystem)
+  .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'pt-BR'));
   const getAlter = (id) => data.alters.find((a) => a.id === id) || null;
   const reembaralharDeck = () => { semente = Math.random() * 2 ** 32 | 0; deckGeracao += 1; state.photoIdx = 0; };
 
