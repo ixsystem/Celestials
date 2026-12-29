@@ -195,7 +195,8 @@
         rows.forEach((r) => { alters[r.id] = r.data; });
       }
 
-      // Salva também os swipes (likes/passes/matches) dos seus alters no Supabase
+            // Salva também os swipes (likes/passes/matches) dos seus alters no Supabase
+      const isUuid = (v) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || ''));
       const meusIds = new Set(Object.values(alters).filter((a) => a.ownerUid === uid || a.system === sys).map((a) => a.id));
       const swipeRows = [];
       Object.entries(snap.swipes || {}).forEach(([de, alvos]) => {
@@ -207,8 +208,8 @@
             de: String(de),
             para: String(para),
             acao: acao === 'pass' ? 'pass' : (acao === 'super' ? 'super' : 'like'),
-            from_uid: uid,
-            to_uid: alvo?.ownerUid || null
+            from_uid: isUuid(uid) ? uid : null,
+            to_uid: isUuid(alvo?.ownerUid) ? alvo.ownerUid : null
           });
         });
       });
