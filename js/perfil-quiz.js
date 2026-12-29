@@ -62,7 +62,8 @@
       ['fPrivAdeptos', 'De quais dinâmicas privadas você é adepto?', 1, 1],
       ['fPrivatePhoto', 'Quer adicionar uma foto privada (URL)?', 1, 1],
       ['fPrivSafewordOn', 'Deseja combinar uma palavra de segurança?', 1, 1],
-      ['fPrivLimites', 'Quais os seus limites rápidos ou tempo de pausa?', 1, 1]
+      ['fPrivLimites', 'AFAB, AMAB ou outro?', 1, 1]
+
     ];
 
     const grupo = (id) => $(id)?.closest('.field-group') || $(id)?.closest('.toggle-box');
