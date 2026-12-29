@@ -7,7 +7,7 @@
     'cLJvvhSfqlMFXSe5euKV2XYwaeB2': 'Le Ciel'
   };
   const PRIV = ['peaceCoffin', 'position', 'vanillaBdsm', 'bdsmRole', 'aftercare', 'bdsmOutro', 'dinamicaTexto', 'fetiches'];
-    const ADEPTOS_VALIDOS = [
+  const ADEPTOS_VALIDOS = [
     'Roleplay', 'Dark kinks', 'Weird kinks',
     'Bondage / Shibari', 'Dominação e submissão (D/s)', 'Sadismo e masoquismo',
     'Impact play', 'Humilhação', 'Elogios', 'Edging / Negação de orgasmo',
@@ -15,7 +15,7 @@
     'Privação sensorial', 'Temperature play', 'Dirty talk', 'Claustrofilia',
     'Exibicionismo', 'Voyeurismo', 'Mirror play', 'Cuckolding / Hotwifing / Candaulismo',
     'Fetiche por pés', 'Roupas e materiais', 'Body worship', 'Estigmatofilia',
-    'Lactofilia', 'Mecanofilia', 'CNC', 'NC'
+    'Lactofilia', 'Mecanofilia', 'CNC', 'NC', 'ageplay', 'DDLG'
   ];
   const VALIDADE = 5 * 24 * 3600 * 1000;
   const STORAGE_EMAIL_KEY = 'celestials_last_email';
@@ -344,7 +344,7 @@
       if (menor(perfil)) { await ref.delete().catch(() => {}); return; }
       const p = {
         avisos: norm(dados?.avisos || '').trim().slice(0, 1200),
-        adeptos: Array.isArray(dados?.adeptos) ? dados.adeptos.filter((v) => ADEPTOS_VALIDOS.includes(v)).slice(0, 3) : [],
+        adeptos: Array.isArray(dados?.adeptos) ? dados.adeptos.filter((v) => ADEPTOS_VALIDOS.includes(v)).slice(0, 37) : [],
         adeptoOutro: norm(dados?.adeptoOutro || '').trim().slice(0, 120),
         privatePhoto: /^https?:\/\//i.test(String(dados?.privatePhoto || '')) ? String(dados.privatePhoto).slice(0, 1500) : '',
         safewordOn: dados?.safewordOn === true,
