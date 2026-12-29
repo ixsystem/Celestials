@@ -473,7 +473,11 @@
             </div>
             <div class="field-group">
               <span class="field-label">Adepto de</span>
-              <div id="fPrivAdeptos" class="chip-row"></div>
+              <div id="fPrivAdeptos" class="chip-row">
+                <button type="button" class="chip" data-adepto="Roleplay">Roleplay</button>
+                <button type="button" class="chip" data-adepto="Dark kinks">Dark kinks</button>
+                <button type="button" class="chip" data-adepto="Weird kinks">Weird kinks</button>
+              </div>
               <input id="fPrivAdeptoOutro" type="text" maxlength="120" placeholder="Outro (opcional)" />
             </div>
             <div class="field-group">
@@ -554,9 +558,7 @@
   <div id="toast" class="toast hidden"></div>
 
   <script src="js/audio.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/cloud.js"></script>
   <script src="js/app.js"></script>
   <script src="js/chat.js"></script>
