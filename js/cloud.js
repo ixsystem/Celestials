@@ -136,7 +136,7 @@
         };
       });
 
-            const novosSwipes = {};
+                  const novosSwipes = { ...swipes };
       (swipesRes.data || []).forEach((s) => {
         novosSwipes[`${s.de}__${s.para}`] = {
           de: s.de,
@@ -146,7 +146,7 @@
           toUid: s.to_uid
         };
       });
-      swipes = { ...novosSwipes, ...(salvando ? swipes : {}) };
+      swipes = novosSwipes;
 
       msgs = {};
       (msgsRes.data || []).forEach((m) => {
