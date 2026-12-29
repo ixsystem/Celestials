@@ -300,31 +300,45 @@
     $('cardVerInfoBtn').onclick = () => openInfoModal(a.id);
   }
 
-  function doSwipe(action) {
+    function doSwipe(action) {
     const q = getDeckQueue();
     if (!q.length || !state.frontingId) return;
     const target = q[0];
+    const uid = window.CEL_CLOUD?.uid?.();
     if (action === 'super') {
       const eu = state.frontingId, max = SUPER_LIMIT + (window.bonusSuper?.(eu) || 0);
       const usados = (superes[eu] || []).filter((t) => t > Date.now() - 48 * 3600000);
       if (usados.length >= max) return UI.toast(`Só ${max} super likes a cada 2 dias.`);
       superes[eu] = [...usados, Date.now()];
-      firebase.firestore().doc('limites/' + firebase.auth().currentUser.uid).set({ porPerfil: { [eu]: superes[eu] } }, { merge: true }).catch(() => {});
+      if (uid && window.SUPA) {
+        window.SUPA.from('limites').upsert({ owner_uid: uid, por_perfil: superes }, { onConflict: 'owner_uid' }).catch(() => {});
+      }
       UI.toast('SUPER LIKE! Restam ' + (max - superes[eu].length));
     }
     if (action !== 'pass') {
-      const de = state.frontingId;
-        if (window.SUPA) window.SUPA.from('limites').upsert({ owner_uid: window.CEL_CLOUD.uid(), por_perfil: superes }, { onConflict: 'owner_uid' }).catch(() => {});
       window.registrar?.((w) => { w.dados[target.id] = { t: Date.now(), s: action === 'super' }; });
     }
     if (!data.swipes[state.frontingId]) data.swipes[state.frontingId] = {};
-    data.swipes[state.frontingId][target.id] = action === 'pass' ? 'pass' : 'like';
-      if (window.SUPA) window.SUPA.from('swipes').upsert({
-    de: state.frontingId, para: target.id, acao: action === 'pass' ? 'pass' : 'like',
-    from_uid: window.CEL_CLOUD.uid(), to_uid: target.ownerUid || null
-  }, { onConflict: 'de,para' }).then(({ error }) => { if (error) UI.toast('NÃO SALVOU: ' + error.message); });
+    const acaoFinal = action === 'pass' ? 'pass' : (action === 'super' ? 'super' : 'like');
+    data.swipes[state.frontingId][target.id] = acaoFinal;
+    if (window.SUPA) {
+      const isUuid = (v) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || ''));
+      window.SUPA.from('swipes').upsert({
+        de: state.frontingId,
+        para: target.id,
+        acao: acaoFinal,
+        from_uid: isUuid(uid) ? uid : null,
+        to_uid: isUuid(target.ownerUid) ? target.ownerUid : null
+      }, { onConflict: 'de,para' }).then(({ error }) => {
+        if (error) {
+          console.error('[SWIPE ERRO]', error);
+          UI.toast('NÃO SALVOU: ' + (error.message || 'erro'));
+        }
+      });
+    }
     Storage.save(data);
-    const isMatch = action !== 'pass' && data.swipes[target.id]?.[state.frontingId] === 'like';
+    const peerAcao = data.swipes[target.id]?.[state.frontingId];
+    const isMatch = action !== 'pass' && (peerAcao === 'like' || peerAcao === 'super');
     state.photoIdx = 0;
     renderAll();
     if (isMatch) {
@@ -737,17 +751,21 @@
     if (!$('chatModal')?.classList.contains('hidden')) renderChatMessages();
   }, (e) => UI.toast('NÃO SALVOU: ' + (e?.code || 'erro')));
 
-  async function mudarConta(acao, ok) {
+    async function mudarConta(acao, ok) {
     try {
-      const user = firebase.auth().currentUser;
-      await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email, $('senhaAtual').value));
-      await acao(user);
-      $('senhaAtual').value = '';
+      await acao();
       UI.toast(ok);
-    } catch { UI.toast('Falhou. Confira a senha atual e os campos.'); }
+    } catch (e) { UI.toast('Falhou: ' + (e?.message || 'confira os campos.')); }
   }
-  if ($('btnSenha')) $('btnSenha').onclick = () => mudarConta(async (u) => { await u.updatePassword($('novaSenha').value); $('novaSenha').value = ''; }, 'SENHA ALTERADA');
-  if ($('btnEmail')) $('btnEmail').onclick = () => mudarConta((u) => u.verifyBeforeUpdateEmail($('novoEmail').value.trim()), 'CONFIRME PELO LINK NO NOVO E-MAIL');
+  if ($('btnSenha')) $('btnSenha').onclick = () => mudarConta(async () => {
+    const { error } = await window.SUPA.auth.updateUser({ password: $('novaSenha').value });
+    if (error) throw error;
+    $('novaSenha').value = '';
+  }, 'SENHA ALTERADA');
+  if ($('btnEmail')) $('btnEmail').onclick = () => mudarConta(async () => {
+    const { error } = await window.SUPA.auth.updateUser({ email: $('novoEmail').value.trim() });
+    if (error) throw error;
+  }, 'CONFIRME PELO LINK NO NOVO E-MAIL');
   if ($('btnAntigo')) {
     $('btnAntigo').onclick = () => {
       const raw = localStorage.getItem('celestials_crt_v2');
