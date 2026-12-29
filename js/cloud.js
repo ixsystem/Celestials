@@ -97,9 +97,27 @@
     if (!data || !uid) return;
     try {
       const corte = Date.now() - VALIDADE;
+            async function buscarTodosSwipes() {
+        const tudo = [];
+        const passo = 1000;
+        let inicio = 0;
+        while (true) {
+          const { data: lote, error } = await sb
+            .from('swipes')
+            .select('*')
+            .range(inicio, inicio + passo - 1);
+          if (error) throw error;
+          if (!lote || !lote.length) break;
+          tudo.push(...lote);
+          if (lote.length < passo) break;
+          inicio += passo;
+        }
+        return { data: tudo, error: null };
+      }
+
       const [altersRes, swipesRes, msgsRes] = await Promise.all([
         sb.from('alters').select('*'),
-        sb.from('swipes').select('*'),
+        buscarTodosSwipes(),
         sb.from('chat_messages').select('*').gte('ts', corte).order('ts', { ascending: true })
       ]);
 
