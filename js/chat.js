@@ -7,8 +7,8 @@
   const INTENTIONS = ['Amizade', 'Relação platônica', 'QPR', 'Alterous', 'Namoro', 'Família', 'Algo casual'];
   const norm = (v) => (typeof v === 'string' ? v.normalize('NFC') : '');
   const chatKey = (a, b) => [String(a || ''), String(b || '')].sort().join('__');
-  const eu = () => (firebase.apps.length ? firebase.auth().currentUser?.uid : null);
-  const db = () => firebase.firestore();
+  const eu = () => window.CEL_CLOUD?.uid?.() || null;
+  const sb = () => window.SUPA || window.CEL_CLOUD?.sb || null;
   const D = () => window.CEL?.data || { alters: [], swipes: {}, chats: {} };
   const S = () => window.CEL?.state || {};
   const getAlter = (id) => D().alters.find((a) => a.id === id) || null;
@@ -41,22 +41,8 @@
   const inicio = Date.now();
   const mensagens = (k = chaveAtiva) => (k ? D().chats[k] || [] : []);
 
-  const gravarStatus = (dados, k = chaveAtiva) => {
-    if (!k || !eu()) return Promise.resolve();
-    const p = { updatedAt: Date.now() };
-    if ('humor' in dados) p.humor = norm(dados.humor).slice(0, 60);
-    if ('recado' in dados) p.recado = norm(dados.recado).slice(0, 60);
-    if ('digitando' in dados) p.digitando = Number(dados.digitando) || 0;
-    if ('lido' in dados) p.lido = Number(dados.lido) || 0;
-    return db().doc(`chats/${k}/status/${eu()}`).set(p, { merge: true }).catch(() => {});
-  };
-
-  const garantirChatDoc = (k) => {
-    if (!k || !eu()) return Promise.resolve();
-    const [alterA, alterB] = k.split('__');
-    const uids = [...new Set([getAlter(alterA)?.ownerUid, getAlter(alterB)?.ownerUid, eu()].filter(Boolean))];
-    return db().doc(`chats/${k}`).set({ alterA, alterB, uids }, { merge: true }).catch(() => {});
-  };
+  const gravarStatus = () => Promise.resolve();
+  const garantirChatDoc = () => Promise.resolve();
 
   const atualizarEstrelas = () => {
     const c = $('chatMessagesContainer');
@@ -95,7 +81,8 @@
     } else {
       intentsBanner.innerHTML = '<span class="field-label">O OUTRO PERFIL JÁ DEFINIU • CLIQUE EM INTENÇÕES</span>';
     }
-    intentsBanner.classList.remove('hidden');
+        intentsBanner.classList.remove('hidden');
+  };
 
   const chaveEstado = () => `celestials_estado_${S().frontingId || 'none'}`;
   const lerEstado = () => { try { return JSON.parse(localStorage.getItem(chaveEstado())) || {}; } catch { return {}; } };
@@ -282,13 +269,7 @@
     const meusIds = data.alters.filter((a) => a.system === state.loggedSystem).map((a) => a.id);
     let tocar = false;
 
-    Object.entries(data.chats || {}).forEach(([k, lista]) => {
-      if (!ouvindoStatusEu[k]) {
-        ouvindoStatusEu[k] = db().doc(`chats/${k}/status/${eu()}`).onSnapshot(
-          (d) => { lidos[k] = d.data()?.lido || 0; },
-          () => { delete ouvindoStatusEu[k]; }
-        );
-      }
+        Object.entries(data.chats || {}).forEach(([k, lista]) => {
       (lista || []).forEach((m) => {
         const mid = `${k}_${m.ts}_${m.senderId}`;
         if (vistas.has(mid)) return;
@@ -344,8 +325,8 @@
     const novaChave = aberto ? chatKey(state.frontingId, state.activeChatPeerId) : null;
 
     if (novaChave !== chaveAtiva) {
-      if (unsubStatus) { try { unsubStatus(); } catch {} unsubStatus = null; }
-      if (unsubChatDoc) { try { unsubChatDoc(); } catch {} unsubChatDoc = null; }
+      unsubStatus = null;
+      unsubChatDoc = null;
       chaveAtiva = novaChave; outroLido = 0; digitouEm = 0; ultimoSinal = null; meuLido = 0;
       if ($('humorOutro')) $('humorOutro').textContent = '';
       if ($('recadoOutro')) { $('recadoOutro').textContent = ''; $('recadoOutro').classList.add('hidden'); }
@@ -353,37 +334,16 @@
       if (chaveAtiva) { garantirChatDoc(chaveAtiva); gravarStatus(lerEstado()); renderIntentsBanner(chaveAtiva); }
     }
 
-    if (chaveAtiva && !unsubChatDoc) {
-      unsubChatDoc = db().doc(`chats/${chaveAtiva}`).onSnapshot((d) => {
-        if (d.exists) {
-          const dados = d.data() || {};
-          if (dados.intentsByAlter && typeof dados.intentsByAlter === 'object') {
-            intentsCache[chaveAtiva] = Object.fromEntries(Object.entries(dados.intentsByAlter).map(([id, list]) => [id, Array.isArray(list) ? list.map((x) => norm(x)) : []]));
-          } else if (Array.isArray(dados.intents)) {
-            intentsCache[chaveAtiva] = { [S().frontingId]: dados.intents.map((x) => norm(x)) };
-          }
-          renderIntentsBanner(chaveAtiva);
-        }
-      }, () => { unsubChatDoc = null; });
-    }
-
-    if (chaveAtiva && !unsubStatus) {
-      unsubStatus = db().collection(`chats/${chaveAtiva}/status`).onSnapshot((q) => {
-        q.forEach((d) => {
-          if (d.id === eu()) return;
-          const v = d.data() || {};
-          statusPeerCache[chaveAtiva] = v;
-          if ($('recadoOutro')) {
-            $('recadoOutro').textContent = v.recado ? `RECADO: ${norm(v.recado)}` : '';
-            $('recadoOutro').classList.toggle('hidden', !v.recado);
-          }
-          if ($('humorOutro')) $('humorOutro').textContent = v.humor ? `HUMOR: ${norm(v.humor)}` : '';
-          outroLido = v.lido || 0;
-          if (ultimoSinal !== null && v.digitando !== ultimoSinal) digitouEm = v.digitando ? Date.now() : 0;
-          ultimoSinal = v.digitando || 0;
+        if (chaveAtiva && !unsubChatDoc && sb()) {
+      unsubChatDoc = true;
+      sb().from('chat_intents').select('alter_id, intents').eq('chat_key', chaveAtiva).then(({ data: rows }) => {
+        const map = {};
+        (rows || []).forEach((r) => {
+          map[r.alter_id] = Array.isArray(r.intents) ? r.intents.map((x) => norm(x)) : [];
         });
-        atualizarEstrelas();
-      }, () => { unsubStatus = null; });
+        intentsCache[chaveAtiva] = map;
+        renderIntentsBanner(chaveAtiva);
+      }).catch(() => { unsubChatDoc = null; });
     }
 
     avisoDigitando?.classList.toggle('hidden', !chaveAtiva || Date.now() - digitouEm > 4000);
@@ -449,4 +409,4 @@
       body.innerHTML = '<div class="alert-error">Não foi possível carregar os dados privados.</div>';
     }
   });
-})();
+})()
