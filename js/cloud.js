@@ -1,11 +1,12 @@
 (function () {
   'use strict';
 
-  const UIDS = {
-    'xlkhQYLvqWUzG8HfSD1G5Hk3blC2': 'IX / Nihility',
-    'NXdS8hK9ATMaZu2nefYjjxS5i4J2': 'Corvideus',
-    'cLJvvhSfqlMFXSe5euKV2XYwaeB2': 'Le Ciel'
-  };
+  const SUPABASE_URL = 'https://avyfsyijeixnrlfrsinw.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable__Yww_cDSeWXLI42LcY0B8Q_OCG0IHn_';
+
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  window.SUPA = sb;
+
   const PRIV = ['peaceCoffin', 'position', 'vanillaBdsm', 'bdsmRole', 'aftercare', 'bdsmOutro', 'dinamicaTexto', 'fetiches'];
   const ADEPTOS_VALIDOS = [
     'Roleplay', 'Dark kinks', 'Weird kinks',
@@ -25,19 +26,39 @@
   const norm = (v) => (typeof v === 'string' ? v.normalize('NFC') : '');
   const chatKey = (a, b) => [String(a || ''), String(b || '')].sort().join('__');
 
+  function systemFromEmail(email) {
+    const e = String(email || '').toLowerCase();
+    if (e.includes('corvideus')) return 'Corvideus';
+    if (e.includes('ciel')) return 'Le Ciel';
+    return 'IX / Nihility';
+  }
+
   function limpar(a) {
     if (!menor(a)) return a;
     const ok = (a.interests || []).filter((i) => i === 'Amizade' || i === 'Família');
-    const c = { ...a, interests: ok.length ? ok : ['Amizade'], monoType: '', openType: '', aboRole: '', aboOutro: '', aboHeat: '', aboHomo: '', privatePublic: false };
+    const c = {
+      ...a,
+      interests: ok.length ? ok : ['Amizade'],
+      monoType: '', openType: '', aboRole: '', aboOutro: '', aboHeat: '', aboHomo: '',
+      privatePublic: false
+    };
     PRIV.forEach((k) => delete c[k]);
     return c;
   }
 
-  const estavel = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((n) => [n, x[n]])) : x));
+  let uid = null;
+  let userEmail = '';
+  let data = null;
+  let avisar = null;
+  let erro = null;
+  let fila = Promise.resolve();
+  let salvando = false;
+  let realtimeSub = null;
 
-  let db, uid, data, avisar, erro, subs = [], fila = Promise.resolve();
-  let alters = {}, privados = {}, swipes = {}, chats = {}, msgs = {}, subPriv = {}, subMsg = {};
-  const grantsSincronizados = {};
+  let alters = {};
+  let privados = {};
+  let swipes = {};
+  let msgs = {};
   const inflightLocks = new Map();
 
   function runIdempotent(lockKey, fn) {
@@ -47,26 +68,15 @@
     return p;
   }
 
-  function sincronizarAcessosPrivados() {
-    if (!uid || !db) return;
-    const meus = Object.values(alters).filter((a) => a.ownerUid === uid && !menor(a));
-    Object.values(alters).filter((a) => a.ownerUid !== uid && !menor(a)).forEach((alvo) => {
-      const corr = meus.find((m) => {
-        const a1 = swipes[`${m.id}__${alvo.id}`]?.acao;
-        const a2 = swipes[`${alvo.id}__${m.id}`]?.acao;
-        return (a1 === 'like' || a1 === 'super') && (a2 === 'like' || a2 === 'super');
-      });
-      if (!corr || grantsSincronizados[alvo.id] === corr.id) return;
-      grantsSincronizados[alvo.id] = corr.id;
-      db.doc(`alters/${alvo.id}/privateAccess/${uid}`).set({ viewerUid: uid, viewerAlterId: corr.id }, { merge: true }).catch(() => { delete grantsSincronizados[alvo.id]; });
-    });
-  }
-
   setInterval(() => {
     let mudou = false;
+    const corte = Date.now() - VALIDADE;
     Object.keys(msgs).forEach((k) => {
-      const vivas = msgs[k].filter((m) => m.ts >= Date.now() - VALIDADE);
-      if (vivas.length !== msgs[k].length) { msgs[k] = vivas; mudou = true; }
+      const vivas = msgs[k].filter((m) => m.ts >= corte);
+      if (vivas.length !== msgs[k].length) {
+        msgs[k] = vivas;
+        mudou = true;
+      }
     });
     if (mudou) montar();
   }, 60000);
@@ -80,268 +90,247 @@
     });
     data.chats = {};
     Object.keys(msgs).forEach((k) => { data.chats[k] = [...msgs[k]]; });
-    sincronizarAcessosPrivados();
     avisar?.();
   }
 
-  function ouvirPrivado(a) {
-    if (!a?.id || !db || !uid) return;
-    const pode = !menor(a) && (a.ownerUid === uid || a.privatePublic);
-    if (pode && !subPriv[a.id]) {
-      subPriv[a.id] = db.doc(`alters/${a.id}/private/data`).onSnapshot((d) => {
-        if (d.exists) privados[a.id] = d.data(); else delete privados[a.id];
-        montar();
-      }, () => { delete subPriv[a.id]; });
-    } else if (!pode && subPriv[a.id]) {
-      subPriv[a.id](); delete subPriv[a.id]; delete privados[a.id];
+  async function carregarTudo() {
+    if (!data || !uid) return;
+    try {
+      const corte = Date.now() - VALIDADE;
+      const [altersRes, swipesRes, msgsRes] = await Promise.all([
+        sb.from('alters').select('*'),
+        sb.from('swipes').select('*'),
+        sb.from('chat_messages').select('*').gte('ts', corte).order('ts', { ascending: true })
+      ]);
+
+      if (altersRes.error) throw altersRes.error;
+      if (swipesRes.error) throw swipesRes.error;
+      if (msgsRes.error) throw msgsRes.error;
+
+      alters = {};
+      (altersRes.data || []).forEach((row) => {
+        alters[row.id] = {
+          ...(row.data || {}),
+          id: row.id,
+          system: row.system,
+          status: row.status || 'published',
+          ownerUid: row.owner_uid
+        };
+      });
+
+      swipes = {};
+      (swipesRes.data || []).forEach((s) => {
+        swipes[`${s.de}__${s.para}`] = {
+          de: s.de,
+          para: s.para,
+          acao: s.acao,
+          fromUid: s.from_uid,
+          toUid: s.to_uid
+        };
+      });
+
+      msgs = {};
+      (msgsRes.data || []).forEach((m) => {
+        if (!msgs[m.chat_key]) msgs[m.chat_key] = [];
+        msgs[m.chat_key].push({
+          id: m.id,
+          senderId: m.sender_id,
+          text: m.text,
+          ts: Number(m.ts)
+        });
+      });
+
+      montar();
+    } catch (e) {
+      console.warn('[SUPA] Erro ao carregar:', e);
+      erro?.(e);
     }
   }
 
-  function limparListeners() {
-    subs.forEach((fn) => { try { fn(); } catch {} });
-    subs = [];
-    Object.values(subPriv).forEach((fn) => { try { fn(); } catch {} });
-    subPriv = {};
-    Object.values(subMsg).forEach((fn) => { try { fn(); } catch {} });
-    subMsg = {};
-  }
-
-  function ouvir() {
-    limparListeners();
-    if (!db || !uid) return;
-    subs.push(db.collection('alters').onSnapshot((q) => {
-      alters = {};
-      q.forEach((d) => { const docData = { id: d.id, ...d.data() }; alters[d.id] = docData; ouvirPrivado(docData); });
-      montar();
-    }, erro));
-    ['fromUid', 'toUid'].forEach((campo) => {
-      subs.push(db.collection('swipes').where(campo, '==', uid).onSnapshot((q) => {
-        q.docChanges().forEach((c) => {
-          if (c.type === 'removed') delete swipes[c.doc.id]; else swipes[c.doc.id] = c.doc.data();
-        });
-        montar();
-      }, erro));
-    });
-    subs.push(db.collection('chats').where('uids', 'array-contains', uid).onSnapshot((q) => {
-      q.forEach((d) => {
-        chats[d.id] = d.data();
-        if (subMsg[d.id]) return;
-        subMsg[d.id] = d.ref.collection('messages').orderBy('ts').onSnapshot((m) => {
-          m.docs.filter((x) => x.data().ts < Date.now() - VALIDADE).forEach((x) => x.ref.delete().catch(() => {}));
-          msgs[d.id] = m.docs.map((x) => x.data()).filter((x) => x.ts >= Date.now() - VALIDADE);
-          montar();
-        }, erro);
-      });
-    }, erro));
+  function iniciarRealtime() {
+    if (realtimeSub) return;
+    realtimeSub = sb
+      .channel('celestials-realtime')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'alters' }, () => carregarTudo())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'swipes' }, () => carregarTudo())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_messages' }, () => carregarTudo())
+      .subscribe();
   }
 
   async function gravar(snap) {
-    const sys = UIDS[uid];
-    if (!sys) return;
-    const meus = (snap.alters || []).filter((a) => a.system === sys);
-    let falha = null;
-    const vistos = new Set();
-
-    for (const orig of meus) {
-      if (!orig?.id || vistos.has(orig.id)) continue;
-      vistos.add(orig.id);
-      try {
+    if (!uid) return;
+    const sys = systemFromEmail(userEmail);
+    const meus = (snap.alters || []).filter((a) => !a.ownerUid || a.ownerUid === uid || a.system === sys);
+    salvando = true;
+    try {
+      const rows = meus.filter((a) => a?.id).map((orig) => {
         const a = limpar(orig);
         const pub = {
           ...a,
-          name: norm(a.name), bio: norm(a.bio), appearance: norm(a.appearance),
-          boundaries: norm(a.boundaries), comfort: norm(a.comfort), petPeeve: norm(a.petPeeve),
-          humor: norm(a.humor || ''), recado: norm(a.recado || ''),
+          name: norm(a.name),
+          bio: norm(a.bio),
+          appearance: norm(a.appearance),
+          boundaries: norm(a.boundaries),
+          comfort: norm(a.comfort),
+          petPeeve: norm(a.petPeeve),
+          humor: norm(a.humor || ''),
+          recado: norm(a.recado || ''),
           status: a.status === 'draft' ? 'draft' : 'published',
-          ownerUid: alters[a.id]?.ownerUid || uid, age: Number(a.age) || 0
+          ownerUid: alters[a.id]?.ownerUid || uid,
+          age: Number(a.age) || 0
         };
-        const priv = {};
-        PRIV.forEach((k) => { if (k in pub) { priv[k] = pub[k]; delete pub[k]; } });
-        await runIdempotent(`alter:${a.id}`, async () => {
-          if (estavel(pub) !== estavel(alters[a.id])) {
-            await db.doc(`alters/${a.id}`).set(pub, { merge: true });
-            alters[a.id] = { ...(alters[a.id] || {}), ...pub };
-          }
-          const ref = db.doc(`alters/${a.id}/private/data`);
-          if (menor(a)) {
-            await ref.delete().catch(() => {});
-            await db.doc(`alters/${a.id}/private/postMatch`).delete().catch(() => {});
-            delete privados[a.id];
-          } else if (Object.keys(priv).length && estavel(priv) !== estavel(privados[a.id])) {
-            await ref.set(priv, { merge: true });
-            privados[a.id] = priv;
-          }
-        });
-      } catch (e) { falha = e; }
-    }
-
-    for (const id of Object.keys(alters)) {
-      const item = alters[id];
-      if (!item || item.ownerUid !== uid || item.system !== sys || meus.some((a) => a.id === id)) continue;
-      try {
-        await db.doc(`alters/${id}/private/data`).delete().catch(() => {});
-        await db.doc(`alters/${id}/private/postMatch`).delete().catch(() => {});
-        const grants = await db.collection(`alters/${id}/privateAccess`).get().catch(() => null);
-        if (grants) await Promise.all(grants.docs.map((g) => g.ref.delete().catch(() => {})));
-        await db.doc(`alters/${id}`).delete();
-        delete alters[id];
-      } catch (e) { falha = e; }
-    }
-
-    const tentar = async (p) => { try { await p(); return true; } catch (e) { falha = e; return false; } };
-
-    for (const [de, alvos] of Object.entries(snap.swipes || {})) {
-      if (alters[de]?.ownerUid !== uid) continue;
-      for (const [para, acao] of Object.entries(alvos || {})) {
-        if (!['like', 'super', 'pass'].includes(acao)) continue;
-        const id = `${de}__${para}`;
-        if (!alters[para] || swipes[id]?.acao === acao) continue;
-        const payload = { de, para, acao, fromUid: uid, toUid: alters[para].ownerUid, updatedAt: Date.now() };
-        if (await tentar(() => db.doc(`swipes/${id}`).set(payload))) swipes[id] = payload;
-      }
-    }
-
-    const meusPerfis = meus.map((a) => ({ ...a, ownerUid: uid, age: Number(a.age) }));
-    for (const alvo of Object.values(alters)) {
-      if (!alvo || alvo.ownerUid === uid || menor(alvo)) continue;
-      const corr = meusPerfis.find((m) => {
-        if (menor(m)) return false;
-        const a1 = snap.swipes?.[m.id]?.[alvo.id], a2 = snap.swipes?.[alvo.id]?.[m.id];
-        return (a1 === 'like' || a1 === 'super') && (a2 === 'like' || a2 === 'super');
+        return {
+          id: pub.id,
+          owner_uid: pub.ownerUid,
+          system: pub.system || sys,
+          status: pub.status,
+          data: pub,
+          updated_at: new Date().toISOString()
+        };
       });
-      if (corr) {
-        await tentar(() => db.doc(`alters/${alvo.id}/privateAccess/${uid}`).set({ viewerUid: uid, viewerAlterId: corr.id }, { merge: true }));
-      }
-    }
 
-    for (const [k, lista] of Object.entries(snap.chats || {})) {
-      const [alterA, alterB] = k.split('__'), A = alters[alterA], B = alters[alterB];
-      if (!A || !B) continue;
-      const novas = (lista || []).filter((m) => m.ts >= Date.now() - VALIDADE && alters[m.senderId]?.ownerUid === uid && !(msgs[k] || []).some((x) => x.ts === m.ts && x.senderId === m.senderId));
-      if (!novas.length) continue;
-      const ref = db.doc(`chats/${k}`);
-      if (!chats[k]) await ref.set({ alterA, alterB, uids: [A.ownerUid, B.ownerUid] }, { merge: true }).catch(() => {});
-      for (const m of novas) {
-        const doc = ref.collection('messages').doc(`${m.ts}_${m.senderId}`);
-        try { await doc.set({ senderId: m.senderId, text: norm(m.text), ts: m.ts }); }
-        catch (e) { if (!(await doc.get().then((d) => d.exists).catch(() => false))) falha = e; }
+      if (rows.length) {
+        const { error } = await sb.from('alters').upsert(rows, { onConflict: 'id' });
+        if (error) throw error;
+        rows.forEach((r) => { alters[r.id] = r.data; });
       }
+    } finally {
+      salvando = false;
     }
-    if (falha) throw falha;
   }
 
   async function undoMatch(alterA, alterB) {
-    if (!uid || !db || !alterA || !alterB) return;
+    if (!uid || !alterA || !alterB) return;
     const a = String(alterA), b = String(alterB), k = chatKey(a, b);
     await runIdempotent(`undo:${k}`, async () => {
-      const batch = db.batch();
-      batch.delete(db.doc(`swipes/${a}__${b}`));
-      batch.delete(db.doc(`swipes/${b}__${a}`));
-      batch.delete(db.doc(`chats/${k}`));
-      batch.delete(db.doc(`alters/${a}/privateAccess/${uid}`));
-      batch.delete(db.doc(`alters/${b}/privateAccess/${uid}`));
-      const st = await db.collection(`chats/${k}/status`).get().catch(() => null);
-      st?.docs.forEach((d) => batch.delete(d.ref));
-      const ms = await db.collection(`chats/${k}/messages`).get().catch(() => null);
-      ms?.docs.forEach((d) => batch.delete(d.ref));
-      await batch.commit();
-      delete swipes[`${a}__${b}`]; delete swipes[`${b}__${a}`];
-      delete chats[k]; delete msgs[k];
-      delete grantsSincronizados[a]; delete grantsSincronizados[b];
-      if (subMsg[k]) { subMsg[k](); delete subMsg[k]; }
+      await Promise.all([
+        sb.from('swipes').delete().eq('de', a).eq('para', b),
+        sb.from('swipes').delete().eq('de', b).eq('para', a),
+        sb.from('chat_messages').delete().eq('chat_key', k),
+        sb.from('chat_intents').delete().eq('chat_key', k)
+      ]);
+      delete swipes[`${a}__${b}`];
+      delete swipes[`${b}__${a}`];
+      delete msgs[k];
       montar();
     });
   }
 
   async function saveIntentions(alterA, alterB, intents) {
-    if (!uid || !db || !alterA || !alterB) return [];
-    const k = chatKey(alterA, alterB), [id1, id2] = k.split('__');
+    if (!uid || !alterA || !alterB) return { intents: [], incompatible: false };
+    const k = chatKey(alterA, alterB);
     const clean = [...new Set((Array.isArray(intents) ? intents : []).map((x) => norm(x).trim()).filter(Boolean))];
-    const uids = [...new Set([alters[id1]?.ownerUid, alters[id2]?.ownerUid, uid].filter(Boolean))];
-    const ref = db.doc(`chats/${k}`);
     await runIdempotent(`intent:${k}:${alterA}`, async () => {
-      await ref.set({ alterA: id1, alterB: id2, uids, intents: clean, intentsByAlter: { [alterA]: clean }, updatedAt: Date.now() }, { merge: true });
+      const { error } = await sb.from('chat_intents').upsert({
+        chat_key: k,
+        alter_id: alterA,
+        intents: clean
+      }, { onConflict: 'chat_key,alter_id' });
+      if (error) throw error;
     });
-    const snap = await ref.get();
-    const map = snap.data()?.intentsByAlter || {};
-    const mine = Array.isArray(map[alterA]) ? map[alterA] : clean;
-    const peer = Array.isArray(map[alterB]) ? map[alterB] : [];
-    const incompatible = mine.length > 0 && peer.length > 0 && !mine.some((x) => peer.includes(x));
+    const { data: rows } = await sb.from('chat_intents').select('*').eq('chat_key', k);
+    const peerRow = (rows || []).find((r) => r.alter_id === alterB);
+    const peer = Array.isArray(peerRow?.intents) ? peerRow.intents : [];
+    const incompatible = clean.length > 0 && peer.length > 0 && !clean.some((x) => peer.includes(x));
     if (incompatible) await undoMatch(alterA, alterB);
     return { intents: clean, incompatible };
   }
 
-  async function updatePresenceStatus(alterA, alterB, patch) {
-    if (!uid || !db || !alterA || !alterB) return;
-    const k = chatKey(alterA, alterB), [id1, id2] = k.split('__');
-    const uids = [...new Set([alters[id1]?.ownerUid, alters[id2]?.ownerUid, uid].filter(Boolean))];
-    await db.doc(`chats/${k}`).set({ alterA: id1, alterB: id2, uids }, { merge: true }).catch(() => {});
-    const p = { updatedAt: Date.now() };
-    if (patch && 'humor' in patch) p.humor = norm(patch.humor).slice(0, 60);
-    if (patch && 'recado' in patch) p.recado = norm(patch.recado).slice(0, 60);
-    if (patch && 'digitando' in patch) p.digitando = Number(patch.digitando) || 0;
-    if (patch && 'lido' in patch) p.lido = Number(patch.lido) || 0;
-    await db.doc(`chats/${k}/status/${uid}`).set(p, { merge: true });
+  async function updatePresenceStatus(_alterA, _alterB, _patch) {
+    // Opcional no Supabase (pode ser conectado a uma tabela chat_status depois se quiser)
   }
 
   async function addPostComment(postId, commentObj) {
-    if (!uid || !db || !postId || !commentObj) throw new Error('Sessão inválida.');
+    if (!uid || !postId || !commentObj) throw new Error('Sessão inválida.');
     const text = norm(commentObj.text || '').trim().slice(0, 240);
     if (!text) throw new Error('Comentário vazio.');
     const entry = {
       id: String(commentObj.id || `c_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`),
-      alterId: String(commentObj.alterId || ''), ownerUid: uid, text,
+      alterId: String(commentObj.alterId || ''),
+      ownerUid: uid,
+      text,
       replyTo: commentObj.replyTo ? String(commentObj.replyTo) : null,
       ts: Number(commentObj.ts) || Date.now()
     };
-    await db.doc(`posts/${postId}`).update({ autor: entry.alterId, commentsThread: firebase.firestore.FieldValue.arrayUnion(entry) });
+    const { data: post, error: e1 } = await sb.from('posts').select('comments_thread').eq('id', postId).single();
+    if (e1) throw e1;
+    const thread = Array.isArray(post?.comments_thread) ? [...post.comments_thread, entry] : [entry];
+    const { error: e2 } = await sb.from('posts').update({ comments_thread: thread }).eq('id', postId);
+    if (e2) throw e2;
     return entry;
   }
 
   window.Nuvem = {
     async limparChat(k) {
-      for (const sub of ['messages', 'audios']) {
-        const q = await db.collection(`chats/${k}/${sub}`).get();
-        await Promise.all(q.docs.map((d) => d.ref.delete()));
-      }
+      const { error } = await sb.from('chat_messages').delete().eq('chat_key', k);
+      if (error) throw error;
+      delete msgs[k];
+      montar();
     },
-    iniciar(config, dados, aoMudar, aoErrar) {
-      if (!firebase.apps.length) firebase.initializeApp(config);
-      db = firebase.firestore(); data = dados;
+    iniciar(_config, dados, aoMudar, aoErrar) {
+      data = dados;
       let espera = null;
       avisar = () => { clearTimeout(espera); espera = setTimeout(aoMudar, 150); };
       erro = (e) => { console.warn(e); aoErrar?.(e); };
     },
     async entrar(email, senha) {
-      const P = firebase.auth.Auth.Persistence, lembrar = document.getElementById('lembrar')?.checked;
-      await firebase.auth().setPersistence(lembrar ? P.LOCAL : P.NONE);
+      const lembrar = document.getElementById('lembrar')?.checked;
       const cleanEmail = norm(email).trim().toLowerCase();
-      try { lembrar && cleanEmail ? localStorage.setItem(STORAGE_EMAIL_KEY, cleanEmail) : localStorage.removeItem(STORAGE_EMAIL_KEY); } catch {}
-      const r = await firebase.auth().signInWithEmailAndPassword(cleanEmail, senha);
-      uid = r.user.uid;
-      if (!UIDS[uid]) throw new Error('Usuário sem sistema');
-      ouvir();
-      return UIDS[uid];
+      try {
+        lembrar && cleanEmail ? localStorage.setItem(STORAGE_EMAIL_KEY, cleanEmail) : localStorage.removeItem(STORAGE_EMAIL_KEY);
+      } catch {}
+      const { data: authData, error } = await sb.auth.signInWithPassword({ email: cleanEmail, password: senha });
+      if (error) throw error;
+      uid = authData.user.id;
+      userEmail = authData.user.email || cleanEmail;
+      await carregarTudo();
+      iniciarRealtime();
+      return systemFromEmail(userEmail);
     },
-    retomar(aoEntrar) {
-      let parar = null;
-      parar = firebase.auth().onAuthStateChanged?.((u) => {
-        if (parar) { try { parar(); } catch {} parar = null; }
-        if (u && UIDS[u.uid] && !uid) { uid = u.uid; ouvir(); aoEntrar(UIDS[u.uid]); }
+    async sair() {
+      if (realtimeSub) {
+        sb.removeChannel(realtimeSub);
+        realtimeSub = null;
+      }
+      await sb.auth.signOut();
+      uid = null;
+    },
+    async retomar(aoEntrar) {
+      try {
+        const { data: sessionData } = await sb.auth.getSession();
+        const user = sessionData?.session?.user;
+        if (!user) return;
+        uid = user.id;
+        userEmail = user.email || '';
+        await carregarTudo();
+        iniciarRealtime();
+        aoEntrar(systemFromEmail(userEmail));
+      } catch (e) {
+        console.warn('[SUPA] Sessão não retomada:', e);
+      }
+    },
+    pendente: () => fila.then(() => {
+      if (!salvando) return true;
+      return new Promise((resolve) => {
+        const t = setInterval(() => {
+          if (!salvando) { clearInterval(t); resolve(true); }
+        }, 100);
       });
-    },
-    pendente: () => fila.then(() => db.waitForPendingWrites()),
+    }),
     async getPrivateData(id) {
-      if (!uid || !id || !alters[id] || menor(alters[id])) return null;
-      const snap = await db.doc(`alters/${id}/private/postMatch`).get();
-      return snap.exists ? snap.data() : null;
+      if (!uid || !id || menor(alters[id])) return null;
+      const { data: row, error: e } = await sb.from('alters_privado').select('data').eq('alter_id', id).maybeSingle();
+      if (e) return null;
+      return row?.data || null;
     },
     async salvarDadosPosMatch(id, dados) {
       if (!uid || !id) throw new Error('Sessão inválida.');
       const perfil = alters[id];
-      if (!perfil || perfil.ownerUid !== uid) throw new Error('Você não é dono deste perfil.');
-      const ref = db.doc(`alters/${id}/private/postMatch`);
-      if (menor(perfil)) { await ref.delete().catch(() => {}); return; }
+      if (!perfil || (perfil.ownerUid && perfil.ownerUid !== uid)) throw new Error('Você não é dono deste perfil.');
+      if (menor(perfil)) {
+        await sb.from('alters_privado').delete().eq('alter_id', id);
+        return;
+      }
       const p = {
         avisos: norm(dados?.avisos || '').trim().slice(0, 1200),
         adeptos: Array.isArray(dados?.adeptos) ? dados.adeptos.filter((v) => ADEPTOS_VALIDOS.includes(v)).slice(0, 37) : [],
@@ -352,8 +341,17 @@
         limites: norm(dados?.limites || '').trim().slice(0, 600),
         updatedAt: Date.now()
       };
-      if (!p.avisos && !p.adeptos.length && !p.adeptoOutro && !p.privatePhoto && !p.safewordOn && !p.limites) await ref.delete().catch(() => {});
-      else await ref.set(p);
+      if (!p.avisos && !p.adeptos.length && !p.adeptoOutro && !p.privatePhoto && !p.safewordOn && !p.limites) {
+        await sb.from('alters_privado').delete().eq('alter_id', id);
+      } else {
+        const { error: e } = await sb.from('alters_privado').upsert({
+          alter_id: id,
+          owner_uid: uid,
+          data: p,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'alter_id' });
+        if (e) throw e;
+      }
     },
     salvar(dados) {
       const snap = JSON.parse(JSON.stringify(dados));
@@ -364,7 +362,12 @@
   };
 
   window.CEL_CLOUD = {
+    sb,
+    uid: () => uid,
     getSavedEmail: () => { try { return localStorage.getItem(STORAGE_EMAIL_KEY) || ''; } catch { return ''; } },
-    undoMatch, saveIntentions, updatePresenceStatus, addPostComment
+    undoMatch,
+    saveIntentions,
+    updatePresenceStatus,
+    addPostComment
   };
 })();
