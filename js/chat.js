@@ -41,14 +41,8 @@
   const inicio = Date.now();
   const mensagens = (k = chaveAtiva) => (k ? D().chats[k] || [] : []);
 
-  const gravarStatus = async (patch = {}, k = chaveAtiva) => {
-    const me = S().frontingId;
-    if (!k || !me || !window.CEL_CLOUD?.updatePresenceStatus) return;
-    const [a, b] = k.split('__');
-    const peer = me === a ? b : a;
-    return window.CEL_CLOUD.updatePresenceStatus(me, peer, patch);
-  };
-  const garantirChatDoc = async () => true;
+  const gravarStatus = () => Promise.resolve();
+  const garantirChatDoc = () => Promise.resolve();
 
   const atualizarEstrelas = () => {
     const c = $('chatMessagesContainer');
@@ -150,7 +144,19 @@
       try {
         await garantirChatDoc(k);
         let resultado = { intents: lista, incompatible: false };
-        resultado = await window.CEL_CLOUD.saveIntentions(me, peerId, lista);
+        if (window.CEL_CLOUD?.saveIntentions) {
+          resultado = await window.CEL_CLOUD.saveIntentions(me, peerId, lista);
+        } else {
+          const [alterA, alterB] = k.split('__');
+          const uids = [...new Set([getAlter(alterA)?.ownerUid, getAlter(alterB)?.ownerUid, eu()].filter(Boolean))];
+          const ref = db().doc(`chats/${k}`);
+          await ref.set({ alterA, alterB, uids, intents: lista, intentsByAlter: { [me]: lista }, updatedAt: Date.now() }, { merge: true });
+          const snap = await ref.get();
+          const map = snap.data()?.intentsByAlter || {};
+          const mine = map[me] || [], peerList = map[peerId] || [];
+          resultado.incompatible = mine.length && peerList.length && !mine.some((x) => peerList.includes(x));
+          if (resultado.incompatible && window.CEL_CLOUD?.undoMatch) await window.CEL_CLOUD.undoMatch(me, peerId);
+        }
         intentsCache[k] = { ...(intentsCache[k] || {}), [me]: lista };
         renderIntentsBanner(k);
         window.som?.('curtir');
@@ -218,7 +224,15 @@
     const btn = $('btnDesfazer');
     if (btn) btn.disabled = true;
     try {
-      if (eu()) await window.CEL_CLOUD.undoMatch(meId, peerId);
+      if (window.CEL_CLOUD?.undoMatch && eu()) {
+        await window.CEL_CLOUD.undoMatch(meId, peerId);
+      } else if (eu()) {
+        const b = db().batch();
+        b.delete(db().doc(`swipes/${meId}__${peerId}`));
+        b.delete(db().doc(`swipes/${peerId}__${meId}`));
+        b.delete(db().doc(`chats/${chatKey(meId, peerId)}`));
+        await b.commit();
+      }
       limparEstadoDoPar(meId, peerId);
       $('chatModal')?.classList.add('hidden');
       window.som?.('passar');
@@ -320,24 +334,16 @@
       if (chaveAtiva) { garantirChatDoc(chaveAtiva); gravarStatus(lerEstado()); renderIntentsBanner(chaveAtiva); }
     }
 
-        if (chaveAtiva) {
-      const [a, b] = chaveAtiva.split('__');
-      const cached = window.CEL_CLOUD?.intents?.[chaveAtiva];
-      if (cached) intentsCache[chaveAtiva] = cached;
-      const statusMap = window.CEL_CLOUD?.presence?.[chaveAtiva] || {};
-      const peerId = chaveAtiva.split('__').find(id => id !== state.frontingId);
-      if (peerId) {
-        statusPeerCache[chaveAtiva] = statusMap[peerId] || {};
-        digitouEm = Number(statusPeerCache[chaveAtiva].digitando || 0);
-        outroLido = Number(statusPeerCache[chaveAtiva].lido || 0);
-        if ($('humorOutro')) $('humorOutro').textContent = statusPeerCache[chaveAtiva].humor || '';
-        if ($('recadoOutro')) {
-          const recado = statusPeerCache[chaveAtiva].recado || '';
-          $('recadoOutro').textContent = recado;
-          $('recadoOutro').classList.toggle('hidden', !recado);
-        }
-      }
-      renderIntentsBanner(chaveAtiva);
+        if (chaveAtiva && !unsubChatDoc && sb()) {
+      unsubChatDoc = true;
+      sb().from('chat_intents').select('alter_id, intents').eq('chat_key', chaveAtiva).then(({ data: rows }) => {
+        const map = {};
+        (rows || []).forEach((r) => {
+          map[r.alter_id] = Array.isArray(r.intents) ? r.intents.map((x) => norm(x)) : [];
+        });
+        intentsCache[chaveAtiva] = map;
+        renderIntentsBanner(chaveAtiva);
+      }).catch(() => { unsubChatDoc = null; });
     }
 
     avisoDigitando?.classList.toggle('hidden', !chaveAtiva || Date.now() - digitouEm > 4000);

@@ -147,13 +147,26 @@
   }
 
   async function alternarReacao(postId, alterId, emoji) {
-    const client=sb(), uid=eu();
-    if(!client||!uid||!postId||!alterId||!emoji) throw new Error('Sessão inválida.');
-    const reaction={id:`r_${Date.now()}_${Math.random().toString(36).slice(2,6)}`,alterId,ownerUid:uid,emoji,ts:Date.now()};
-    const {data,error}=await client.rpc('cel_toggle_post_reaction',{p_post_id:postId,p_alter_id:alterId,p_emoji:emoji,p_reaction:reaction});
-    if(error) throw error;
-    const local=posts.find(x=>x.id===postId);
-    if(local) local.reactions=Array.isArray(data)?data:[];
+    const client = sb();
+    const uid = eu();
+    if (!client || !uid || !postId || !alterId || !emoji) throw new Error('Sessão inválida.');
+    const { data: row, error: e1 } = await client.from('posts').select('reactions').eq('id', postId).single();
+    if (e1) throw e1;
+    const atual = Array.isArray(row?.reactions) ? row.reactions : [];
+    const seen = new Set();
+    const limpo = atual.filter((r) => {
+      const key = `${r?.alterId || ''}:${r?.emoji || ''}`;
+      if (!r?.alterId || !r?.emoji || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    const index = limpo.findIndex((r) => r.alterId === alterId && r.emoji === emoji);
+    if (index >= 0) limpo.splice(index, 1);
+    else limpo.push({ id: `r_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, alterId, ownerUid: uid, emoji, ts: Date.now() });
+    const { error: e2 } = await client.from('posts').update({ reactions: limpo }).eq('id', postId);
+    if (e2) throw e2;
+    const local = posts.find((x) => x.id === postId);
+    if (local) local.reactions = limpo;
   }
 
   function desenhar() {
@@ -228,8 +241,14 @@
     const btn = card.querySelector('[data-acao="comentar"]');
     if (btn) btn.disabled = true;
     try {
-      const result = await window.CEL_CLOUD.addPostComment(p.id, novo);
-      p.commentsThread = Array.isArray(result?.thread) ? result.thread : [...(p.commentsThread || []), result?.entry || novo];
+      if (window.CEL_CLOUD?.addPostComment) {
+        await window.CEL_CLOUD.addPostComment(p.id, novo);
+      } else {
+        const thread = Array.isArray(p.commentsThread) ? [...p.commentsThread, novo] : [novo];
+        const { error } = await client.from('posts').update({ comments_thread: thread }).eq('id', p.id);
+        if (error) throw error;
+      }
+      p.commentsThread = Array.isArray(p.commentsThread) ? [...p.commentsThread, novo] : [novo];
       delete replyState[p.id];
       if (input) input.value = '';
       window.registrar?.((w) => { w.comentou[p.alter] = (w.comentou[p.alter] || 0) + 1; });
@@ -273,9 +292,10 @@
     }
     if (acao === 'descomentar') {
       try {
-        const { data, error } = await client.rpc('cel_remove_post_comment', { p_post_id: p.id, p_comment_id: b.dataset.cid });
+        const novaThread = (p.commentsThread || []).filter((c) => c.id !== b.dataset.cid);
+        const { error } = await client.from('posts').update({ comments_thread: novaThread }).eq('id', p.id);
         if (error) throw error;
-        p.commentsThread = Array.isArray(data) ? data : [];
+        p.commentsThread = novaThread;
         marca = '';
         desenhar();
       } catch (err) {
@@ -297,11 +317,12 @@
       return;
     }
     if (acao === 'like' && eu()) {
-      const ja = (p.likes || []).includes(meu);
+      const likes = Array.isArray(p.likes) ? [...p.likes] : [], ja = likes.includes(meu);
+      const novosLikes = ja ? likes.filter((x) => x !== meu) : [...likes, meu];
       try {
-        const { data: novosLikes, error } = await client.rpc('cel_toggle_post_like', { p_post_id: p.id, p_alter_id: meu });
+        const { error } = await client.from('posts').update({ likes: novosLikes }).eq('id', p.id);
         if (error) throw error;
-        p.likes = Array.isArray(novosLikes) ? novosLikes : [];
+        p.likes = novosLikes;
         window.registrar?.((w) => { w.curtiu[p.alter] = ja ? 0 : 1; });
         window.som?.('curtir');
         marca = '';

@@ -3,8 +3,8 @@
 
   const $ = (id) => document.getElementById(id);
   const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-  const eu = () => window.CEL_CLOUD?.uid?.() || null;
-  const sb = () => window.SUPA || window.CEL_CLOUD?.sb || null;
+  const eu = () => (window.firebase?.apps?.length ? firebase.auth().currentUser?.uid || null : null);
+  const db = () => firebase.firestore();
   const alter = (id) => window.CEL?.data?.alters?.find((a) => a.id === id) || null;
   const frente = () => window.CEL?.state?.frontingId || null;
   const ehMenorSafe = (a) => (typeof window.ehMenor === 'function' ? window.ehMenor(a) : Number(a?.age) < 18);
@@ -141,7 +141,7 @@
         const k = `${j.id}/${id}`;
         if (pedidas[k]) return;
         pedidas[k] = true;
-        sb().from('cel_game_answers').select('answers').eq('game_id', j.id).eq('alter_id', id).maybeSingle().then(({ data, error }) => { if (error) throw error; respostas[k] = Array.isArray(data?.answers) ? data.answers : []; marca = ''; if (secao === 'jogo') desenharJogos(); }).catch(() => { delete pedidas[k]; });
+        db().doc(`jogos/${j.id}/respostas/${id}`).get().then((d) => { respostas[k] = Array.isArray(d.data()?.textos) ? d.data().textos : []; marca = ''; if (secao === 'jogo') desenharJogos(); }).catch(() => { delete pedidas[k]; });
       });
       html += `<div class="post" data-id="${esc(j.id)}"><div class="item-meta">${esc(NOMES[j.categoria] || j.categoria)} • ${j.alters.map((id) => esc(alter(id)?.name || '?') + (respIds.includes(id) ? ' ✓' : ' …')).join(' • ')}</div>` +
         (j.perguntas || []).map((p, i) => `<p><b>${esc(p)}</b></p>` + (pronto ? j.alters.map((id) => `<div>↳ ${esc(alter(id)?.name || '?')}: ${esc(respostas[`${j.id}/${id}`]?.[i] ?? '...')}</div>`).join('') : respondi ? '' : `<input type="text" maxlength="200" data-r="${i}" placeholder="Sua resposta..." />`)).join('') +
@@ -166,9 +166,7 @@
       const cat = $('jogoCat')?.value || 'leve', pool = [...(BANCO[cat] || BANCO.leve)];
       for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
       try {
-        const game = { id: `${meu}_${DIA()}`, host: meu, alters: [meu, ...conv.map((a) => a.id)], uids: [...new Set([uid, ...conv.map((a) => a.ownerUid).filter(x => window.CEL_CLOUD?.isUuid?.(x))])], categoria: cat, perguntas: pool.slice(0, 5), responderam: [], ts: Date.now() };
-        const { error } = await sb().from('cel_games').insert({ id: game.id, host_alter: game.host, alters: game.alters, uids: game.uids, category: game.categoria, questions: game.perguntas, answered_by: game.responderam, ts: game.ts, owner_uid: uid }, { onConflict: 'id' });
-        if (error) throw error;
+        await db().doc(`jogos/${meu}_${DIA()}`).set({ host: meu, alters: [meu, ...conv.map((a) => a.id)], uids: [...new Set([uid, ...conv.map((a) => a.ownerUid)].filter(Boolean))], categoria: cat, perguntas: pool.slice(0, 5), responderam: [], ts: Date.now() });
         escolhidos = []; marca = ''; window.som?.('novo');
       } catch { alert('Não foi possível criar o jogo.'); }
     } else if (b.dataset.jogo === 'responder') {
@@ -177,12 +175,8 @@
       const textos = [...card.querySelectorAll('[data-r]')].map((i) => i.value.trim());
       if (textos.some((t) => !t)) return alert('Responda as 5.');
       try {
-        const { error: answerError } = await sb().from('cel_game_answers').upsert({ game_id: id, alter_id: meu, owner_uid: uid, answers: textos, ts: Date.now() }, { onConflict: 'game_id,alter_id' });
-        if (answerError) throw answerError;
-        const { data: gameRow, error: gameError } = await sb().from('cel_games').select('answered_by').eq('id', id).single();
-        if (gameError) throw gameError;
-        const { error: updateError } = await sb().from('cel_games').update({ answered_by: [...new Set([...(gameRow.answered_by || []), meu])] }).eq('id', id);
-        if (updateError) throw updateError;
+        await db().doc(`jogos/${id}/respostas/${meu}`).set({ ownerUid: uid, textos });
+        await db().doc(`jogos/${id}`).update({ responderam: firebase.firestore.FieldValue.arrayUnion(meu) });
       } catch { alert('Não foi possível enviar.'); }
     }
   });
@@ -200,24 +194,12 @@
     parar = []; jogos = null; marca = '';
   }
 
-  async function carregarJogos() {
-    const client = sb(), uid = eu();
-    if (!client || !uid) return;
-    const { data: rows, error } = await client.from('cel_games').select('*').contains('uids', [uid]).order('ts', { ascending: false }).limit(50);
-    if (error) { console.warn('[JOGOS] Falha ao carregar:', error.message); return; }
-    jogos = (rows || []).map(r => ({ id:r.id, host:r.host_alter, alters:r.alters || [], uids:r.uids || [], categoria:r.category, perguntas:r.questions || [], responderam:r.answered_by || [], ts:Number(r.ts) || 0 }));
-    marca = '';
-    if (secao === 'jogo') desenharJogos();
-  }
-
   function iniciarListenersPombal() {
     const uid = eu();
     if (!uid) { if (uidAtivo !== null) { uidAtivo = null; pararListenersPombal(); } return; }
     if (uidAtivo !== uid) { uidAtivo = uid; pararListenersPombal(); }
     if (parar.length) return;
-    const channel = sb().channel(`cel-games-${uid}`).on('postgres_changes', { event: '*', schema: 'public', table: 'cel_games' }, carregarJogos).subscribe();
-    parar.push(() => sb().removeChannel(channel));
-    carregarJogos();
+    parar.push(db().collection('jogos').where('uids', 'array-contains', uid).onSnapshot((s) => { jogos = s.docs.map((d) => ({ id: d.id, ...d.data() })); marca = ''; if (secao === 'jogo') desenharJogos(); }, () => {}));
   }
 
   const mostrar = (q) => {
