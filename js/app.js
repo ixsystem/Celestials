@@ -426,8 +426,21 @@
     if ($('btnPass')) $('btnPass').onclick = () => doSwipe('pass');
     if ($('btnSuper')) $('btnSuper').onclick = () => doSwipe('super');
     if ($('btnLike')) $('btnLike').onclick = () => doSwipe('like');
-    if ($('closeMatchModalBtn')) $('closeMatchModalBtn').onclick = () => $('matchModal')?.classList.add('hidden');
-    if ($('matchOpenChatBtn')) $('matchOpenChatBtn').onclick = () => { $('matchModal')?.classList.add('hidden'); if (state.lastMatchedPeerId) openChatModal(state.lastMatchedPeerId); };
+        if ($('closeMatchModalBtn')) {
+      $('closeMatchModalBtn').onclick = () => {
+        $('matchModal')?.classList.add('hidden');
+        if (state.lastMatchedPeerId) window.CEL_CHAT?.abrirModalIntencoes?.(state.lastMatchedPeerId);
+      };
+    }
+    if ($('matchOpenChatBtn')) {
+      $('matchOpenChatBtn').onclick = () => {
+        $('matchModal')?.classList.add('hidden');
+        if (state.lastMatchedPeerId) {
+          openChatModal(state.lastMatchedPeerId);
+          window.CEL_CHAT?.abrirModalIntencoes?.(state.lastMatchedPeerId);
+        }
+      };
+    }
     if ($('closeChatModalBtn')) $('closeChatModalBtn').onclick = () => { $('chatModal')?.classList.add('hidden'); state.activeChatPeerId = null; };
     if ($('btnLimpar')) {
       $('btnLimpar').onclick = async () => {
