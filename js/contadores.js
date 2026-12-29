@@ -3,21 +3,25 @@
 
   const SUPER_LIMIT = 5;
   const $ = (id) => document.getElementById(id);
-  const eu = () => (firebase.apps.length ? firebase.auth().currentUser?.uid : null);
-  const db = () => firebase.firestore();
+  const sb = () => window.SUPA || window.CEL_CLOUD?.sb || null;
+  const eu = () => window.CEL_CLOUD?.uid?.() || null;
   const D = () => window.CEL?.data;
   const S = () => window.CEL?.state;
   const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
   const ehLike = (v) => v === 'like' || v === 'super';
 
-  let unsubPosts = null, unsubJogos = null, unsubPartidas = null, unsubFama = null;
-  let postsCache = [], totalSuperlikesGlobal = 0, totalPartidas = 0;
+  let realtimeSub = null;
+  let carregandoPosts = false;
+  let postsCache = [];
   let totalComentariosExternos = null, ultimoUid = null, ultimaAssinatura = '';
 
   function pararListeners() {
-    [unsubPosts, unsubJogos, unsubPartidas, unsubFama].forEach((fn) => { try { fn?.(); } catch {} });
-    unsubPosts = unsubJogos = unsubPartidas = unsubFama = null;
-    postsCache = []; totalSuperlikesGlobal = totalPartidas = 0;
+    const client = sb();
+    if (realtimeSub && client) {
+      try { client.removeChannel(realtimeSub); } catch {}
+    }
+    realtimeSub = null;
+    postsCache = [];
     totalComentariosExternos = null;
     ultimaAssinatura = '';
   }
@@ -42,7 +46,7 @@
     const agora = Date.now();
     return postsCache.filter((p) => {
       const ativo = num(p.ts) + (num(p.dur) || 0.5) * 3600000 > agora;
-      return ativo && p.alter === frontId;
+      return ativo && (p.alter === frontId || p.alter_id === frontId);
     }).length;
   }
 
@@ -52,12 +56,9 @@
     return postsCache.reduce((acc, p) => {
       if (num(p.ts) + (num(p.dur) || 0.5) * 3600000 <= agora) return acc;
       let total = 0;
-      if (Array.isArray(p?.commentsThread)) {
-        total += p.commentsThread.filter((c) => c?.alterId === frontId).length;
-      }
-      const c = p?.comments ?? p?.comentarios;
-      if (c && typeof c === 'object' && !Array.isArray(c) && c[frontId]) {
-        total += Array.isArray(c[frontId]) ? c[frontId].length : 1;
+      const thread = Array.isArray(p?.commentsThread) ? p.commentsThread : (Array.isArray(p?.comments_thread) ? p.comments_thread : null);
+      if (thread) {
+        total += thread.filter((c) => c?.alterId === frontId).length;
       }
       return acc + total;
     }, 0);
@@ -94,16 +95,47 @@
     box.innerHTML = partes.join(' • ');
   }
 
+  async function carregarPosts() {
+    const client = sb();
+    const uid = eu();
+    if (!client || !uid || carregandoPosts) return;
+    carregandoPosts = true;
+    try {
+      const { data: rows, error } = await client
+        .from('posts')
+        .select('id, alter_id, dur, ts, comments_thread')
+        .order('ts', { ascending: false })
+        .limit(50);
+      if (error) throw error;
+      postsCache = (rows || []).map((row) => ({
+        id: row.id,
+        alter: row.alter_id,
+        dur: Number(row.dur) || 0.5,
+        ts: Number(row.ts) || 0,
+        commentsThread: Array.isArray(row.comments_thread) ? row.comments_thread : []
+      }));
+      renderContadores();
+    } catch (e) {
+      console.warn('[CONTADORES] Erro ao carregar posts:', e?.message || e);
+    } finally {
+      carregandoPosts = false;
+    }
+  }
+
   function iniciarListeners() {
     const uid = eu();
-    if (!uid) { if (ultimoUid !== null) { ultimoUid = null; pararListeners(); } return; }
+    const client = sb();
+    if (!uid || !client) { if (ultimoUid !== null) { ultimoUid = null; pararListeners(); } return; }
     if (ultimoUid !== uid) { ultimoUid = uid; pararListeners(); }
 
-    if (!unsubPosts) {
-      unsubPosts = db().collection('posts').limit(50).onSnapshot((snap) => {
-        postsCache = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) }));
-        renderContadores();
-      }, () => { unsubPosts = null; });
+    if (!realtimeSub) {
+      carregarPosts();
+      realtimeSub = client
+        .channel('contadores-posts-realtime')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'posts' }, () => {
+          carregarPosts();
+        })
+        .subscribe();
     }
   }
 
