@@ -7,7 +7,16 @@
     'cLJvvhSfqlMFXSe5euKV2XYwaeB2': 'Le Ciel'
   };
   const PRIV = ['peaceCoffin', 'position', 'vanillaBdsm', 'bdsmRole', 'aftercare', 'bdsmOutro', 'dinamicaTexto', 'fetiches'];
-  const ADEPTOS_VALIDOS = ['Roleplay', 'Dark kinks', 'Weird kinks'];
+    const ADEPTOS_VALIDOS = [
+    'Roleplay', 'Dark kinks', 'Weird kinks',
+    'Bondage / Shibari', 'Dominação e submissão (D/s)', 'Sadismo e masoquismo',
+    'Impact play', 'Humilhação', 'Elogios', 'Edging / Negação de orgasmo',
+    'Pet play', 'Daddy/Mommy kink', 'Inversão de papéis',
+    'Privação sensorial', 'Temperature play', 'Dirty talk', 'Claustrofilia',
+    'Exibicionismo', 'Voyeurismo', 'Mirror play', 'Cuckolding / Hotwifing / Candaulismo',
+    'Fetiche por pés', 'Roupas e materiais', 'Body worship', 'Estigmatofilia',
+    'Lactofilia', 'Mecanofilia', 'CNC', 'NC'
+  ];
   const VALIDADE = 5 * 24 * 3600 * 1000;
   const STORAGE_EMAIL_KEY = 'celestials_last_email';
 
