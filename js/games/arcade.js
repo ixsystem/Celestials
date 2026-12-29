@@ -1,8 +1,4 @@
-/**
- * CELESTIALS — Módulo Arcade (Tetris, Campo Minado e Damas)
- * Fase 1: Remoção de Paciência, multiplayer em tempo real (Firestore Transactions),
- * limpeza segura de listeners/timers e adaptação visual às 4 skins (CRT, Aero, Darksynth, Bitwave).
- */
+
 (function () {
   'use strict';
 
@@ -10,8 +6,14 @@
   const raiz = $('sec-arcade');
   if (!raiz) return;
 
-  const eu = () => (firebase.apps.length ? firebase.auth().currentUser?.uid : null);
-  const col = () => firebase.firestore().collection('partidas');
+    const eu = () => window.CEL_CLOUD?.uid?.() || null;
+  const placarKey = (id) => `cel_placar_${id}`;
+  const lerPlacar = (id) => {
+    try { return JSON.parse(localStorage.getItem(placarKey(id)) || '{}') || {}; } catch { return {}; }
+  };
+  const gravarPlacar = (id, p) => {
+    try { localStorage.setItem(placarKey(id), JSON.stringify(p)); } catch {}
+  };
   const D = () => window.CEL.data;
   const frente = () => window.CEL.state.frontingId;
   const alter = (id) => D().alters.find((a) => a.id === id) || null;
@@ -95,33 +97,23 @@
     return { bg, grid, block, garbage, bright };
   }
 
-  function placarTx(fn) {
+    function placarTx(fn) {
     const id = frente();
-    if (!id || !eu()) return Promise.resolve(true);
-    const ref = firebase.firestore().doc(`placar/${id}`);
-    return firebase
-      .firestore()
-      .runTransaction(async (t) => {
-        const snap = await t.get(ref);
-        const p = snap.data() || {};
-        if (p.semana !== semana()) {
-          p.semana = semana();
-          p.vitorias = {};
-        }
-        if (p.dia !== hoje()) {
-          p.dia = hoje();
-          p.usos = {};
-        }
-        p.vistos = p.vistos || {};
-        p.venceu = p.venceu || {};
-        const ok = fn(p);
-        t.set(ref, p);
-        return ok;
-      })
-      .catch((err) => {
-        console.warn('placar:', err);
-        return true;
-      });
+    if (!id) return Promise.resolve(true);
+    const p = lerPlacar(id);
+    if (p.semana !== semana()) {
+      p.semana = semana();
+      p.vitorias = {};
+    }
+    if (p.dia !== hoje()) {
+      p.dia = hoje();
+      p.usos = {};
+    }
+    p.vistos = p.vistos || {};
+    p.venceu = p.venceu || {};
+    const ok = fn(p);
+    gravarPlacar(id, p);
+    return Promise.resolve(ok);
   }
 
   const registrarUso = (j, n) =>
@@ -185,23 +177,21 @@
     atualizarTela = () => {};
   }
 
-  function renderResumoArcade() {
+    function renderResumoArcade() {
     const id = frente();
     const box = $('arcadeResumo');
-    if (!box || !id || !eu()) return;
-    firebase.firestore().doc(`placar/${id}`).get().then((snap) => {
-      const p = snap.data() || {};
-      const ehHoje = p.dia === hoje();
-      const usos = ehHoje ? (p.usos || {}) : {};
-      const vit = Object.values(p.vitorias || {}).reduce((a, b) => a + (Number(b) || 0), 0);
-      const der = Object.values(p.derrotas || {}).reduce((a, b) => a + (Number(b) || 0), 0);
-      const jogadas = vit + der;
-      const rest = (j) => Math.max(0, 3 - (usos[j] || 0));
-      box.innerHTML = `
-        <div><b>PARTIDAS REST. HOJE:</b> Tetris ${rest('tetris')}/3 • Minado ${rest('minado')}/3 • Damas ${rest('damas')}/3</div>
-        <div><b>TOTAL JOGADO:</b> ${jogadas} • <b>VITÓRIAS:</b> ${vit} • <b>DERROTAS:</b> ${der}</div>
-      `;
-    }).catch(() => {});
+    if (!box || !id) return;
+    const p = lerPlacar(id);
+    const ehHoje = p.dia === hoje();
+    const usos = ehHoje ? (p.usos || {}) : {};
+    const vit = Object.values(p.vitorias || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+    const der = Object.values(p.derrotas || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+    const jogadas = vit + der;
+    const rest = (j) => Math.max(0, 3 - (usos[j] || 0));
+    box.innerHTML = `
+      <div><b>PARTIDAS REST. HOJE:</b> Tetris ${rest('tetris')}/3 • Minado ${rest('minado')}/3 • Damas ${rest('damas')}/3</div>
+      <div><b>TOTAL JOGADO:</b> ${jogadas} • <b>VITÓRIAS:</b> ${vit} • <b>DERROTAS:</b> ${der}</div>
+    `;
   }
 
   function menu() {
@@ -773,14 +763,9 @@
       ?.querySelectorAll('.open-chat-btn')
       .forEach((b) => {
         const id = b.dataset.id;
-                if (!ouvindoPlacar[id]) {
+                        if (!ouvindoPlacar[id]) {
           ouvindoPlacar[id] = true;
-          firebase
-            .firestore()
-            .doc(`placar/${id}`)
-            .get()
-            .then((d) => { placares[id] = d.data(); })
-            .catch(() => { delete ouvindoPlacar[id]; });
+          placares[id] = lerPlacar(id);
         }
         const p = placares[id];
         const info = b.closest('.item-card')?.querySelector('.item-info');
