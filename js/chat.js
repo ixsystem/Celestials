@@ -328,17 +328,7 @@
       const comuns = mine.filter((it) => outro.includes(it));
       if (comuns.length) parts.push(`EM COMUM: ${comuns.join(', ')}`);
       if (metaEl && parts.length) metaEl.textContent = parts.join(' • ');
-
-      const actions = card?.querySelector('.item-actions');
-      if (actions && !actions.querySelector('.open-intents-btn')) {
-        const iBtn = document.createElement('button');
-        iBtn.type = 'button';
-        iBtn.className = 'btn btn-sm open-intents-btn';
-        iBtn.textContent = 'INTENÇÕES';
-        iBtn.onclick = () => abrirModalIntencoes(peerId);
-        actions.appendChild(iBtn);
-      }
-    });
+      });
 
     const abaMatches = document.querySelector('.nav-btn[data-tab="matches"]');
     if (abaMatches) {
@@ -398,6 +388,10 @@
   }, 2500);
 
   window.CEL_CHAT = { abrirModalIntencoes };
+      $('btnIntents')?.addEventListener('click', () => {
+    const id = S().activeChatPeerId;
+    if (id) abrirModalIntencoes(id);
+  });
 
   $('chatMessageInput')?.addEventListener('input', () => {
     
