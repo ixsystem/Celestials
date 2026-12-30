@@ -1,4 +1,3 @@
-
 (function () {
   'use strict';
 
@@ -42,36 +41,9 @@
   const mensagens = (k = chaveAtiva) => (k ? D().chats[k] || [] : []);
 
   const gravarStatus = () => Promise.resolve();
-    let canalStatus = null;
-  const conectarCanalStatus = (k) => {
-    const client = sb();
-    if (canalStatus && client) {
-      try { client.removeChannel(canalStatus); } catch {}
-      canalStatus = null;
-    }
-    if (!k || !client) return;
-    canalStatus = client.channel(`cel_status_${k}`, { config: { broadcast: { self: false } } })
-      .on('broadcast', { event: 'status' }, ({ payload }) => {
-        if (!payload || payload.sender === S().frontingId) return;
-        if (payload.digitando) digitouEm = Number(payload.digitando) || Date.now();
-        else if (payload.digitando === 0) digitouEm = 0;
-        if (payload.lido && Number(payload.lido) > outroLido) {
-          outroLido = Number(payload.lido);
-          atualizarEstrelas();
-        }
-        avisoDigitando?.classList.toggle('hidden', !chaveAtiva || Date.now() - digitouEm > 4000);
-      })
-      .subscribe();
-  };
-
-  const gravarStatusReal = (dados, k = chaveAtiva) => {
-    if (!canalStatus || !k || k !== chaveAtiva) return Promise.resolve();
-    return canalStatus.send({
-      type: 'broadcast',
-      event: 'status',
-      payload: { sender: S().frontingId, ...dados }
-    }).catch(() => {});
-  };
+  let canalStatus = null;
+  const conectarCanalStatus = () => {};
+  const gravarStatusReal = () => Promise.resolve();
   const garantirChatDoc = () => Promise.resolve();
 
   const atualizarEstrelas = () => {
@@ -99,7 +71,7 @@
       intentsBanner.classList.add('hidden');
       return;
     }
-        const comuns = mine.filter((it) => outro.includes(it));
+    const comuns = mine.filter((it) => outro.includes(it));
     if (mine.length && outro.length) {
       if (comuns.length) {
         intentsBanner.innerHTML = `<span class="field-label">EM COMUM:</span> ${comuns.map((it) => `<span class="status-tag">${esc(norm(it))}</span>`).join(' ')}`;
@@ -111,7 +83,7 @@
     } else {
       intentsBanner.innerHTML = '<span class="field-label">O OUTRO PERFIL JÁ DEFINIU • CLIQUE EM INTENÇÕES</span>';
     }
-        intentsBanner.classList.remove('hidden');
+    intentsBanner.classList.remove('hidden');
   };
 
   const chaveEstado = () => `celestials_estado_${S().frontingId || 'none'}`;
@@ -299,7 +271,7 @@
     const meusIds = data.alters.filter((a) => a.system === state.loggedSystem).map((a) => a.id);
     let tocar = false;
 
-        Object.entries(data.chats || {}).forEach(([k, lista]) => {
+    Object.entries(data.chats || {}).forEach(([k, lista]) => {
       (lista || []).forEach((m) => {
         const mid = `${k}_${m.ts}_${m.senderId}`;
         if (vistas.has(mid)) return;
@@ -312,8 +284,8 @@
     let temNaoLida = false;
     $('matchesList')?.querySelectorAll('.open-chat-btn').forEach((btn) => {
       const peerId = btn.dataset.id, k = chatKey(state.frontingId, peerId);
-      const ultimaPeer = (data.chats[k] || []).filter((m) => m.senderId === peerId && m.senderId !== state.frontingId).pop();
-      const nova = !!ultimaPeer && lidos[k] !== undefined && Number(ultimaPeer.ts) > Number(lidos[k]);
+      const ultimaPeer = (data.chats[k] || []).filter((m) => m.senderId === peerId).pop();
+      const nova = !!ultimaPeer && lidos[k] !== undefined && ultimaPeer.ts > lidos[k];
       temNaoLida = temNaoLida || nova;
 
       const card = btn.closest('.item-card'), nomeEl = card?.querySelector('.item-name');
@@ -327,7 +299,7 @@
       const parts = [];
       if (st?.humor) parts.push(`HUMOR: ${st.humor}`);
       if (st?.recado) parts.push(`RECADO: ${st.recado}`);
-            const mine = Array.isArray(ints?.[state.frontingId]) ? ints[state.frontingId] : [];
+      const mine = Array.isArray(ints?.[state.frontingId]) ? ints[state.frontingId] : [];
       const outro = Array.isArray(ints?.[peerId]) ? ints[peerId] : [];
       const comuns = mine.filter((it) => outro.includes(it));
       if (comuns.length) parts.push(`EM COMUM: ${comuns.join(', ')}`);
@@ -361,11 +333,10 @@
       if ($('humorOutro')) $('humorOutro').textContent = '';
       if ($('recadoOutro')) { $('recadoOutro').textContent = ''; $('recadoOutro').classList.add('hidden'); }
       renderIntentsBanner(null);
-      conectarCanalStatus(chaveAtiva);
       if (chaveAtiva) { garantirChatDoc(chaveAtiva); gravarStatus(lerEstado()); renderIntentsBanner(chaveAtiva); }
     }
 
-        if (chaveAtiva && !unsubChatDoc && sb()) {
+    if (chaveAtiva && !unsubChatDoc && sb()) {
       unsubChatDoc = chaveAtiva;
       const kReq = chaveAtiva;
       Promise.resolve(
@@ -387,14 +358,11 @@
 
     avisoDigitando?.classList.toggle('hidden', !chaveAtiva || Date.now() - digitouEm > 4000);
 
-        if (chaveAtiva && !document.hidden) {
+    if (chaveAtiva && !document.hidden) {
       const ultimaRecebida = mensagens().filter((m) => m.senderId !== state.frontingId).pop();
-      if (ultimaRecebida) {
-        lidos[chaveAtiva] = Math.max(Number(lidos[chaveAtiva] || 0), Number(ultimaRecebida.ts));
-        if (ultimaRecebida.ts > meuLido) {
-          meuLido = ultimaRecebida.ts;
-          gravarStatusReal({ lido: ultimaRecebida.ts });
-        }
+      if (ultimaRecebida && ultimaRecebida.ts > meuLido) {
+        meuLido = ultimaRecebida.ts;
+        gravarStatusReal({ lido: ultimaRecebida.ts });
       }
     }
   }, 2500);
@@ -402,7 +370,6 @@
   window.CEL_CHAT = { abrirModalIntencoes };
 
   $('chatMessageInput')?.addEventListener('input', () => {
-    
     if (Date.now() - meuEnvio < 2000) return;
     meuEnvio = Date.now();
     gravarStatusReal({ digitando: meuEnvio });
@@ -412,7 +379,8 @@
     meuEnvio = 0;
     gravarStatusReal({ digitando: 0 });
   });
-        $('btnChatPriv')?.addEventListener('click', async () => {
+
+  $('btnChatPriv')?.addEventListener('click', async () => {
     const peerId = S().activeChatPeerId;
     const peer = getAlter(peerId);
     if (!peerId || !peer) return;
