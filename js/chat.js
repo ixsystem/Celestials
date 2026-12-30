@@ -70,7 +70,6 @@
 
   const gravarStatusReal = () => Promise.resolve();
   const garantirChatDoc = () => Promise.resolve();
-
   const atualizarEstrelas = () => {
     const c = $('chatMessagesContainer');
     if (!c || !chaveAtiva) return;
