@@ -219,10 +219,12 @@
         };
       });
 
-      if (rows.length) {
-        const { error } = await sb.from('alters').upsert(rows, { onConflict: 'id' });
+            const fixo = (o) => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v);
+      const mudaram = rows.filter((r) => fixo(r.data) !== fixo(alters[r.id]));
+      if (mudaram.length) {
+        const { error } = await sb.from('alters').upsert(mudaram, { onConflict: 'id' });
         if (error) throw error;
-        rows.forEach((r) => { alters[r.id] = r.data; });
+        mudaram.forEach((r) => { alters[r.id] = r.data; });
       }
 
             // Salva também os swipes (likes/passes/matches) dos seus alters no Supabase
@@ -234,6 +236,7 @@
         Object.entries(alvos).forEach(([para, acao]) => {
           if (!para || (acao !== 'like' && acao !== 'pass' && acao !== 'super')) return;
           const alvo = alters[para];
+          if (swipes[`${de}__${para}`]?.acao === acao) return;
           swipeRows.push({
             de: String(de),
             para: String(para),
