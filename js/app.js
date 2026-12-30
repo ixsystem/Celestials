@@ -117,15 +117,11 @@
 
       function abrir(sys) {
     state.loggedSystem = sys;
-    const uid = window.CEL_CLOUD?.uid?.();
-    if (uid && window.SUPA) {
-      Promise.resolve(
-        window.SUPA.from('limites').select('por_perfil').eq('owner_uid', uid).maybeSingle()
-      ).then(({ data: row }) => {
-        superes = (row?.por_perfil && typeof row.por_perfil === 'object') ? row.por_perfil : {};
-        window.CEL_CONTADORES?.refresh?.();
-      }).catch(() => {});
-    }
+          if (uid && window.SUPA) {
+        Promise.resolve(
+          window.SUPA.from('limites').upsert({ owner_uid: uid, por_perfil: superes }, { onConflict: 'owner_uid' })
+        ).catch(() => {});
+      }
     if ($('syncStatusText')) $('syncStatusText').textContent = 'SUPABASE';
     $('loginError')?.classList.add('hidden');
     $('loginScreen')?.classList.add('hidden');
