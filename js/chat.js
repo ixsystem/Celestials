@@ -64,14 +64,7 @@
       .subscribe();
   };
 
-  const gravarStatusReal = (dados, k = chaveAtiva) => {
-    if (!canalStatus || !k || k !== chaveAtiva) return Promise.resolve();
-    return canalStatus.send({
-      type: 'broadcast',
-      event: 'status',
-      payload: { sender: S().frontingId, ...dados }
-    }).catch(() => {});
-  };
+  const gravarStatusReal = () => Promise.resolve();
   const garantirChatDoc = () => Promise.resolve();
 
   const atualizarEstrelas = () => {
@@ -361,7 +354,7 @@
       if ($('humorOutro')) $('humorOutro').textContent = '';
       if ($('recadoOutro')) { $('recadoOutro').textContent = ''; $('recadoOutro').classList.add('hidden'); }
       renderIntentsBanner(null);
-      conectarCanalStatus(chaveAtiva);
+      // (desativado temp) conectarCanalStatus(chaveAtiva);
       if (chaveAtiva) { garantirChatDoc(chaveAtiva); gravarStatus(lerEstado()); renderIntentsBanner(chaveAtiva); }
     }
 
