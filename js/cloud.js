@@ -138,7 +138,7 @@
         };
       });
 
-                  const novosSwipes = { ...swipes };
+      const novosSwipes = {};
       (swipesRes.data || []).forEach((s) => {
         novosSwipes[`${s.de}__${s.para}`] = {
           de: s.de,
