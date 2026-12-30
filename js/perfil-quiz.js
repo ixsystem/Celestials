@@ -38,7 +38,6 @@
       ['fAppearance', 'Como você é fisicamente?', 1],
       ['fPhotoUrl1', 'Quer colocar o link da primeira foto?', 1],
       ['fPhotoUrl2', 'E o link da segunda foto?', 1],
-      ['fGalleryInput', 'Ou enviar fotos direto da galeria?', 1],
       ['fSystemRole', 'Qual a sua função no sistema?', 1],
       ['fSymptomHolder', 'Você é symptom holder de algo?', 1],
       ['fHasFamily', 'Faz parte de alguma família?'],
