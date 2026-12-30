@@ -388,7 +388,12 @@
   const getMatchesForCurrent = () => {
     if (!state.frontingId) return [];
     const my = data.swipes[state.frontingId] || {}, me = getAlter(state.frontingId);
-    return data.alters.filter((a) => a.id !== state.frontingId && a.status !== 'draft' && window.ehMenor?.(a) === window.ehMenor?.(me) && my[a.id] === 'like' && data.swipes[a.id]?.[state.frontingId] === 'like');
+        return data.alters.filter((a) => {
+      if (a.id === state.frontingId || a.status === 'draft' || window.ehMenor?.(a) !== window.ehMenor?.(me)) return false;
+      const ida = my[a.id] === 'like' || my[a.id] === 'super';
+      const volta = data.swipes[a.id]?.[state.frontingId] === 'like' || data.swipes[a.id]?.[state.frontingId] === 'super';
+            return ida && volta;
+    });
   };
   const updateMatchesBadge = () => {
     const badge = $('matchesBadge');
@@ -491,7 +496,9 @@
     const a = getAlter(state.activeInfoId);
     if (!a) return;
     const uid = window.CEL_CLOUD?.uid?.(), isOwner = a.ownerUid === uid || a.system === state.loggedSystem, me = getAlter(state.frontingId);
-    const isMatch = !!me && !window.ehMenor?.(me) && !window.ehMenor?.(a) && data.swipes?.[me.id]?.[a.id] === 'like' && data.swipes?.[a.id]?.[me.id] === 'like';
+    const meuSwipe = data.swipes?.[me?.id]?.[a.id];
+    const swipeDele = data.swipes?.[a.id]?.[me?.id];
+    const isMatch = !!me && !window.ehMenor?.(me) && !window.ehMenor?.(a) && (meuSwipe === 'like' || meuSwipe === 'super') && (swipeDele === 'like' || swipeDele === 'super');
     const canSeePrivate = isOwner || !!a.privatePublic || isMatch;
     const tabs = [{ id: 'sobre', label: '1. SOBRE' }, { id: 'favs', label: '2. FAVS' }, { id: 'relacoes', label: '3. RELAÇÕES' }, { id: 'abo', label: '4. ABO' }];
     if (canSeePrivate && !window.ehMenor?.(a)) tabs.push({ id: 'privado', label: '5. PRIVADO/+18' });
