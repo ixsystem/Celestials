@@ -370,7 +370,7 @@
     meuEnvio = 0;
     gravarStatus({ digitando: 0 });
   });
-      $('btnChatPriv')?.addEventListener('click', async () => {
+            $('btnChatPriv')?.addEventListener('click', async () => {
     const peerId = S().activeChatPeerId;
     const peer = getAlter(peerId);
     if (!peerId || !peer) return;
@@ -378,35 +378,43 @@
 
     const bd = document.createElement('div');
     bd.className = 'modal-backdrop';
-    bd.innerHTML = `<div class="modal-panel" style="max-width:390px;"><div class="modal-header"><div><h3 class="modal-title">PRIV // +18</h3><p class="modal-sub">${esc(peer.name)}</p></div><button type="button" class="btn btn-sm" data-close>X</button></div><div class="modal-body" data-body><div class="field-hint">Carregando...</div></div></div>`;
+    bd.innerHTML = `<div class="modal-panel" style="max-width:390px;"><div class="modal-header"><div><h3 class="modal-title">DADOS PRIVADOS PÓS-MATCH (+18)</h3><p class="modal-sub">${esc(peer.name)}</p></div><button type="button" class="btn btn-sm" data-close>X</button></div><div class="modal-body" data-body><div class="field-hint">Carregando...</div></div></div>`;
     bd.querySelector('[data-close]').onclick = () => bd.remove();
     document.body.appendChild(bd);
 
     const body = bd.querySelector('[data-body]');
     try {
       const priv = await window.Nuvem?.getPrivateData?.(peerId);
-      const row = (k, v) => (v ? `<div class="info-block"><div class="info-key">${esc(k)}</div><div class="info-val">${esc(v)}</div></div>` : '');
       const adeptos = [
-        ...(Array.isArray(priv?.adeptos) ? priv.adeptos : []),
-        priv?.adeptoOutro
+        ...(Array.isArray(priv?.adeptos) ? priv.adeptos.filter(Boolean) : []),
+        String(priv?.adeptoOutro || '').trim() ? `Outro: ${String(priv.adeptoOutro).trim()}` : ''
       ].filter(Boolean).join(', ');
-      const foto = priv?.privatePhoto
-        ? `<img referrerpolicy="no-referrer" src="${esc(priv.privatePhoto)}" alt="Foto privada" style="width:100%;max-height:280px;object-fit:contain;border-radius:6px;margin-bottom:8px;" />`
+      const fotoUrl = String(priv?.privatePhoto || '').trim();
+      const foto = /^https?:\/\//i.test(fotoUrl)
+        ? `<img referrerpolicy="no-referrer" src="${esc(fotoUrl)}" alt="Foto privada" style="width:100%;max-height:280px;object-fit:contain;border-radius:6px;margin-bottom:8px;" />`
         : '';
-      const html = [
+      const safeword = priv?.safewordOn === true
+        ? (String(priv?.safeword || '').trim() || 'Sim')
+        : '';
+      const avisos = String(priv?.avisos || '').trim();
+      const limites = String(priv?.limites || '').trim();
+
+      const temAlgo = Boolean(foto || avisos || adeptos || safeword || limites);
+      if (!temAlgo) {
+        body.innerHTML = '<div class="empty-box">Essu queride não deixou nada pra bisbilhotar :(</div>';
+        return;
+      }
+
+      const row = (k, v) => (v ? `<div class="info-block"><div class="info-key">${esc(k)}</div><div class="info-val">${esc(v)}</div></div>` : '');
+      body.innerHTML = [
         foto,
-        row('Avisos importantes', priv?.avisos),
-        row('Dinâmicas e fetiches', adeptos),
-        row('Fetiches (texto)', peer.fetiches),
-        row('Palavra de segurança', priv?.safewordOn ? (priv.safeword || 'Sim') : 'Não'),
-        row('AFAB / AMAB / outro', priv?.limites),
-        row('Posição', peer.position),
-        row('Estilo', peer.vanillaBdsm),
-        row('Aftercare', peer.aftercare)
+        row('Avisos importantes', avisos),
+        row('Adepto de', adeptos),
+        row('Palavra de segurança', safeword),
+        row('AFAB, AMAB ou outro', limites)
       ].filter(Boolean).join('');
-      body.innerHTML = html || '<div class="empty-box">Nenhuma informação privada preenchida ainda.</div>';
     } catch {
-      body.innerHTML = '<div class="alert-error">Não foi possível carregar os dados privados.</div>';
+      body.innerHTML = '<div class="empty-box">Essu queride não deixou nada pra bisbilhotar :(</div>';
     }
   });
 })()
