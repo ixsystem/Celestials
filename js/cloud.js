@@ -26,12 +26,14 @@
   const norm = (v) => (typeof v === 'string' ? v.normalize('NFC') : '');
   const chatKey = (a, b) => [String(a || ''), String(b || '')].sort().join('__');
 
-  function systemFromEmail(email) {
-    const e = String(email || '').toLowerCase();
-    if (e.includes('corvideus')) return 'Corvideus';
-    if (e.includes('ciel')) return 'Le Ciel';
-    return 'IX / Nihility';
-  }
+    function systemFromEmail() {
+    const sistemas = {
+      'f376942e-b6d8-476e-a195-7c72690818ff': 'IX / Nihility',
+      'e061a871-38cd-45e9-915d-7d983215bebe': 'Corvideus',
+      'b3a63752-6232-4076-88ec-513705d07afa': 'Le Ciel'
+    };
+    return sistemas[uid] || 'Sem sistema';
+    }
 
   function limpar(a) {
     if (!menor(a)) return a;
