@@ -180,7 +180,7 @@
 
     // Gamer da semana: vitórias em jogos na semana
     (placares || []).filter((p) => p.semana === sem).forEach((p) => {
-      const vit = p.vitorias && typeof p.vitorias === 'object' ? p.vitorias : {};
+      const vit = p.vitorias_dia && typeof p.vitorias_dia === 'object' ? p.vitorias_dia : {};
       const total = Object.values(vit).reduce((s, n) => s + Math.max(0, Number(n || 0)), 0);
       add(gamer, p.id, total);
     });
@@ -299,8 +299,26 @@
       carregandoPosts = false;
     }
   }
+    let carregandoPlacares = false;
+
+  async function carregarPlacares() {
+    const sb = window.SUPA || window.CEL_CLOUD?.sb;
+    if (!sb || !eu() || carregandoPlacares) return;
+    carregandoPlacares = true;
+    try {
+      const { data: rows, error } = await sb.from('arcade_placares').select('*');
+      if (error) throw error;
+      placares = rows || [];
+      ultimaAssinatura = '';
+      desenhar(true);
+    } catch (e) {
+      console.warn('[RANKINGS] Erro ao carregar placares:', e?.message || e);
+    } finally {
+      carregandoPlacares = false;
+    }
+  }
   
-      function iniciar() {
+        function iniciar() {
     const uid = eu();
     if (!uid) { if (ultimoUid !== null) { ultimoUid = null; pararListeners(); } return; }
     if (ultimoUid !== uid) {
@@ -308,12 +326,14 @@
       pararListeners();
       carregarFama();
       carregarPostsSemana();
+      carregarPlacares();
     } else {
       if (!famaDocs.length) carregarFama();
       if (!postsSemana.length) carregarPostsSemana();
+      if (!placares.length) carregarPlacares();
     }
     desenhar();
-      }
+  }
 
   window.CEL_RANKINGS = { start: iniciar, refresh: () => desenhar(true), stop: pararListeners };
   setInterval(() => {
