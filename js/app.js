@@ -801,7 +801,6 @@
         const mine = getMyAlters();
         state.frontingId = mine.length ? mine[0].id : null;
       }
-      Storage.save(data);
       renderAll();
       UI.toast('REMOVIDO');
     } catch (err) {
