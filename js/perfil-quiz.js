@@ -105,7 +105,8 @@
     function garantirChipsPrivados() {
       const box = $('fPrivAdeptos');
       if (!box) return;
-      if (!box.querySelector('.chip')) {
+            const jaTemLista = box.querySelectorAll('.chip').length === ADEPTOS_VALIDOS.length;
+      if (!jaTemLista) {
         box.innerHTML = ADEPTOS_VALIDOS.map((op) => `<button type="button" class="chip" data-adepto="${op}" aria-pressed="false">${op}</button>`).join('');
       }
       box.querySelectorAll('.chip').forEach((chip) => {
