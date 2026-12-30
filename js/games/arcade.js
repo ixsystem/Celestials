@@ -103,46 +103,30 @@
     return { bg, grid, block, garbage, bright };
   }
 
-  function placarTx(fn) {
-    const id = frente();
-    if (!id) return Promise.resolve(true);
-    const p = lerPlacar(id);
-    if (p.semana !== semana()) {
-      p.semana = semana();
-      p.vitorias = {};
+  let filaPlacar = Promise.resolve();
+function placarTx(fn) {
+  const id = frente();
+  if (!id) return Promise.resolve(true);
+  const op = filaPlacar.then(async () => {
+    const client = eu() ? sb() : null;
+    let p = lerPlacar(id), enviar = !!client;
+    if (client) {
+      const { data: row, error } = await client.from('arcade_placares').select('*').eq('id', id).maybeSingle();
+      if (error) enviar = false;
+      else if (row) p = row.estado?.dia ? row.estado : { ...p, semana: row.semana, dia: row.dia, vitorias: row.vitorias, vitoriasDia: row.vitorias_dia };
     }
-        if (p.dia !== hoje()) {
-      p.dia = hoje();
-      p.usos = {};
-      p.vitoriasDia = {};
-    }
-    p.vistos = p.vistos || {};
-    p.venceu = p.venceu || {};
-    p.vitorias = p.vitorias || {};
-    p.vitoriasDia = p.vitoriasDia || {};
+    if (p.semana !== semana()) { p.semana = semana(); p.vitorias = {}; }
+    if (p.dia !== hoje()) { p.dia = hoje(); p.usos = {}; p.vitoriasDia = {}; }
+    for (const k of ['usos', 'vistos', 'venceu', 'vitorias', 'vitoriasDia']) p[k] = p[k] || {};
     const ok = fn(p);
     gravarPlacar(id, p);
-    const client = sb();
-    if (client && eu()) {
-      client.from('arcade_placares').upsert({
-        id,
-        semana: p.semana,
-        dia: p.dia,
-        vitorias: p.vitorias,
-        vitorias_dia: p.vitoriasDia,
-        updated_at: new Date().toISOString()
-      }, { onConflict: 'id' }).then(() => {}).catch(() => {});
-    }
-    return Promise.resolve(ok);  }
-
-  const registrarUso = (j, n) =>
-    placarTx((p) => {
-      if (p.vistos[j] === n) return true;
-      if ((p.usos[j] || 0) >= 3) return false;
-      p.usos[j] = (p.usos[j] || 0) + 1;
-      p.vistos[j] = n;
-      return true;
-    });
+    if (enviar) await client.from('arcade_placares').upsert({ id, semana: p.semana, dia: p.dia, vitorias: p.vitorias, vitorias_dia: p.vitoriasDia, estado: p, updated_at: new Date().toISOString() }, { onConflict: 'id' });
+    renderResumoArcade();
+    return ok;
+  });
+  filaPlacar = op.catch(() => {});
+  return op;
+}
 
   function mostrarResultado(venceu, n) {
     const chave = `${jogo}_${n}`;
