@@ -44,6 +44,7 @@
   window.CEL = { state, data };
 
   let superes = {};
+  window.CEL.superes = () => superes;
   let extra = { sex: 'Todas', gosto: 'Todos' };
   let rasc = { ...extra };
   let semente = Math.random() * 2 ** 32 | 0;
@@ -502,7 +503,12 @@
     if ($('btnLike')) $('btnLike').onclick = () => doSwipe('like');
     if ($('closeMatchModalBtn')) $('closeMatchModalBtn').onclick = () => $('matchModal')?.classList.add('hidden');
     if ($('matchOpenChatBtn')) $('matchOpenChatBtn').onclick = () => { $('matchModal')?.classList.add('hidden'); if (state.lastMatchedPeerId) openChatModal(state.lastMatchedPeerId); };
-    if ($('closeChatModalBtn')) $('closeChatModalBtn').onclick = () => { $('chatModal')?.classList.add('hidden'); state.activeChatPeerId = null; };
+    if ($('closeChatModalBtn')) $('closeChatModalBtn').onclick = () => {
+  markChatSeen(chatKey(state.frontingId, state.activeChatPeerId));
+  $('chatModal')?.classList.add('hidden');
+  state.activeChatPeerId = null;
+  renderAll();
+};
     if ($('btnLimpar')) {
       $('btnLimpar').onclick = async () => {
         if (!confirm('Apagar todas as mensagens deste chat, para os dois lados?')) return;
