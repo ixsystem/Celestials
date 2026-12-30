@@ -175,7 +175,7 @@
 
     // Gamer da semana: vitórias em jogos na semana
     (placares || []).filter((p) => p.semana === sem).forEach((p) => {
-      const vit = p.vitorias_dia && typeof p.vitorias_dia === 'object' ? p.vitorias_dia : {};
+      const vit = p.vitorias && typeof p.vitorias === 'object' ? p.vitorias : {};
       const total = Object.values(vit).reduce((s, n) => s + Math.max(0, Number(n || 0)), 0);
       add(gamer, p.id, total);
     });
@@ -200,7 +200,7 @@
 
     // Arcade diário (vira às 00h de Brasília)
     const topJogos = placares.filter((p) => p.dia === hoje).map((p) => {
-      const vit = p.vitorias && typeof p.vitorias === 'object' ? p.vitorias : {};
+      const vit = p.vitorias_dia && typeof p.vitorias_dia === 'object' ? p.vitorias_dia : {};
       const total = Object.values(vit).reduce((s, n) => s + Math.max(0, Number(n || 0)), 0);
       const detalhe = Object.entries(vit).filter(([, n]) => Number(n || 0) > 0).map(([j, n]) => `${NOMES_JOGOS[j] || j}: ${Number(n)}`).join(' • ');
       return { id: p.id, total, detalhe };
