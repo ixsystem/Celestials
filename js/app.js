@@ -1,16 +1,6 @@
 (function () {
   'use strict';
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyDHy2gArK7ERj8XZwTaCG_YaT5fsBkWYPo",
-    authDomain: "celestials-ae802.firebaseapp.com",
-    projectId: "celestials-ae802",
-    storageBucket: "celestials-ae802.firebasestorage.app",
-    messagingSenderId: "962092612448",
-    appId: "1:962092612448:web:7787c74bfdda78c5f53c05",
-    measurementId: "G-DBDDQB9TL1"
-  };
-
   const GENDERS = ['Homem', 'Mulher', 'Não Binário'];
   const INTERESTS = ['Amizade', 'Família', 'Namoro', 'Algo casual', 'Ficante fixo', 'Só sexo', 'Qualquer um'];
   const MONO_OPTS = ['Mono', 'N-mono'];
@@ -769,7 +759,7 @@
     }
   }
 
-  Nuvem.iniciar(firebaseConfig, data, () => {
+  Nuvem.iniciar(null, data, () => {
     if (!state.loggedSystem) return;
     renderAll();
     if (!$('chatModal')?.classList.contains('hidden')) renderChatMessages();
