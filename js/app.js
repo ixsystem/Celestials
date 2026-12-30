@@ -115,24 +115,19 @@
     new MutationObserver(() => { if (!$('matchModal').classList.contains('hidden')) window.som?.('match'); }).observe($('matchModal'), { attributes: true });
   }
 
-  function abrir(sys) {
+    function abrir(sys) {
     state.loggedSystem = sys;
-      const uid = window.CEL_CLOUD?.uid?.();
-        if (uid && window.SUPA) {
-      window.SUPA.from('limites').select('por_perfil').eq('owner_uid', uid).maybeSingle().then(({ data: row }) => {
+    const uid = window.CEL_CLOUD?.uid?.();
+    if (uid && window.SUPA) {
+      Promise.resolve(
+        window.SUPA.from('limites').select('por_perfil').eq('owner_uid', uid).maybeSingle()
+      ).then(({ data: row }) => {
         superes = (row?.por_perfil && typeof row.por_perfil === 'object') ? row.por_perfil : {};
         window.CEL_CONTADORES?.refresh?.();
       }).catch(() => {});
     }
     if ($('syncStatusText')) $('syncStatusText').textContent = 'SUPABASE';
-    $('loginError')?.classList.add('hidden');
-    $('loginScreen')?.classList.add('hidden');
-    $('appShell')?.classList.remove('hidden');
-    if ($('loggedSystemBadge')) $('loggedSystemBadge').textContent = 'SYS: ' + sys.toUpperCase();
-    if ($('librarySystemName')) $('librarySystemName').textContent = sys;
-    if ($('loginPinInput')) $('loginPinInput').value = '';
-    switchTab('discover');
-  }
+    }
 
   function initAuth() {
     Nuvem.retomar(abrir);
@@ -720,7 +715,6 @@
         peaceCoffin: [...state.form.peaceCoffin], position: state.form.position, vanillaBdsm: state.form.vanillaBdsm,
         bdsmRole: state.form.vanillaBdsm === 'BDSM' ? state.form.bdsmRole : 'Nenhum',
         aftercare: state.form.vanillaBdsm === 'BDSM' && $('fAfterSim').value === 'Sim' ? $('fAftercare').value.trim() || 'Sim' : '',
-        
         gostoOutro: $('fGostoOutro').value.trim(), aboHomo: $('fAboHomo').value,
         bdsmOutro: state.form.bdsmRole === 'Outros' ? $('fBdsmOutro').value.trim() : '',
         dinamicaTexto: $('fDinTexto').value.trim(), fetiches: $('fFetiches').value.trim(),
@@ -840,5 +834,5 @@
       } catch (err) { setBackupStatus(`Erro: ${err.message}`); UI.toast('JSON INVÁLIDO'); }
       finally { inputImportJson.value = ''; }
     };
-  }
+  }  
 })();
