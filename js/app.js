@@ -642,14 +642,17 @@
     if ($('fOpenChips')?.parentElement) $('fOpenChips').parentElement.classList.toggle('hidden', state.form.monoType !== 'N-mono');
   }
 
-  function renderFormPhotosPreview() {
+    function renderFormPhotosPreview() {
     const box = $('formPhotosPreview');
     if (!box) return;
     box.innerHTML = state.form.photos.map((src, i) => `<div class="photo-preview-item"><img referrerpolicy="no-referrer" src="${escapeHtml(src)}" /><button type="button" class="photo-rm-btn" data-idx="${i}">X</button></div>`).join('');
-    box.querySelectorAll('.photo-rm-btn').forEach((b) => (b.onclick = () => { state.form.photos.splice(+b.dataset.idx, 1); renderFormPhotosPreview(); }));
-  }
-  $('fPhotoUrl1').value = state.form.photos[0] || '';
-  $('fPhotoUrl2').value = state.form.photos[1] || '';
+    box.querySelectorAll('.photo-rm-btn').forEach((b) => (b.onclick = () => {
+      state.form.photos.splice(+b.dataset.idx, 1);
+      $('fPhotoUrl1').value = state.form.photos[0] || '';
+      $('fPhotoUrl2').value = state.form.photos[1] || '';
+      renderFormPhotosPreview();
+    }));
+    }
 
   function condicionais() {
     $('fSexuality')?.classList.toggle('hidden', $('fSexTipo')?.value !== 'Outro');
