@@ -37,7 +37,11 @@
   let savingIntent = false, undoingMatch = false, alterAnterior = null;
 
   const lidos = {}, intentsCache = {}, statusPeerCache = {}, ouvindoStatusEu = {}, ouvindoChatDoc = {};
-  const vistas = new Set();
+  const vistas = new Set();  const lidos = (() => {
+    try { return JSON.parse(localStorage.getItem('celestials_lidos')) || {}; }
+    catch { return {}; }
+  })();
+  const intentsCache = {}, statusPeerCache = {}, ouvindoStatusEu = {}, ouvindoChatDoc = {};
   const inicio = Date.now();
   const mensagens = (k = chaveAtiva) => (k ? D().chats[k] || [] : []);
 
@@ -385,6 +389,7 @@
       const ultimaRecebida = mensagens().filter((m) => m.senderId !== state.frontingId).pop();
       if (ultimaRecebida) {
         lidos[chaveAtiva] = Math.max(Number(lidos[chaveAtiva] || 0), Number(ultimaRecebida.ts));
+            try { localStorage.setItem('celestials_lidos', JSON.stringify(lidos)); } catch {}
         if (ultimaRecebida.ts > meuLido) {
           meuLido = ultimaRecebida.ts;
           gravarStatusReal({ lido: ultimaRecebida.ts });
