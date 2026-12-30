@@ -115,7 +115,7 @@
     new MutationObserver(() => { if (!$('matchModal').classList.contains('hidden')) window.som?.('match'); }).observe($('matchModal'), { attributes: true });
   }
 
-    function abrir(sys) {
+      function abrir(sys) {
     state.loggedSystem = sys;
     const uid = window.CEL_CLOUD?.uid?.();
     if (uid && window.SUPA) {
@@ -127,7 +127,14 @@
       }).catch(() => {});
     }
     if ($('syncStatusText')) $('syncStatusText').textContent = 'SUPABASE';
-    }
+    $('loginError')?.classList.add('hidden');
+    $('loginScreen')?.classList.add('hidden');
+    $('appShell')?.classList.remove('hidden');
+    if ($('loggedSystemBadge')) $('loggedSystemBadge').textContent = 'SYS: ' + sys.toUpperCase();
+    if ($('librarySystemName')) $('librarySystemName').textContent = sys;
+    if ($('loginPinInput')) $('loginPinInput').value = '';
+    switchTab('discover');
+  }
 
   function initAuth() {
     Nuvem.retomar(abrir);
