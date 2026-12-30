@@ -378,7 +378,6 @@
         }
       });
     }
-    Storage.save(data);
     const peerAcao = data.swipes[target.id]?.[state.frontingId];
     const isMatch = action !== 'pass' && (peerAcao === 'like' || peerAcao === 'super');
     state.photoIdx = 0;
@@ -528,7 +527,6 @@
     chat_key: k, sender_id: state.frontingId, text, ts: Date.now()
   }).then(({ error }) => { if (error) UI.toast('MSG NÃO SALVOU'); });
         window.registrar?.((w) => { w.msgs++; w.para[state.activeChatPeerId] = (w.para[state.activeChatPeerId] || 0) + 1; });
-        Storage.save(data);
         $('chatMessageInput').value = '';
         renderChatMessages();
         renderMatches();
