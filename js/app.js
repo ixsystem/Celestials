@@ -20,7 +20,7 @@
     'Ciência', 'História', 'Viagens'
   ];
   const LOADER_ICONS = ['🪽', '🕯️', '<(￣︶￣)>', '⛧'];
-  const SUPER_LIMIT = 5;
+  const SUPER_LIMIT = 10;
 
   const $ = (id) => document.getElementById(id);
   const escapeHtml = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -118,8 +118,10 @@
       function abrir(sys) {
     state.loggedSystem = sys;
       const uid = window.CEL_CLOUD?.uid?.();
-    if (uid && window.SUPA) {
-      window.SUPA.from('limites').select('por_perfil').eq('owner_uid', uid).maybeSingle().then(({ data: row }) => {
+        if (uid && window.SUPA) {
+      Promise.resolve(
+        window.SUPA.from('limites').select('por_perfil').eq('owner_uid', uid).maybeSingle()
+      ).then(({ data: row }) => {
         superes = (row?.por_perfil && typeof row.por_perfil === 'object') ? row.por_perfil : {};
         window.CEL_CONTADORES?.refresh?.();
       }).catch(() => {});
@@ -244,13 +246,28 @@
     window.CEL_CONTADORES?.refresh?.();
   }
 
+    let _lastFrontSig = '';
   function renderFrontingSelect() {
     const sel = $('frontingSelect');
     if (!sel) return;
     const mine = getMyAlters();
-    if (!mine.length) { sel.innerHTML = '<option value="">SEM ALTERS</option>'; return; }
+    if (!mine.length) {
+      if (_lastFrontSig !== 'EMPTY') {
+        _lastFrontSig = 'EMPTY';
+        sel.innerHTML = '<option value="">SEM ALTERS</option>';
+      }
+      return;
+    }
     if (!mine.some((a) => a.id === state.frontingId)) state.frontingId = mine[0].id;
-    sel.innerHTML = mine.map((a) => `<option value="${escapeHtml(a.id)}" ${a.id === state.frontingId ? 'selected' : ''}>${escapeHtml(a.name)} (${escapeHtml(a.age)})</option>`).join('');
+
+    const sig = mine.map((a) => `${a.id}:${a.name}:${a.age}`).join('|');
+    if (sig !== _lastFrontSig) {
+      _lastFrontSig = sig;
+      sel.innerHTML = mine.map((a) => `<option value="${escapeHtml(a.id)}" ${a.id === state.frontingId ? 'selected' : ''}>${escapeHtml(a.name)} (${escapeHtml(a.age)})</option>`).join('');
+    } else if (sel.value !== state.frontingId) {
+      sel.value = state.frontingId;
+    }
+
     const cur = getAlter(state.frontingId);
     if ($('matchesOwnerName')) $('matchesOwnerName').textContent = cur ? cur.name : '';
   }
@@ -280,13 +297,23 @@
     }).sort((x, y) => sorte(x.id) - sorte(y.id));
   }
 
+    let _lastDeckKey = '';
   function renderDiscover() {
     const c = $('deckContainer');
     if (!c) return;
     const q = getDeckQueue();
-    if (!q.length) { c.innerHTML = '<div class="empty-box"><div style="font-size:24px;color:var(--green-bright);">⛧</div><div>NENHUM DOSSIÊ DISPONÍVEL</div></div>'; return; }
+    if (!q.length) {
+      _lastDeckKey = '';
+      c.innerHTML = '<div class="empty-box"><div style="font-size:24px;color:var(--green-bright);">⛧</div><div>NENHUM DOSSIÊ DISPONÍVEL</div></div>';
+      return;
+    }
     const a = q[0], photos = (a.photos || []).filter(Boolean).slice(0, 2), total = Math.max(photos.length, 1);
     if (state.photoIdx >= total) state.photoIdx = 0;
+
+    const key = `${a.id}:${state.photoIdx}:${photos[state.photoIdx] || ''}`;
+    if (key === _lastDeckKey && c.firstElementChild) return;
+    _lastDeckKey = key;
+
     const bars = Array.from({ length: total }).map((_, i) => `<div class="photo-bar ${i === state.photoIdx ? 'active' : ''}"></div>`).join('');
     const media = photos.length
       ? `<img referrerpolicy="no-referrer" src="${escapeHtml(photos[state.photoIdx])}" alt="${escapeHtml(a.name)}" />`
@@ -305,13 +332,20 @@
     if (action === 'super') {
       const eu = state.frontingId, max = SUPER_LIMIT + (window.bonusSuper?.(eu) || 0);
       const rawLista = Array.isArray(superes[eu]) ? superes[eu] : [];
+            const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit'
+      }).formatToParts(new Date());
+      const m = {};
+      parts.forEach((p) => { m[p.type] = p.value; });
+      const inicioDiaMs = Date.UTC(Number(m.year), Number(m.month) - 1, Number(m.day), 3, 0, 0);
+
       const usados = rawLista
         .map((t) => (typeof t === 'number' ? t : Date.parse(t) || Number(t) || 0))
-        .filter((t) => t > 0 && t > Date.now() - 48 * 3600000);
+        .filter((t) => t > 0 && t >= inicioDiaMs);
       if (usados.length >= max) {
         superes[eu] = usados;
         window.CEL_CONTADORES?.refresh?.();
-        return UI.toast(`Só ${max} super likes a cada 2 dias.`);
+        return UI.toast(`Só ${max} super likes por dia.`);
       }
       superes[eu] = [...usados, Date.now()];
       if (uid && window.SUPA) {
@@ -743,15 +777,30 @@
     }
   }
 
-  function deleteAlter(id) {
+    async function deleteAlter(id) {
     if (getMyAlters().length <= 1) return UI.toast('Mantenha ao menos 1 perfil.');
     if (!confirm('Apagar este perfil?')) return;
-    data.alters = data.alters.filter((a) => a.id !== id);
-    Storage.save(data);
-    renderAll();
-    UI.toast('REMOVIDO');
+    try {
+      if (window.CEL_LIMPEZA?.apagarAlterCascata) {
+        await window.CEL_LIMPEZA.apagarAlterCascata(id);
+      } else if (window.SUPA) {
+        const { error } = await window.SUPA.from('alters').delete().eq('id', id);
+        if (error) throw error;
+      }
+      data.alters = data.alters.filter((a) => a.id !== id);
+      if (state.frontingId === id) {
+        const mine = getMyAlters();
+        state.frontingId = mine.length ? mine[0].id : null;
+      }
+      Storage.save(data);
+      renderAll();
+      UI.toast('REMOVIDO');
+    } catch (err) {
+      console.error('[DELETE ALTER]', err);
+      UI.toast('NÃO APAGOU: ' + (err?.message || 'erro'));
+    }
   }
-
+  
   function initLibraryAndModals() {
     if ($('openCreateAlterBtn')) $('openCreateAlterBtn').onclick = () => openAlterForm(null);
     if ($('closeAlterFormBtn')) $('closeAlterFormBtn').onclick = () => $('alterFormModal')?.classList.add('hidden');
