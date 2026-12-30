@@ -171,7 +171,7 @@
       const expiradosMeus = todos.filter((p) => fim(p) <= agora && p.ownerUid === uid);
       if (expiradosMeus.length) {
         const ids = expiradosMeus.map((p) => p.id);
-        client.from('posts').delete().in('id', ids).catch(() => {});
+        Promise.resolve(client.from('posts').delete().in('id', ids)).catch(() => {});
       }
 
       posts = todos.filter((p) => fim(p) > agora);
