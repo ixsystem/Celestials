@@ -42,36 +42,6 @@
   const mensagens = (k = chaveAtiva) => (k ? D().chats[k] || [] : []);
 
   const gravarStatus = () => Promise.resolve();
-    let canalStatus = null;
-  const conectarCanalStatus = (k) => {
-    const client = sb();
-    if (canalStatus && client) {
-      try { client.removeChannel(canalStatus); } catch {}
-      canalStatus = null;
-    }
-    if (!k || !client) return;
-    canalStatus = client.channel(`cel_status_${k}`, { config: { broadcast: { self: false } } })
-      .on('broadcast', { event: 'status' }, ({ payload }) => {
-        if (!payload || payload.sender === S().frontingId) return;
-        if (payload.digitando) digitouEm = Number(payload.digitando) || Date.now();
-        else if (payload.digitando === 0) digitouEm = 0;
-        if (payload.lido && Number(payload.lido) > outroLido) {
-          outroLido = Number(payload.lido);
-          atualizarEstrelas();
-        }
-        avisoDigitando?.classList.toggle('hidden', !chaveAtiva || Date.now() - digitouEm > 4000);
-      })
-      .subscribe();
-  };
-
-  const gravarStatusReal = (dados, k = chaveAtiva) => {
-    if (!canalStatus || !k || k !== chaveAtiva) return Promise.resolve();
-    return canalStatus.send({
-      type: 'broadcast',
-      event: 'status',
-      payload: { sender: S().frontingId, ...dados }
-    }).catch(() => {});
-  };
   const garantirChatDoc = () => Promise.resolve();
 
   const atualizarEstrelas = () => {
@@ -358,26 +328,23 @@
       unsubStatus = null;
       unsubChatDoc = null;
       chaveAtiva = novaChave; outroLido = 0; digitouEm = 0; ultimoSinal = null; meuLido = 0;
+      if ($('humorOutro')) $('humorOutro').textContent = '';
+      if ($('recadoOutro')) { $('recadoOutro').textContent = ''; $('recadoOutro').classList.add('hidden'); }
+      renderIntentsBanner(null);
       conectarCanalStatus(chaveAtiva);
+      if (chaveAtiva) { garantirChatDoc(chaveAtiva); gravarStatus(lerEstado()); renderIntentsBanner(chaveAtiva); }
+    }
 
-            if (chaveAtiva && !unsubChatDoc && sb()) {
+    if (chaveAtiva && !unsubChatDoc && sb()) {
       unsubChatDoc = chaveAtiva;
-      const kReq = chaveAtiva;
-      Promise.resolve(
-        sb().from('chat_intents').select('alter_id, intents').eq('chat_key', kReq)
-      ).then(({ data: rows }) => {
-        if (chaveAtiva !== kReq) return;
+      sb().from('chat_intents').select('alter_id, intents').eq('chat_key', chaveAtiva).then(({ data: rows }) => {
         const map = {};
         (rows || []).forEach((r) => {
           map[r.alter_id] = Array.isArray(r.intents) ? r.intents.map((x) => norm(x)) : [];
         });
-        const antes = JSON.stringify(intentsCache[kReq] || {});
-        const depois = JSON.stringify(map);
-        if (antes !== depois) {
-          intentsCache[kReq] = map;
-          renderIntentsBanner(kReq);
-        }
-      }).catch(() => { if (chaveAtiva === kReq) unsubChatDoc = null; });
+        intentsCache[chaveAtiva] = map;
+        renderIntentsBanner(chaveAtiva);
+      }).catch(() => { unsubChatDoc = null; });
     }
 
     avisoDigitando?.classList.toggle('hidden', !chaveAtiva || Date.now() - digitouEm > 4000);
@@ -386,7 +353,7 @@
       const ultimaRecebida = mensagens().filter((m) => m.senderId !== state.frontingId).pop();
       if (ultimaRecebida && ultimaRecebida.ts > meuLido) {
         meuLido = ultimaRecebida.ts;
-        gravarStatusReal({ lido: ultimaRecebida.ts });
+        gravarStatus({ lido: ultimaRecebida.ts });
       }
     }
   }, 2500);
@@ -397,14 +364,14 @@
     
     if (Date.now() - meuEnvio < 2000) return;
     meuEnvio = Date.now();
-    gravarStatusReal({ digitando: meuEnvio });
+    gravarStatus({ digitando: meuEnvio });
   });
 
   chatForm?.addEventListener('submit', () => {
     meuEnvio = 0;
-    gravarStatusReal({ digitando: 0 });
+    gravarStatus({ digitando: 0 });
   });
-            $('btnChatPriv')?.addEventListener('click', async () => {
+      $('btnChatPriv')?.addEventListener('click', async () => {
     const peerId = S().activeChatPeerId;
     const peer = getAlter(peerId);
     if (!peerId || !peer) return;
@@ -412,51 +379,35 @@
 
     const bd = document.createElement('div');
     bd.className = 'modal-backdrop';
-    bd.innerHTML = `<div class="modal-panel" style="max-width:390px;"><div class="modal-header"><div><h3 class="modal-title">DADOS PRIVADOS PÓS-MATCH (+18)</h3><p class="modal-sub">${esc(peer.name)}</p></div><button type="button" class="btn btn-sm" data-close>X</button></div><div class="modal-body" data-body><div class="field-hint">Carregando...</div></div></div>`;
+    bd.innerHTML = `<div class="modal-panel" style="max-width:390px;"><div class="modal-header"><div><h3 class="modal-title">PRIV // +18</h3><p class="modal-sub">${esc(peer.name)}</p></div><button type="button" class="btn btn-sm" data-close>X</button></div><div class="modal-body" data-body><div class="field-hint">Carregando...</div></div></div>`;
     bd.querySelector('[data-close]').onclick = () => bd.remove();
     document.body.appendChild(bd);
 
     const body = bd.querySelector('[data-body]');
     try {
-            let priv = await window.Nuvem?.getPrivateData?.(peerId);
-      if ((!priv || !Object.keys(priv).length) && sb()) {
-        const { data: row } = await sb()
-          .from('alters_privado')
-          .select('*')
-          .eq('alter_id', peerId)
-          .maybeSingle();
-        if (row) priv = row.data && typeof row.data === 'object' ? row.data : row;
-      }
-      const adeptos = [
-        ...(Array.isArray(priv?.adeptos) ? priv.adeptos.filter(Boolean) : []),
-        String(priv?.adeptoOutro || '').trim() ? `Outro: ${String(priv.adeptoOutro).trim()}` : ''
-      ].filter(Boolean).join(', ');
-      const fotoUrl = String(priv?.privatePhoto || '').trim();
-      const foto = /^https?:\/\//i.test(fotoUrl)
-        ? `<img referrerpolicy="no-referrer" src="${esc(fotoUrl)}" alt="Foto privada" style="width:100%;max-height:280px;object-fit:contain;border-radius:6px;margin-bottom:8px;" />`
-        : '';
-      const safeword = priv?.safewordOn === true
-        ? (String(priv?.safeword || '').trim() || 'Sim')
-        : '';
-      const avisos = String(priv?.avisos || '').trim();
-      const limites = String(priv?.limites || '').trim();
-
-      const temAlgo = Boolean(foto || avisos || adeptos || safeword || limites);
-      if (!temAlgo) {
-        body.innerHTML = '<div class="empty-box">Essu queride não deixou nada pra bisbilhotar :(</div>';
-        return;
-      }
-
+      const priv = await window.Nuvem?.getPrivateData?.(peerId);
       const row = (k, v) => (v ? `<div class="info-block"><div class="info-key">${esc(k)}</div><div class="info-val">${esc(v)}</div></div>` : '');
-      body.innerHTML = [
+      const adeptos = [
+        ...(Array.isArray(priv?.adeptos) ? priv.adeptos : []),
+        priv?.adeptoOutro
+      ].filter(Boolean).join(', ');
+      const foto = priv?.privatePhoto
+        ? `<img referrerpolicy="no-referrer" src="${esc(priv.privatePhoto)}" alt="Foto privada" style="width:100%;max-height:280px;object-fit:contain;border-radius:6px;margin-bottom:8px;" />`
+        : '';
+      const html = [
         foto,
-        row('Avisos importantes', avisos),
-        row('Adepto de', adeptos),
-        row('Palavra de segurança', safeword),
-        row('AFAB, AMAB ou outro', limites)
+        row('Avisos importantes', priv?.avisos),
+        row('Dinâmicas e fetiches', adeptos),
+        row('Fetiches (texto)', peer.fetiches),
+        row('Palavra de segurança', priv?.safewordOn ? (priv.safeword || 'Sim') : 'Não'),
+        row('AFAB / AMAB / outro', priv?.limites),
+        row('Posição', peer.position),
+        row('Estilo', peer.vanillaBdsm),
+        row('Aftercare', peer.aftercare)
       ].filter(Boolean).join('');
+      body.innerHTML = html || '<div class="empty-box">Nenhuma informação privada preenchida ainda.</div>';
     } catch {
-      body.innerHTML = '<div class="empty-box">Essu queride não deixou nada pra bisbilhotar :(</div>';
+      body.innerHTML = '<div class="alert-error">Não foi possível carregar os dados privados.</div>';
     }
   });
 })()
