@@ -42,6 +42,36 @@
   const mensagens = (k = chaveAtiva) => (k ? D().chats[k] || [] : []);
 
   const gravarStatus = () => Promise.resolve();
+    let canalStatus = null;
+  const conectarCanalStatus = (k) => {
+    const client = sb();
+    if (canalStatus && client) {
+      try { client.removeChannel(canalStatus); } catch {}
+      canalStatus = null;
+    }
+    if (!k || !client) return;
+    canalStatus = client.channel(`cel_status_${k}`, { config: { broadcast: { self: false } } })
+      .on('broadcast', { event: 'status' }, ({ payload }) => {
+        if (!payload || payload.sender === S().frontingId) return;
+        if (payload.digitando) digitouEm = Number(payload.digitando) || Date.now();
+        else if (payload.digitando === 0) digitouEm = 0;
+        if (payload.lido && Number(payload.lido) > outroLido) {
+          outroLido = Number(payload.lido);
+          atualizarEstrelas();
+        }
+        avisoDigitando?.classList.toggle('hidden', !chaveAtiva || Date.now() - digitouEm > 4000);
+      })
+      .subscribe();
+  };
+
+  const gravarStatusReal = (dados, k = chaveAtiva) => {
+    if (!canalStatus || !k || k !== chaveAtiva) return Promise.resolve();
+    return canalStatus.send({
+      type: 'broadcast',
+      event: 'status',
+      payload: { sender: S().frontingId, ...dados }
+    }).catch(() => {});
+  };
   const garantirChatDoc = () => Promise.resolve();
 
   const atualizarEstrelas = () => {
@@ -328,22 +358,26 @@
       unsubStatus = null;
       unsubChatDoc = null;
       chaveAtiva = novaChave; outroLido = 0; digitouEm = 0; ultimoSinal = null; meuLido = 0;
-      if ($('humorOutro')) $('humorOutro').textContent = '';
-      if ($('recadoOutro')) { $('recadoOutro').textContent = ''; $('recadoOutro').classList.add('hidden'); }
-      renderIntentsBanner(null);
-      if (chaveAtiva) { garantirChatDoc(chaveAtiva); gravarStatus(lerEstado()); renderIntentsBanner(chaveAtiva); }
-    }
+      conectarCanalStatus(chaveAtiva);
 
-        if (chaveAtiva && !unsubChatDoc && sb()) {
-      unsubChatDoc = true;
-      sb().from('chat_intents').select('alter_id, intents').eq('chat_key', chaveAtiva).then(({ data: rows }) => {
+            if (chaveAtiva && !unsubChatDoc && sb()) {
+      unsubChatDoc = chaveAtiva;
+      const kReq = chaveAtiva;
+      Promise.resolve(
+        sb().from('chat_intents').select('alter_id, intents').eq('chat_key', kReq)
+      ).then(({ data: rows }) => {
+        if (chaveAtiva !== kReq) return;
         const map = {};
         (rows || []).forEach((r) => {
           map[r.alter_id] = Array.isArray(r.intents) ? r.intents.map((x) => norm(x)) : [];
         });
-        intentsCache[chaveAtiva] = map;
-        renderIntentsBanner(chaveAtiva);
-      }).catch(() => { unsubChatDoc = null; });
+        const antes = JSON.stringify(intentsCache[kReq] || {});
+        const depois = JSON.stringify(map);
+        if (antes !== depois) {
+          intentsCache[kReq] = map;
+          renderIntentsBanner(kReq);
+        }
+      }).catch(() => { if (chaveAtiva === kReq) unsubChatDoc = null; });
     }
 
     avisoDigitando?.classList.toggle('hidden', !chaveAtiva || Date.now() - digitouEm > 4000);
@@ -352,7 +386,7 @@
       const ultimaRecebida = mensagens().filter((m) => m.senderId !== state.frontingId).pop();
       if (ultimaRecebida && ultimaRecebida.ts > meuLido) {
         meuLido = ultimaRecebida.ts;
-        gravarStatus({ lido: ultimaRecebida.ts });
+        gravarStatusReal({ lido: ultimaRecebida.ts });
       }
     }
   }, 2500);
@@ -363,12 +397,12 @@
     
     if (Date.now() - meuEnvio < 2000) return;
     meuEnvio = Date.now();
-    gravarStatus({ digitando: meuEnvio });
+    gravarStatusReal({ digitando: meuEnvio });
   });
 
   chatForm?.addEventListener('submit', () => {
     meuEnvio = 0;
-    gravarStatus({ digitando: 0 });
+    gravarStatusReal({ digitando: 0 });
   });
             $('btnChatPriv')?.addEventListener('click', async () => {
     const peerId = S().activeChatPeerId;
@@ -384,7 +418,15 @@
 
     const body = bd.querySelector('[data-body]');
     try {
-      const priv = await window.Nuvem?.getPrivateData?.(peerId);
+            let priv = await window.Nuvem?.getPrivateData?.(peerId);
+      if ((!priv || !Object.keys(priv).length) && sb()) {
+        const { data: row } = await sb()
+          .from('alters_privado')
+          .select('*')
+          .eq('alter_id', peerId)
+          .maybeSingle();
+        if (row) priv = row.data && typeof row.data === 'object' ? row.data : row;
+      }
       const adeptos = [
         ...(Array.isArray(priv?.adeptos) ? priv.adeptos.filter(Boolean) : []),
         String(priv?.adeptoOutro || '').trim() ? `Outro: ${String(priv.adeptoOutro).trim()}` : ''
