@@ -580,7 +580,7 @@
       body.innerHTML = `${infoBlock('Role', a.aboRole === 'Outros' && a.aboOutro ? a.aboOutro : a.aboRole)}${infoBlock('Cio', a.aboHeat)}${infoBlock('Mesmo role', a.aboHomo)}`;
     } else if (state.activeInfoTab === 'privado' && canSeePrivate && !window.ehMenor?.(a)) {
       body.innerHTML = (isOwner || !!a.privatePublic)
-        ? `${infoBlock('🕊️⚰️', (a.peaceCoffin || []).join(' '))}${infoBlock('Posição', a.position)}${infoBlock('Estilo', a.vanillaBdsm)}${infoBlock('Papel', a.vanillaBdsm === 'BDSM' ? (a.bdsmRole === 'Outros' ? a.bdsmOutro : a.bdsmRole) : '')}${infoBlock('Dinâmicas', a.dinamicaTexto || (a.dinamicas || []).join(', '))}${infoBlock('Fetiches', a.fetiches)}${infoBlock('Aftercare', a.vanillaBdsm === 'BDSM' ? a.aftercare : '')}`
+        ? `${infoBlock('🕊️⚰️', (a.peaceCoffin || []).join(' '))}${infoBlock('Posição', a.position)}${infoBlock('Estilo', a.vanillaBdsm)}${infoBlock('Papel', a.vanillaBdsm === 'BDSM' ? (a.bdsmRole === 'Outros' ? a.bdsmOutro : a.bdsmRole) : '')}${infoBlock('Dinâmicas', a.dinamicaTexto || (a.dinamicas || []).join(', '))}${infoBlock('Aftercare', a.vanillaBdsm === 'BDSM' ? a.aftercare : '')}`
         : '<div class="field-hint">A seção +18 pública não foi habilitada por este perfil.</div>';
       if (isOwner || isMatch) window.CEL_PERFIL?.renderSecaoPrivadaNoDossie?.(body, a)?.catch(() => {});
     }
@@ -648,6 +648,8 @@
     box.innerHTML = state.form.photos.map((src, i) => `<div class="photo-preview-item"><img referrerpolicy="no-referrer" src="${escapeHtml(src)}" /><button type="button" class="photo-rm-btn" data-idx="${i}">X</button></div>`).join('');
     box.querySelectorAll('.photo-rm-btn').forEach((b) => (b.onclick = () => { state.form.photos.splice(+b.dataset.idx, 1); renderFormPhotosPreview(); }));
   }
+  $('fPhotoUrl1').value = state.form.photos[0] || '';
+  $('fPhotoUrl2').value = state.form.photos[1] || '';
 
   function condicionais() {
     $('fSexuality')?.classList.toggle('hidden', $('fSexTipo')?.value !== 'Outro');
@@ -705,7 +707,7 @@
     if (state.form.aboHeat === 'Sim, mas tomo bloqueadores') state.form.aboHeat = 'Sim, tomo bloqueadores';
     $('fGostoOutro').value = atual?.gostoOutro || ''; $('fAboHomo').value = atual?.aboHomo || ''; $('fBdsmOutro').value = atual?.bdsmOutro || '';
     $('fAfterSim').value = atual?.aftercare ? 'Sim' : 'Não';
-    $('fDinTexto').value = atual?.dinamicaTexto || (atual?.dinamicas || []).join(', '); $('fFetiches').value = atual?.fetiches || '';
+    $('fDinTexto').value = atual?.dinamicaTexto || (atual?.dinamicas || []).join(', ');
     state.form.interests = state.form.interests.map((x) => (x === 'Casual / Só sexo' ? 'Algo casual' : x));
     linguas = [...(atual?.linguas || [])]; $('fLinguaOutra').value = atual?.linguaOutra || ''; desenharLinguas();
     gostos = [...(atual?.gostos || [])]; desenharGostos();
@@ -764,7 +766,7 @@
         aftercare: state.form.vanillaBdsm === 'BDSM' && $('fAfterSim').value === 'Sim' ? $('fAftercare').value.trim() || 'Sim' : '',
         gostoOutro: $('fGostoOutro').value.trim(), aboHomo: $('fAboHomo').value,
         bdsmOutro: state.form.bdsmRole === 'Outros' ? $('fBdsmOutro').value.trim() : '',
-        dinamicaTexto: $('fDinTexto').value.trim(), fetiches: $('fFetiches').value.trim(),
+        dinamicaTexto: $('fDinTexto').value.trim(),
         photos: urls
       };
       if (idadeSegura < 18 && !payload.interests.length) payload.interests = ['Amizade'];
