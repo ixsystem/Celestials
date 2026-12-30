@@ -118,7 +118,7 @@
       const [altersRes, swipesRes, msgsRes] = await Promise.all([
         sb.from('alters').select('*'),
         buscarTodosSwipes(),
-        sb.from('chat_messages').select('*').gte('ts', corte).order('ts', { ascending: true })
+        sb.from('chat_messages').select('*').gte('ts', corte).order('ts', { ascending: false }).limit(1000)
       ]);
 
       if (altersRes.error) throw altersRes.error;
@@ -149,7 +149,7 @@
       swipes = novosSwipes;
 
       msgs = {};
-      (msgsRes.data || []).forEach((m) => {
+      [...(msgsRes.data || [])].reverse().forEach((m) => {
         if (!msgs[m.chat_key]) msgs[m.chat_key] = [];
         msgs[m.chat_key].push({
           id: m.id,
