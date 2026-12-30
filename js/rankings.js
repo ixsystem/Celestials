@@ -159,11 +159,6 @@
       });
     });
 
-    // Likes e Superlikes recebidos (soma no G.O.A.T.)
-    obterTopFama().forEach((f) => {
-      add(goat, f.id, f.likes + f.supers * SUPER_WEIGHT);
-    });
-
     // Conversante da semana: mensagens enviadas + recebidas na semana
     const chats = window.CEL?.data?.chats || {};
     Object.entries(chats).forEach(([chatKey, msgs]) => {
