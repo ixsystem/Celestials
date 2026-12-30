@@ -312,8 +312,8 @@
     let temNaoLida = false;
     $('matchesList')?.querySelectorAll('.open-chat-btn').forEach((btn) => {
       const peerId = btn.dataset.id, k = chatKey(state.frontingId, peerId);
-      const ultimaPeer = (data.chats[k] || []).filter((m) => m.senderId === peerId).pop();
-      const nova = !!ultimaPeer && lidos[k] !== undefined && ultimaPeer.ts > lidos[k];
+      const ultimaPeer = (data.chats[k] || []).filter((m) => m.senderId === peerId && m.senderId !== state.frontingId).pop();
+      const nova = !!ultimaPeer && lidos[k] !== undefined && Number(ultimaPeer.ts) > Number(lidos[k]);
       temNaoLida = temNaoLida || nova;
 
       const card = btn.closest('.item-card'), nomeEl = card?.querySelector('.item-name');
@@ -387,11 +387,14 @@
 
     avisoDigitando?.classList.toggle('hidden', !chaveAtiva || Date.now() - digitouEm > 4000);
 
-    if (chaveAtiva && !document.hidden) {
+        if (chaveAtiva && !document.hidden) {
       const ultimaRecebida = mensagens().filter((m) => m.senderId !== state.frontingId).pop();
-      if (ultimaRecebida && ultimaRecebida.ts > meuLido) {
-        meuLido = ultimaRecebida.ts;
-        gravarStatusReal({ lido: ultimaRecebida.ts });
+      if (ultimaRecebida) {
+        lidos[chaveAtiva] = Math.max(Number(lidos[chaveAtiva] || 0), Number(ultimaRecebida.ts));
+        if (ultimaRecebida.ts > meuLido) {
+          meuLido = ultimaRecebida.ts;
+          gravarStatusReal({ lido: ultimaRecebida.ts });
+        }
       }
     }
   }, 2500);
