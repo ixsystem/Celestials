@@ -395,10 +395,18 @@
             return ida && volta;
     });
   };
+    const seenChatKey = (k) => `cel_chat_seen_${state.frontingId || ''}_${k}`;
+  const getSeenTs = (k) => { try { return Number(localStorage.getItem(seenChatKey(k)) || 0); } catch { return 0; } };
+  const markChatSeen = (k) => { try { localStorage.setItem(seenChatKey(k), String(Date.now())); } catch {} };
+  const countUnreadFor = (peerId) => {
+    const k = chatKey(state.frontingId, peerId);
+    const seen = getSeenTs(k);
+    return (data.chats[k] || []).filter((m) => m.senderId !== state.frontingId && Number(m.ts || 0) > seen).length;
+  };
   const updateMatchesBadge = () => {
     const badge = $('matchesBadge');
     if (!badge) return;
-    const n = getMatchesForCurrent().length;
+    const n = getMatchesForCurrent().reduce((acc, m) => acc + countUnreadFor(m.id), 0);
     badge.textContent = n;
     badge.classList.toggle('hidden', n === 0);
   };
@@ -406,22 +414,29 @@
   function renderMatches() {
     const list = $('matchesList');
     if (!list) return;
-    const matches = getMatchesForCurrent();
+        const lastTs = (id) => {
+      const msgs = data.chats[chatKey(state.frontingId, id)] || [];
+      return msgs.length ? Number(msgs[msgs.length - 1].ts || 0) : 0;
+    };
+    const matches = getMatchesForCurrent().sort((a, b) => lastTs(b.id) - lastTs(a.id));
     if (!matches.length) { list.innerHTML = '<div class="empty-box">Nenhum match ainda.</div>'; return; }
     list.innerHTML = matches.map((m) => {
       const msgs = data.chats[chatKey(state.frontingId, m.id)] || [];
+      const unread = countUnreadFor(m.id);
       const last = msgs.length ? msgs[msgs.length - 1].text : 'Toque em CHAT';
       const thumb = m.photos?.[0] ? `<img referrerpolicy="no-referrer" loading="lazy" decoding="async" src="${escapeHtml(m.photos[0])}" />` : escapeHtml(m.name.charAt(0).toUpperCase());
-      return `<div class="item-card"><div class="item-avatar" style="${moldura(m)}">${thumb}</div><div class="item-info"><div class="item-name">${escapeHtml(m.name)}, ${escapeHtml(m.age)}${niver(m)}</div><div class="item-meta">SYS: ${escapeHtml(m.system)}</div><div class="item-last">${escapeHtml(last)}</div></div><div class="item-actions"><button type="button" class="btn btn-primary btn-sm open-chat-btn" data-id="${escapeHtml(m.id)}">CHAT</button><button type="button" class="btn btn-sm open-info-btn" data-id="${escapeHtml(m.id)}">INFO</button></div></div>`;
+      return `<div class="item-card"><div class="item-avatar" style="${moldura(m)}">${thumb}</div><div class="item-info"><div class="item-name">${escapeHtml(m.name)}, ${escapeHtml(m.age)}${niver(m)} ${unread ? `<span class="status-tag">● ${unread} NOVA</span>` : ''}</div><div class="item-meta">SYS: ${escapeHtml(m.system)}</div><div class="item-last">${escapeHtml(last)}</div></div><div class="item-actions"><button type="button" class="btn btn-primary btn-sm open-chat-btn" data-id="${escapeHtml(m.id)}">CHAT</button><button type="button" class="btn btn-sm open-info-btn" data-id="${escapeHtml(m.id)}">INFO</button></div></div>`;
     }).join('');
     list.querySelectorAll('.open-chat-btn').forEach((b) => (b.onclick = () => openChatModal(b.dataset.id)));
     list.querySelectorAll('.open-info-btn').forEach((b) => (b.onclick = () => openInfoModal(b.dataset.id)));
   }
 
-  function openChatModal(peerId) {
+    function openChatModal(peerId) {
     const peer = getAlter(peerId);
     if (!peer || !state.frontingId) return;
     state.activeChatPeerId = peerId;
+    markChatSeen(chatKey(state.frontingId, peerId));
+    updateMatchesBadge();
     if ($('chatHeaderName')) $('chatHeaderName').textContent = peer.name + niver(peer);
     if ($('chatHeaderSystem')) $('chatHeaderSystem').textContent = 'SYS: ' + peer.system;
     if ($('chatHeaderAvatar')) {
