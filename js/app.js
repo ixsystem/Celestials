@@ -118,7 +118,12 @@
   function abrir(sys) {
     state.loggedSystem = sys;
       const uid = window.CEL_CLOUD?.uid?.();
-    if (uid && window.SUPA) window.SUPA.from('limites').select('por_perfil').eq('owner_uid', uid).maybeSingle().then(({ data }) => { superes = data?.por_perfil || {}; }).catch(() => {});
+        if (uid && window.SUPA) {
+      window.SUPA.from('limites').select('por_perfil').eq('owner_uid', uid).maybeSingle().then(({ data: row }) => {
+        superes = (row?.por_perfil && typeof row.por_perfil === 'object') ? row.por_perfil : {};
+        window.CEL_CONTADORES?.refresh?.();
+      }).catch(() => {});
+    }
     if ($('syncStatusText')) $('syncStatusText').textContent = 'SUPABASE';
     $('loginError')?.classList.add('hidden');
     $('loginScreen')?.classList.add('hidden');
@@ -297,14 +302,22 @@
     if (!q.length || !state.frontingId) return;
     const target = q[0];
     const uid = window.CEL_CLOUD?.uid?.();
-    if (action === 'super') {
+        if (action === 'super') {
       const eu = state.frontingId, max = SUPER_LIMIT + (window.bonusSuper?.(eu) || 0);
-      const usados = (superes[eu] || []).filter((t) => t > Date.now() - 48 * 3600000);
-      if (usados.length >= max) return UI.toast(`Só ${max} super likes a cada 2 dias.`);
+      const rawLista = Array.isArray(superes[eu]) ? superes[eu] : [];
+      const usados = rawLista
+        .map((t) => (typeof t === 'number' ? t : Date.parse(t) || Number(t) || 0))
+        .filter((t) => t > 0 && t > Date.now() - 48 * 3600000);
+      if (usados.length >= max) {
+        superes[eu] = usados;
+        window.CEL_CONTADORES?.refresh?.();
+        return UI.toast(`Só ${max} super likes a cada 2 dias.`);
+      }
       superes[eu] = [...usados, Date.now()];
       if (uid && window.SUPA) {
         window.SUPA.from('limites').upsert({ owner_uid: uid, por_perfil: superes }, { onConflict: 'owner_uid' }).catch(() => {});
       }
+      window.CEL_CONTADORES?.refresh?.();
       UI.toast('SUPER LIKE! Restam ' + (max - superes[eu].length));
     }
     if (action !== 'pass') {
@@ -707,6 +720,7 @@
         peaceCoffin: [...state.form.peaceCoffin], position: state.form.position, vanillaBdsm: state.form.vanillaBdsm,
         bdsmRole: state.form.vanillaBdsm === 'BDSM' ? state.form.bdsmRole : 'Nenhum',
         aftercare: state.form.vanillaBdsm === 'BDSM' && $('fAfterSim').value === 'Sim' ? $('fAftercare').value.trim() || 'Sim' : '',
+        
         gostoOutro: $('fGostoOutro').value.trim(), aboHomo: $('fAboHomo').value,
         bdsmOutro: state.form.bdsmRole === 'Outros' ? $('fBdsmOutro').value.trim() : '',
         dinamicaTexto: $('fDinTexto').value.trim(), fetiches: $('fFetiches').value.trim(),
