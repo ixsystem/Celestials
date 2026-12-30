@@ -36,12 +36,12 @@
   let outroLido = 0, digitouEm = 0, ultimoSinal = null, meuEnvio = 0, meuLido = 0;
   let savingIntent = false, undoingMatch = false, alterAnterior = null;
 
-  const lidos = {}, intentsCache = {}, statusPeerCache = {}, ouvindoStatusEu = {}, ouvindoChatDoc = {};
-  const vistas = new Set();  const lidos = (() => {
+    const lidos = (() => {
     try { return JSON.parse(localStorage.getItem('celestials_lidos')) || {}; }
     catch { return {}; }
   })();
   const intentsCache = {}, statusPeerCache = {}, ouvindoStatusEu = {}, ouvindoChatDoc = {};
+  const vistas = new Set();
   const inicio = Date.now();
   const mensagens = (k = chaveAtiva) => (k ? D().chats[k] || [] : []);
 
