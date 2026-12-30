@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const SUPER_LIMIT = 5;
+  const SUPER_LIMIT = 10;
   const $ = (id) => document.getElementById(id);
   const sb = () => window.SUPA || window.CEL_CLOUD?.sb || null;
   const eu = () => window.CEL_CLOUD?.uid?.() || null;
