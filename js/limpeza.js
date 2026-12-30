@@ -1,8 +1,4 @@
-/**
- * CELESTIALS — Módulo de Limpeza & Cascata (Supabase)
- * Remove posts expirados, mensagens antigas (5+ dias) e ajuda na limpeza
- * de swipes/chats/dados ao desfazer match ou apagar perfil.
- */
+
 (function () {
   'use strict';
 
