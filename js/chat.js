@@ -306,7 +306,7 @@
     $('matchesList')?.querySelectorAll('.open-chat-btn').forEach((btn) => {
       const peerId = btn.dataset.id, k = chatKey(state.frontingId, peerId);
       const ultimaPeer = (data.chats[k] || []).filter((m) => m.senderId === peerId && m.senderId !== state.frontingId).pop();
-      const nova = !!ultimaPeer && lidos[k] !== undefined && Number(ultimaPeer.ts) > Number(lidos[k]);
+      const nova = !!ultimaPeer && Number(ultimaPeer.ts) > Number(lidos[k] || 0);
       temNaoLida = temNaoLida || nova;
 
       const card = btn.closest('.item-card'), nomeEl = card?.querySelector('.item-name');
@@ -363,7 +363,8 @@
       const kReq = chaveAtiva;
       Promise.resolve(
         sb().from('chat_intents').select('alter_id, intents').eq('chat_key', kReq)
-      ).then(({ data: rows }) => {
+            ).then(({ data: rows, error }) => {
+        if (error) throw error;
         if (chaveAtiva !== kReq) return;
         const map = {};
         (rows || []).forEach((r) => {
