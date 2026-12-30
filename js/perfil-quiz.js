@@ -64,7 +64,6 @@
       ['fVanillaChips', 'Vanilla ou BDSM?', 1, 1],
       ['fBdsmRoleChips', 'Dom, sub, switch, nenhum ou outro?', 1, 1],
       ['fDinTexto', 'Quais dinâmicas de relacionamento você prefere?', 1, 1],
-      ['fFetiches', 'Tem algum fetiche que queira contar?', 1, 1],
       ['fAfterSim', 'Precisa de aftercare?', 1, 1],
       ['fPrivatePublic', 'Quer mostrar a parte +18 para os outros?', 0, 1],
       ['fPrivAvisos', 'Tem algum aviso importante para depois do match?', 1, 1],
