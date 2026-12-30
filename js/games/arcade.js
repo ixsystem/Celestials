@@ -111,16 +111,29 @@
       p.semana = semana();
       p.vitorias = {};
     }
-    if (p.dia !== hoje()) {
+        if (p.dia !== hoje()) {
       p.dia = hoje();
       p.usos = {};
+      p.vitoriasDia = {};
     }
     p.vistos = p.vistos || {};
     p.venceu = p.venceu || {};
+    p.vitorias = p.vitorias || {};
+    p.vitoriasDia = p.vitoriasDia || {};
     const ok = fn(p);
     gravarPlacar(id, p);
-    return Promise.resolve(ok);
-  }
+    const client = sb();
+    if (client && eu()) {
+      client.from('arcade_placares').upsert({
+        id,
+        semana: p.semana,
+        dia: p.dia,
+        vitorias: p.vitorias,
+        vitorias_dia: p.vitoriasDia,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'id' }).then(() => {}).catch(() => {});
+    }
+    return Promise.resolve(ok);  }
 
   const registrarUso = (j, n) =>
     placarTx((p) => {
@@ -143,6 +156,7 @@
         if (p.venceu[jogoAtual] !== n) {
           p.venceu[jogoAtual] = n;
           p.vitorias[jogoAtual] = (p.vitorias[jogoAtual] || 0) + 1;
+          p.vitoriasDia[jogoAtual] = (p.vitoriasDia[jogoAtual] || 0) + 1;
         }
       });
       return;
