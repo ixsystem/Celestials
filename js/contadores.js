@@ -40,7 +40,12 @@
   const calcularLikesDados = (id) => Object.values(D()?.swipes?.[id] || {}).filter((v) => v === 'like').length;
   const calcularDeslikesDados = (id) => Object.values(D()?.swipes?.[id] || {}).filter((v) => v === 'pass').length;
   const calcularSuperUsados = (id) => Object.values(D()?.swipes?.[id] || {}).filter((v) => v === 'super').length;
-  const calcularSuperRestantes = (id) => Math.max(0, SUPER_LIMIT - calcularSuperUsados(id));
+  const calcularSuperRestantes = (id) => {
+  const dia = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  const ini = Date.parse(dia + 'T00:00:00-03:00');
+  const usados = (window.CEL?.superes?.()?.[id] || []).filter((t) => Number(t) >= ini).length;
+  return Math.max(0, SUPER_LIMIT + (window.bonusSuper?.(id) || 0) - usados);
+};
 
   function calcularPostsDoAlter(frontId) {
     const agora = Date.now();
