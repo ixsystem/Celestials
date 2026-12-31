@@ -235,7 +235,7 @@
   function switchMuralSec(sec) {
     state.activeMuralSec = sec || 'posts';
     document.querySelectorAll('#tab-mural [data-sec]').forEach((b) => b.classList.toggle('btn-primary', b.dataset.sec === state.activeMuralSec));
-    ['posts', 'arcade', 'ranking', 'TorT'].forEach((s) => $(`sec-${s}`)?.classList.toggle('hidden', s !== state.activeMuralSec));
+    ['posts', 'arcade', 'ranking', 'isso ou aquilo'].forEach((s) => $(`sec-${s}`)?.classList.toggle('hidden', s !== state.activeMuralSec));
 $('sec-semana')?.classList.toggle('hidden', state.activeMuralSec !== 'ranking');
   }
 
