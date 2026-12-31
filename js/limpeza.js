@@ -77,39 +77,14 @@
   }
 
   /**
-   * Cascata ao apagar um alter: remove registro público, privado, swipes, fama e placar.
+   * Apaga o perfil e todos os dados dele (função apagar_alter no Supabase).
    */
   async function apagarAlterCascata(alterId) {
-    const uid = eu();
     const client = sb();
-    if (!uid || !client || !alterId) return;
-
-    const { data: alter, error: fetchErr } = await client
-      .from('alters')
-      .select('id, owner_uid')
-      .eq('id', alterId)
-      .maybeSingle();
-
-    if (fetchErr) throw fetchErr;
-    if (!alter || (alter.owner_uid && alter.owner_uid !== uid)) {
-      throw new Error('Você não é dono deste perfil.');
-    }
-
-    await Promise.allSettled([
-      client.from('alters_privado').delete().eq('alter_id', alterId),
-      client.from('swipes').delete().eq('de', alterId),
-      client.from('swipes').delete().eq('para', alterId),
-      client.from('fama').delete().eq('id', alterId),
-      client.from('placar').delete().eq('id', alterId)
-    ]);
-
-    const { error: delAlterErr } = await client
-      .from('alters')
-      .delete()
-      .eq('id', alterId)
-      .eq('owner_uid', uid);
-
-    if (delAlterErr) throw delAlterErr;
+    if (!eu() || !client || !alterId) throw new Error('Sessão inválida.');
+    const { error } = await client.rpc('apagar_alter', { p_id: alterId });
+    if (error) throw error;
+    try { localStorage.removeItem(`cel_placar_${alterId}`); } catch {}
   }
 
   window.CEL_LIMPEZA = {

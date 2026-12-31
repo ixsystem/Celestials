@@ -138,7 +138,7 @@
         };
       });
 
-      const novosSwipes = {};
+                  const novosSwipes = { ...swipes };
       (swipesRes.data || []).forEach((s) => {
         novosSwipes[`${s.de}__${s.para}`] = {
           de: s.de,
@@ -179,7 +179,7 @@
   function iniciarRealtime() {
     if (realtimeSub) return;
     realtimeSub = sb
-      .channel('celestials-realtime')
+      .channel(`celestials-realtime-${Date.now()}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'alters' }, () => agendarCarga())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'swipes' }, () => agendarCarga())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_messages' }, () => agendarCarga())
@@ -326,6 +326,16 @@
     return entry;
   }
 
+  document.addEventListener('visibilitychange', () => { // app escondido ou reaberto
+  if (!uid) return;                        // sem login, não faz nada
+  if (document.hidden && realtimeSub) {    // escondido: desliga a escuta
+    sb.removeChannel(realtimeSub);
+    realtimeSub = null;
+  } else if (!document.hidden) {           // voltou: religa e atualiza
+    iniciarRealtime();
+    agendarCarga();
+  }
+});
   window.Nuvem = {
     async limparChat(k) {
       const { error } = await sb.from('chat_messages').delete().eq('chat_key', k);

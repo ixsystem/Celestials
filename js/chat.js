@@ -169,20 +169,7 @@
       if (saveBtn) saveBtn.disabled = true;
       try {
         await garantirChatDoc(k);
-        let resultado = { intents: lista, incompatible: false };
-        if (window.CEL_CLOUD?.saveIntentions) {
-          resultado = await window.CEL_CLOUD.saveIntentions(me, peerId, lista);
-        } else {
-          const [alterA, alterB] = k.split('__');
-          const uids = [...new Set([getAlter(alterA)?.ownerUid, getAlter(alterB)?.ownerUid, eu()].filter(Boolean))];
-          const ref = db().doc(`chats/${k}`);
-          await ref.set({ alterA, alterB, uids, intents: lista, intentsByAlter: { [me]: lista }, updatedAt: Date.now() }, { merge: true });
-          const snap = await ref.get();
-          const map = snap.data()?.intentsByAlter || {};
-          const mine = map[me] || [], peerList = map[peerId] || [];
-          resultado.incompatible = mine.length && peerList.length && !mine.some((x) => peerList.includes(x));
-          if (resultado.incompatible && window.CEL_CLOUD?.undoMatch) await window.CEL_CLOUD.undoMatch(me, peerId);
-        }
+        const resultado = await window.CEL_CLOUD.saveIntentions(me, peerId, lista);
         intentsCache[k] = { ...(intentsCache[k] || {}), [me]: lista };
         renderIntentsBanner(k);
         window.som?.('curtir');
@@ -250,15 +237,7 @@
     const btn = $('btnDesfazer');
     if (btn) btn.disabled = true;
     try {
-      if (window.CEL_CLOUD?.undoMatch && eu()) {
-        await window.CEL_CLOUD.undoMatch(meId, peerId);
-      } else if (eu()) {
-        const b = db().batch();
-        b.delete(db().doc(`swipes/${meId}__${peerId}`));
-        b.delete(db().doc(`swipes/${peerId}__${meId}`));
-        b.delete(db().doc(`chats/${chatKey(meId, peerId)}`));
-        await b.commit();
-      }
+      await window.CEL_CLOUD.undoMatch(meId, peerId);
       limparEstadoDoPar(meId, peerId);
       $('chatModal')?.classList.add('hidden');
       window.som?.('passar');

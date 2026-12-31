@@ -313,19 +313,20 @@
     }
   }
   
-        function iniciar() {
+  let ultimaCarga = 0;
+  function iniciar() {
     const uid = eu();
     if (!uid) { if (ultimoUid !== null) { ultimoUid = null; pararListeners(); } return; }
     if (ultimoUid !== uid) {
       ultimoUid = uid;
       pararListeners();
-      carregarFama();
+      ultimaCarga = Date.now();
       carregarPostsSemana();
       carregarPlacares();
-    } else {
-      if (!famaDocs.length) carregarFama();
-      if (!postsSemana.length) carregarPostsSemana();
-      if (!placares.length) carregarPlacares();
+    } else if (Date.now() - ultimaCarga > 60000) {
+      ultimaCarga = Date.now();
+      carregarPostsSemana();
+      carregarPlacares();
     }
     desenhar();
   }

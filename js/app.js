@@ -208,7 +208,7 @@
     const ABAS = {
       discover: ['DESCOBRIR', 'Conheça perfis de outros sistemas e escolha passar ou curtir.'],
       matches: ['MATCHES', 'Quem curtiu e foi curtido por quem está na frente. Aqui ficam os chats, que duram 5 dias.'],
-      mural: ['POMBAL', 'Posts anônimos: cada um é um emoji secreto. Somem em até 12 horas. Quiz e jogos são entre matches.'],
+      mural: ['POMBAL', 'Posts anônimos: cada um é um emoji secreto. Somem em 30 min. Jogos são entre matches..'],
       library: ['BIBLIOTECA', 'Os perfis do seu sistema: crie, edite ou apague.'],
       settings: ['AJUSTES', 'Cores, som, backup e conta.']
     };
@@ -235,7 +235,8 @@
   function switchMuralSec(sec) {
     state.activeMuralSec = sec || 'posts';
     document.querySelectorAll('#tab-mural [data-sec]').forEach((b) => b.classList.toggle('btn-primary', b.dataset.sec === state.activeMuralSec));
-    ['posts', 'quiz', 'jogo', 'arcade', 'semana', 'ranking'].forEach((s) => $(`sec-${s}`)?.classList.toggle('hidden', s !== state.activeMuralSec));
+    ['posts', 'arcade', 'ranking', 'TorT'].forEach((s) => $(`sec-${s}`)?.classList.toggle('hidden', s !== state.activeMuralSec));
+$('sec-semana')?.classList.toggle('hidden', state.activeMuralSec !== 'ranking');
   }
 
   function renderAll() {
@@ -305,7 +306,7 @@
     const q = getDeckQueue();
     if (!q.length) {
       _lastDeckKey = '';
-      c.innerHTML = '<div class="empty-box"><div style="font-size:24px;color:var(--green-bright);">⛧</div><div>NENHUM DOSSIÊ DISPONÍVEL</div></div>';
+      c.innerHTML = '<div class="empty-box"><div style="font-size:24px;color:var(--green-bright);">⛧</div><div>Uh oh! Parece que não há ninguém novo nessas bandas ;(</div></div>';
       return;
     }
     const a = q[0], photos = (a.photos || []).filter(Boolean).slice(0, 2), total = Math.max(photos.length, 1);
@@ -458,7 +459,7 @@
       return msgs.length ? Number(msgs[msgs.length - 1].ts || 0) : 0;
     };
     const matches = getMatchesForCurrent().sort((a, b) => lastTs(b.id) - lastTs(a.id));
-    if (!matches.length) { list.innerHTML = '<div class="empty-box">Nenhum match ainda.</div>'; return; }
+    if (!matches.length) { list.innerHTML = '<div class="empty-box">Olhar para a tela e não ver nenhum match te enche de determinação.</div>'; return; }
     list.innerHTML = matches.map((m) => {
       const msgs = data.chats[chatKey(state.frontingId, m.id)] || [];
       const unread = countUnreadFor(m.id);

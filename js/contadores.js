@@ -133,15 +133,7 @@
     if (!uid || !client) { if (ultimoUid !== null) { ultimoUid = null; pararListeners(); } return; }
     if (ultimoUid !== uid) { ultimoUid = uid; pararListeners(); }
 
-    if (!realtimeSub) {
-      carregarPosts();
-      realtimeSub = client
-        .channel('contadores-posts-realtime')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'posts' }, () => {
-          carregarPosts();
-        })
-        .subscribe();
-    }
+    if (!document.hidden) carregarPosts();
   }
 
   window.CEL_CONTADORES = {
@@ -162,5 +154,5 @@
     if (!eu()) { if (ultimoUid !== null) { ultimoUid = null; pararListeners(); } return; }
     iniciarListeners();
     renderContadores();
-  }, 10000);
+  }, 60000);
 })();
