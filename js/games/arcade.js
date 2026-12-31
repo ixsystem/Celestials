@@ -212,7 +212,7 @@ function placarTx(fn) {
     ]
       .map(([id, label]) => `<button type="button" class="btn" data-j="${id}">${label}</button>`)
       .join('');
-    renderResumoArcade();
+    renderResumoArcade(); placarTx(() => true);
   }
 
   const topoHtml = () => `
